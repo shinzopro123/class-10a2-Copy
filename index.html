@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>10A2 — Cộng đồng lớp</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root{color-scheme:dark;--bg:#080d1b;--panel:#111a2d;--line:#25334f;--text:#eef4ff;--muted:#9aabc8;--cyan:#54d9f5;--purple:#9c83ff}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#17264a 0,#080d1b 55%);color:var(--text);font:15px/1.5 system-ui,Segoe UI,sans-serif;min-height:100vh}
+header{padding:28px 18px 18px;text-align:center}header h1{margin:0;font-size:clamp(30px,6vw,48px);letter-spacing:2px;background:linear-gradient(90deg,var(--cyan),var(--purple));color:transparent;background-clip:text}header p{color:var(--muted);margin:5px}
+main{width:min(900px,calc(100% - 28px));margin:0 auto 50px}.panel,.post{background:rgba(17,26,45,.94);border:1px solid var(--line);border-radius:18px;padding:18px;margin:14px 0;box-shadow:0 12px 35px #0003}
+h2{font-size:19px;margin:0 0 12px}.row{display:flex;gap:9px;flex-wrap:wrap}.row>*{flex:1}
+input,textarea{width:100%;background:#091225;border:1px solid var(--line);border-radius:11px;padding:12px;color:var(--text);font:inherit;margin:5px 0 10px}textarea{min-height:95px;resize:vertical}
+button{border:0;border-radius:11px;padding:10px 15px;background:linear-gradient(100deg,#20b9d7,#8065ed);color:white;font-weight:700;cursor:pointer}button.secondary{background:#263653}button.danger{background:#8e334c}button:disabled{opacity:.5;cursor:wait}
+.small{font-size:13px;color:var(--muted)}.status{margin:10px 0;color:var(--cyan);min-height:22px}.hidden{display:none!important}.post-head{display:flex;justify-content:space-between;gap:12px;color:var(--muted);font-size:13px}.post p{white-space:pre-wrap;overflow-wrap:anywhere}.actions{display:flex;gap:8px;align-items:center;margin-top:12px}.comment{border-top:1px solid var(--line);padding:9px 0}.comment b{color:var(--cyan)}footer{text-align:center;color:var(--muted);padding:25px;font-size:13px}
+</style></head>
+<body>
+<header><h1>10A2</h1><p>Không gian kết nối — chia sẻ — lưu giữ kỷ niệm</p><p>GVCN: Trần Thị Phương Thảo</p></header>
+<main>
+<section class="panel" id="auth">
+<h2>Chào mừng bạn đến với 10A2</h2>
+<div class="row"><input id="email" type="email" placeholder="Email" autocomplete="email"><input id="password" type="password" placeholder="Mật khẩu" autocomplete="current-password"></div>
+<div class="row"><button id="login">Đăng nhập</button><button class="secondary" id="signup">Tạo tài khoản</button></div>
+<div class="status" id="authStatus"></div><p class="small">Ai có đường link đều có thể đăng ký. Hãy dùng email của bạn và không chia sẻ mật khẩu.</p>
+</section>
+<section class="panel hidden" id="member">
+<div class="row" style="align-items:center"><div><b id="who"></b><div class="small" id="role"></div></div><button class="secondary" id="logout" style="flex:0 0 auto">Đăng xuất</button></div>
+</section>
+<section class="panel hidden" id="composer">
+<h2>Chia sẻ với lớp</h2><textarea id="postText" maxlength="3000" placeholder="Bạn đang muốn chia sẻ điều gì?"></textarea><button id="publish">Đăng bài</button><div class="status" id="postStatus"></div>
+</section>
+<section><h2 style="padding:8px 3px">Bảng tin 10A2</h2><div id="feed" class="small">Đang tải bài viết…</div></section>
+</main>
+<footer>10A2 · Website cộng đồng lớp · Phát triển bởi Zzenith</footer>
+<script>
+const SUPABASE_URL = "https://jblvxgkfxsyxudtkhbce.supabase.co";
+const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_tRznRHqQpFi-r4DhQmAIEw_G5niMnLl";
+const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+let currentUser = null, adminIds = new Set();
+const el = id => document.getElementById(id);
+const esc = s => String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function message(id,text){el(id).textContent=text}
+async function refresh(){
+ const {data:{user}}=await db.auth.getUser(); currentUser=user;
+ el("auth").classList.toggle("hidden",!!user); el("member").classList.toggle("hidden",!user); el("composer").classList.toggle("hidden",!user);
+ if(user){el("who").textContent=user.email; const {data}=await db.from("admins").select("user_id").eq("user_id",user.id); const admin=!!data?.length; el("role").textContent=admin?"Quản trị viên · Zzenith":"Thành viên 10A2";} 
+ await loadFeed();
+}
+async function loadFeed(){
+ const {data:posts,error}=await db.from("posts").select("id,user_id,content,created_at").order("created_at",{ascending:false}).limit(50);
+ if(error){el("feed").textContent="Chưa tải được bảng tin: "+error.message+" — hãy kiểm tra schema.sql đã chạy chưa.";return}
+ if(!posts?.length){el("feed").textContent="Chưa có bài viết. Hãy đăng bài đầu tiên nhé!";return}
+ const {data:likes}=await db.from("likes").select("post_id,user_id");
+ const {data:comments}=await db.from("comments").select("id,post_id,user_id,content,created_at").order("created_at");
+ el("feed").innerHTML=posts.map(p=>{
+  const mine=likes?.some(x=>x.post_id===p.id&&x.user_id===currentUser?.id);
+  const count=likes?.filter(x=>x.post_id===p.id).length||0;
+  const cs=(comments||[]).filter(c=>c.post_id===p.id);
+  const admin=currentUser&&adminIds.has(currentUser.id);
+  return '<article class="post"><div class="post-head"><span>'+esc(p.user_id===currentUser?.id?'Bạn':('Thành viên '+p.user_id.slice(0,8)))+'</span><span>'+new Date(p.created_at).toLocaleString('vi-VN')+'</span></div><p>'+esc(p.content)+'</p><div class="actions"><button class="secondary" onclick="toggleLike(\''+p.id+'\')">'+(mine?'♥':'♡')+' '+count+'</button>'+(admin?'<button class="danger" onclick="deletePost(\''+p.id+'\')">Xóa bài</button>':'')+'</div><div style="margin-top:12px">'+cs.map(c=>'<div class="comment"><b>'+esc(c.user_id===currentUser?.id?'Bạn':'Thành viên')+':</b> '+esc(c.content)+'</div>').join('')+'</div>'+(currentUser?'<div class="row" style="margin-top:8px"><input id="c-'+p.id+'" placeholder="Viết bình luận…"><button class="secondary" style="flex:0 0 auto" onclick="addComment(\''+p.id+'\')">Gửi</button></div>':'')+'</article>';
+ }).join("");
+}
+window.toggleLike=async id=>{if(!currentUser)return;const {data}=await db.from("likes").select("post_id").eq("post_id",id).eq("user_id",currentUser.id).maybeSingle();if(data)await db.from("likes").delete().eq("post_id",id).eq("user_id",currentUser.id);else await db.from("likes").insert({post_id:id,user_id:currentUser.id});await loadFeed()};
+window.addComment=async id=>{const input=el("c-"+id),content=input.value.trim();if(!content)return;const {error}=await db.from("comments").insert({post_id:id,user_id:currentUser.id,content});if(error)alert(error.message);else await loadFeed()};
+window.deletePost=async id=>{if(!confirm("Bạn chắc chắn muốn xóa bài viết này?"))return;const {error}=await db.from("posts").delete().eq("id",id);if(error)alert(error.message);else await loadFeed()};
+el("signup").onclick=async()=>{const {error}=await db.auth.signUp({email:el("email").value.trim(),password:el("password").value});message("authStatus",error?error.message:"Đăng ký thành công. Nếu Supabase yêu cầu xác nhận email, hãy mở email để xác nhận.")};
+el("login").onclick=async()=>{const {error}=await db.auth.signInWithPassword({email:el("email").value.trim(),password:el("password").value});message("authStatus",error?error.message:"Đăng nhập thành công.");if(!error)await refresh()};
+el("logout").onclick=async()=>{await db.auth.signOut();await refresh()};
+el("publish").onclick=async()=>{const content=el("postText").value.trim();if(!content)return;el("publish").disabled=true;const {error}=await db.from("posts").insert({user_id:currentUser.id,content});el("publish").disabled=false;message("postStatus",error?error.message:"Đã đăng bài!");if(!error){el("postText").value="";await loadFeed()}};
+async function initAdmin(){if(!currentUser)return;const {data}=await db.from("admins").select("user_id").eq("user_id",currentUser.id);if(data?.length)adminIds.add(currentUser.id)}
+db.auth.onAuthStateChange(()=>setTimeout(async()=>{await refresh();await initAdmin();await loadFeed()},0));
+(async()=>{await refresh();await initAdmin();await loadFeed()})();
+</script></body></html>
