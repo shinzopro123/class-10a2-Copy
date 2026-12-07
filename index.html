@@ -55,7 +55,7 @@ async function refresh(){
   const {data:profile}=await db.from("profiles").select("display_name").eq("user_id",user.id).maybeSingle();
   el("who").textContent=profile?.display_name || displayName(user);
   el("newDisplayName").value=profile?.display_name || displayName(user);
-  const {data}=await db.from("admins").select("user_id").eq("user_id",user.id); const admin=!!data?.length; el("role").textContent=admin?"Quản trị viên · Zzenith":"Thành viên 10A2";
+  const {data:adminResult,error:adminError}=await db.rpc("is_class_admin"); const admin=!adminError&&adminResult===true; if(admin)adminIds.add(user.id);else adminIds.delete(user.id); el("role").textContent=admin?"Quản trị viên · Zzenith":"Thành viên 10A2";
  } 
  await loadFeed();
 }
@@ -155,7 +155,7 @@ el("publish").onclick=async()=>{
  el("publish").disabled=false;message("postStatus",error?error.message:"Đã đăng bài!");
  if(!error){el("postText").value="";imageInput.value="";el("imagePreview").src="";el("imagePreview").classList.add("hidden");await loadFeed()}
 };
-async function initAdmin(){if(!currentUser)return;const {data}=await db.from("admins").select("user_id").eq("user_id",currentUser.id);if(data?.length)adminIds.add(currentUser.id)}
+async function initAdmin(){if(!currentUser)return;const {data,error}=await db.rpc("is_class_admin");if(!error&&data===true)adminIds.add(currentUser.id);else adminIds.delete(currentUser.id)}
 db.auth.onAuthStateChange(()=>setTimeout(async()=>{await refresh();await initAdmin();await loadFeed()},0));
 (async()=>{await refresh();await initAdmin();await loadFeed()})();
 </script></body></html>
