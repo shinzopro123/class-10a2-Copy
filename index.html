@@ -64,12 +64,13 @@ input:focus,textarea:focus{outline:none;border-color:var(--cyan);box-shadow:0 0 
 <input id="displayName" type="text" maxlength="40" placeholder="Tên hiển thị (dùng khi tạo tài khoản)" autocomplete="nickname">
 <div class="row"><input id="email" type="email" placeholder="Email" autocomplete="email"><input id="password" type="password" placeholder="Mật khẩu" autocomplete="current-password"></div>
 <div class="row"><button id="login">Đăng nhập</button><button class="secondary" id="signup">Tạo tài khoản</button></div>
-<div class="status" id="authStatus"></div><button type="button" class="profile-link" id="forgotPassword">Quên mật khẩu?</button><div id="passwordResetBox" class="edit-box hidden"><h2>Đặt mật khẩu mới</h2><p class="small">Nhập mật khẩu mới sau khi mở liên kết trong email khôi phục.</p><input id="newPassword" type="password" autocomplete="new-password" minlength="6" placeholder="Mật khẩu mới (ít nhất 6 ký tự)"><button type="button" id="saveNewPassword">Cập nhật mật khẩu</button><div class="status" id="resetStatus"></div></div><p class="small">Mỗi địa chỉ email chỉ dùng để đăng ký một tài khoản. Hãy dùng email của bạn và không chia sẻ mật khẩu.</p>
+<div class="status" id="authStatus"></div><p class="small">Quên mật khẩu? Liên hệ quản trị viên lớp để được cấp lại mật khẩu tạm thời. Không chia sẻ mật khẩu với người khác.</p><p class="small">Mỗi địa chỉ email chỉ dùng để đăng ký một tài khoản. Hãy dùng email của bạn và không chia sẻ mật khẩu.</p>
 </section>
 <section class="panel hidden" id="member">
 <div class="profile-cover" id="myCover"></div>
 <div class="profile-layout"><img id="myAvatar" class="profile-avatar" alt="Ảnh đại diện"><div><div class="small">HỒ SƠ THÀNH VIÊN</div><h2 id="who" style="margin:3px 0"></h2><div class="small" id="role"></div><p class="profile-bio" id="myBio">Chưa có giới thiệu.</p></div></div>
 <div class="row" style="margin-top:16px"><button class="secondary" id="editProfileToggle">✎ Chỉnh sửa hồ sơ</button><button class="secondary" id="openDirectory">👥 Thành viên</button><button class="secondary" id="logout" style="flex:0 0 auto">Đăng xuất</button></div>
+<div id="adminResetPanel" class="edit-box hidden"><h2>Quản trị · Cấp lại mật khẩu</h2><p class="small">Chỉ quản trị viên mới thấy mục này. Chọn thành viên và đặt mật khẩu tạm thời; hãy gửi riêng cho đúng người.</p><label>Thành viên<select id="adminTargetUser"><option value="">Đang tải danh sách…</option></select></label><label>Mật khẩu tạm thời<input id="adminNewPassword" type="password" minlength="8" autocomplete="new-password" placeholder="Ít nhất 8 ký tự"></label><button type="button" id="adminResetButton">Đặt lại mật khẩu</button><div class="status" id="adminResetStatus"></div></div>
 <div id="profileEditor" class="edit-box hidden"><h2>Chỉnh sửa hồ sơ</h2>
 <label>Tên hiển thị<input id="newDisplayName" maxlength="40" placeholder="Tên của bạn"></label>
 <label>Giới thiệu bản thân (bio)<textarea id="newBio" maxlength="240" placeholder="Một chút về bạn, sở thích, câu quote..."></textarea></label>
@@ -140,14 +141,6 @@ async function ensureProfile(user){
 }
 async function refresh(){
  const {data:{user}}=await db.auth.getUser(); currentUser=user;
- const resetting=new URLSearchParams(location.search).get("reset")==="1";
- if(resetting){
-  el("auth").classList.remove("hidden");el("member").classList.add("hidden");el("composer").classList.add("hidden");
-  el("passwordResetBox").classList.remove("hidden");
-  message("authStatus","Hãy đặt mật khẩu mới cho tài khoản của bạn.");
-  return;
- }
- el("passwordResetBox").classList.add("hidden");
  el("auth").classList.toggle("hidden",!!user); el("member").classList.toggle("hidden",!user); el("composer").classList.toggle("hidden",!user);
  if(user){
   const {data:profile}=await db.from("profiles").select("display_name,bio,avatar_url,cover_url").eq("user_id",user.id).maybeSingle();
@@ -157,7 +150,7 @@ async function refresh(){
   el("myBio").textContent=profile?.bio || "Chưa có giới thiệu. Hãy viết vài dòng về bản thân nhé!";
   el("myAvatar").src=profile?.avatar_url || "https://api.dicebear.com/9.x/initials/svg?seed="+encodeURIComponent(profile?.display_name||displayName(user));
   el("myCover").style.backgroundImage=profile?.cover_url ? "url("+JSON.stringify(profile.cover_url)+")" : "";
-  const {data:adminResult,error:adminError}=await db.rpc("is_class_admin"); const admin=!adminError&&adminResult===true; if(admin)adminIds.add(user.id);else adminIds.delete(user.id); el("role").textContent=admin?"Quản trị viên · Zzenith":"Thành viên 10A2";
+  const {data:adminResult,error:adminError}=await db.rpc("is_class_admin"); const admin=!adminError&&adminResult===true; if(admin)adminIds.add(user.id);else adminIds.delete(user.id); el("role").textContent=admin?"Quản trị viên · Zzenith":"Thành viên 10A2"; el("adminResetPanel").classList.toggle("hidden",!admin); if(admin)await loadAdminMembers();
  } 
  await loadFeed();
 }
@@ -225,22 +218,32 @@ el("signup").onclick=async()=>{
  message("authStatus",error?error.message:"Đăng ký thành công. Hãy xác minh email; tên hiển thị đã được lưu.");
 };
 el("login").onclick=async()=>{const {error}=await db.auth.signInWithPassword({email:el("email").value.trim().toLowerCase(),password:el("password").value});message("authStatus",error?error.message:"Đăng nhập thành công.");if(!error){await ensureProfile((await db.auth.getUser()).data.user);await refresh()}};
-el("forgotPassword").onclick=async()=>{
- const email=el("email").value.trim().toLowerCase();
- if(!email){message("authStatus","Hãy nhập Gmail vào ô Email trước.");el("email").focus();return}
- const redirectTo=location.origin+location.pathname+"?reset=1";
- const {error}=await db.auth.resetPasswordForEmail(email,{redirectTo});
- message("authStatus",error?"Không gửi được email khôi phục: "+error.message:"Nếu email đã được đăng ký, Supabase sẽ gửi liên kết đặt lại mật khẩu. Hãy kiểm tra cả thư mục Spam.");
-};
-el("saveNewPassword").onclick=async()=>{
- const password=el("newPassword").value;
- if(password.length<6){message("resetStatus","Mật khẩu cần ít nhất 6 ký tự.");return}
- const {error}=await db.auth.updateUser({password});
- if(error){message("resetStatus","Không cập nhật được: "+error.message);return}
- message("resetStatus","Đổi mật khẩu thành công! Bạn có thể đăng nhập bằng mật khẩu mới.");
- await db.auth.signOut();
- history.replaceState({},document.title,location.pathname);
- el("passwordResetBox").classList.add("hidden");currentUser=null;await refresh();
+async function loadAdminMembers(){
+ const target=el("adminTargetUser");
+ const {data:members,error}=await db.from("profiles").select("user_id,display_name").order("display_name");
+ if(error){target.innerHTML='<option value="">Không tải được danh sách</option>';message("adminResetStatus","Lỗi tải thành viên: "+error.message);return}
+ target.innerHTML='<option value="">-- Chọn thành viên --</option>'+(members||[]).map(p=>'<option value="'+esc(p.user_id)+'">'+esc(p.display_name||"Thành viên")+'</option>').join("");
+}
+el("adminResetButton").onclick=async()=>{
+ const targetUserId=el("adminTargetUser").value;
+ const newPassword=el("adminNewPassword").value;
+ if(!targetUserId){message("adminResetStatus","Hãy chọn thành viên.");return}
+ if(newPassword.length<8){message("adminResetStatus","Mật khẩu tạm thời cần ít nhất 8 ký tự.");return}
+ const btn=el("adminResetButton");btn.disabled=true;message("adminResetStatus","Đang đặt lại mật khẩu...");
+ try{
+  const {data:{session}}=await db.auth.getSession();
+  if(!session?.access_token)throw new Error("Phiên đăng nhập đã hết hạn. Hãy đăng nhập lại.");
+  const response=await fetch(SUPABASE_URL+"/functions/v1/admin-reset-password",{
+   method:"POST",
+   headers:{"Content-Type":"application/json","Authorization":"Bearer "+session.access_token,"apikey":SUPABASE_PUBLISHABLE_KEY},
+   body:JSON.stringify({target_user_id:targetUserId,new_password:newPassword})
+  });
+  const result=await response.json().catch(()=>({}));
+  if(!response.ok)throw new Error(result.error||"Không thể đặt lại mật khẩu.");
+  message("adminResetStatus","Đã đặt lại mật khẩu. Hãy gửi mật khẩu tạm thời riêng cho đúng thành viên.");
+  el("adminNewPassword").value="";
+ }catch(error){message("adminResetStatus","Lỗi: "+error.message)}
+ finally{btn.disabled=false}
 };
 
 el("cancelProfileEdit").onclick=()=>el("profileEditor").classList.add("hidden");
