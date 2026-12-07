@@ -12,7 +12,7 @@ main{width:min(900px,calc(100% - 28px));margin:0 auto 50px}.panel,.post{backgrou
 h2{font-size:19px;margin:0 0 12px}.row{display:flex;gap:9px;flex-wrap:wrap}.row>*{flex:1}
 input,textarea{width:100%;background:#091225;border:1px solid var(--line);border-radius:11px;padding:12px;color:var(--text);font:inherit;margin:5px 0 10px}textarea{min-height:95px;resize:vertical}
 button{border:0;border-radius:11px;padding:10px 15px;background:linear-gradient(100deg,#20b9d7,#8065ed);color:white;font-weight:700;cursor:pointer}button.secondary{background:#263653}button.danger{background:#8e334c}button:disabled{opacity:.5;cursor:wait}
-.small{font-size:13px;color:var(--muted)}.status{margin:10px 0;color:var(--cyan);min-height:22px}.hidden{display:none!important}.post-head{display:flex;justify-content:space-between;gap:12px;color:var(--muted);font-size:13px}.post p{white-space:pre-wrap;overflow-wrap:anywhere}.post-image{display:block;width:100%;max-height:560px;object-fit:contain;border-radius:12px;margin:10px 0;background:#080d1b}.preview{max-width:100%;max-height:260px;border-radius:12px;display:block;margin:8px 0}.actions{display:flex;gap:8px;align-items:center;margin-top:12px}.comment{border-top:1px solid var(--line);padding:9px 0}.comment b{color:var(--cyan)}footer{text-align:center;color:var(--muted);padding:25px;font-size:13px}
+.small{font-size:13px;color:var(--muted)}.status{margin:10px 0;color:var(--cyan);min-height:22px}.hidden{display:none!important}.post-head{display:flex;justify-content:space-between;gap:12px;color:var(--muted);font-size:13px}.post p{white-space:pre-wrap;overflow-wrap:anywhere}.post-image{display:block;width:100%;max-height:560px;object-fit:contain;border-radius:12px;margin:10px 0;background:#080d1b}.preview{max-width:100%;max-height:260px;border-radius:12px;display:block;margin:8px 0}.actions{display:flex;gap:8px;align-items:center;margin-top:12px}.comment{border-top:1px solid var(--line);padding:9px 0}.comment b{color:var(--cyan)}.edit-box{margin-top:12px;padding:12px;border:1px solid var(--line);border-radius:12px;background:#091225}.edit-box textarea{min-height:80px}.edit-box label{display:block;margin:8px 0;color:var(--muted)}footer{text-align:center;color:var(--muted);padding:25px;font-size:13px}
 </style></head>
 <body>
 <header><h1>10A2</h1><p>Không gian kết nối — chia sẻ — lưu giữ kỷ niệm</p><p>GVCN: Trần Thị Phương Thảo</p></header>
@@ -73,13 +73,47 @@ async function loadFeed(){
   const mine=likes?.some(x=>x.post_id===p.id&&x.user_id===currentUser?.id);
   const count=likes?.filter(x=>x.post_id===p.id).length||0;
   const cs=(comments||[]).filter(c=>c.post_id===p.id);
-  const admin=currentUser&&adminIds.has(currentUser.id);
-  return '<article class="post"><div class="post-head"><span>'+esc(p.user_id===currentUser?.id?'Bạn':(names.get(p.user_id)||'Thành viên'))+'</span><span>'+new Date(p.created_at).toLocaleString('vi-VN')+'</span></div><p>'+esc(p.content)+'</p>'+(p.image_url?'<img class="post-image" src="'+esc(p.image_url)+'" alt="Ảnh bài đăng" loading="lazy">':'')+'<div class="actions"><button class="secondary" onclick="toggleLike(\''+p.id+'\')">'+(mine?'♥':'♡')+' '+count+'</button>'+(admin?'<button class="danger" onclick="deletePost(\''+p.id+'\')">Xóa bài</button>':'')+'</div><div style="margin-top:12px">'+cs.map(c=>'<div class="comment"><b>'+esc(c.user_id===currentUser?.id?'Bạn':(names.get(c.user_id)||'Thành viên'))+':</b> '+esc(c.content)+'</div>').join('')+'</div>'+(currentUser?'<div class="row" style="margin-top:8px"><input id="c-'+p.id+'" placeholder="Viết bình luận…"><button class="secondary" style="flex:0 0 auto" onclick="addComment(\''+p.id+'\')">Gửi</button></div>':'')+'</article>';
+  const owner=currentUser&&p.user_id===currentUser.id;
+  const canManage=owner||(currentUser&&adminIds.has(currentUser.id));
+  return '<article class="post" id="post-'+p.id+'"><div class="post-head"><span>'+esc(owner?'Bạn':(names.get(p.user_id)||'Thành viên'))+'</span><span>'+new Date(p.created_at).toLocaleString('vi-VN')+'</span></div><p>'+esc(p.content)+'</p>'+(p.image_url?'<img class="post-image" src="'+esc(p.image_url)+'" alt="Ảnh bài đăng" loading="lazy">':'')+'<div class="actions"><button class="secondary" onclick="toggleLike(\''+p.id+'\')">'+(mine?'♥':'♡')+' '+count+'</button>'+(owner?'<button class="secondary" onclick="editPost(\''+p.id+'\')">Sửa bài</button>':'')+(canManage?'<button class="danger" onclick="deletePost(\''+p.id+'\')">Xóa bài</button>':'')+'</div><div id="edit-'+p.id+'" class="edit-box hidden"><textarea id="edit-text-'+p.id+'" maxlength="3000">'+esc(p.content)+'</textarea><label>Thay ảnh (không bắt buộc): <input id="edit-image-'+p.id+'" type="file" accept="image/jpeg,image/png,image/webp,image/gif"></label>'+(p.image_url?'<label><input id="remove-image-'+p.id+'" type="checkbox" style="width:auto;margin-right:6px">Xóa ảnh hiện tại</label>':'')+'<div class="actions"><button onclick="saveEditPost(\''+p.id+'\')">Lưu thay đổi</button><button class="secondary" onclick="cancelEdit(\''+p.id+'\')">Hủy</button></div></div><div style="margin-top:12px">'+cs.map(c=>'<div class="comment"><b>'+esc(c.user_id===currentUser?.id?'Bạn':(names.get(c.user_id)||'Thành viên'))+':</b> '+esc(c.content)+'</div>').join('')+'</div>'+(currentUser?'<div class="row" style="margin-top:8px"><input id="c-'+p.id+'" placeholder="Viết bình luận…"><button class="secondary" style="flex:0 0 auto" onclick="addComment(\''+p.id+'\')">Gửi</button></div>':'')+'</article>';
  }).join("");
 }
 window.toggleLike=async id=>{if(!currentUser)return;const {data}=await db.from("likes").select("post_id").eq("post_id",id).eq("user_id",currentUser.id).maybeSingle();if(data)await db.from("likes").delete().eq("post_id",id).eq("user_id",currentUser.id);else await db.from("likes").insert({post_id:id,user_id:currentUser.id});await loadFeed()};
 window.addComment=async id=>{const input=el("c-"+id),content=input.value.trim();if(!content)return;const {error}=await db.from("comments").insert({post_id:id,user_id:currentUser.id,content});if(error)alert(error.message);else await loadFeed()};
-window.deletePost=async id=>{if(!confirm("Bạn chắc chắn muốn xóa bài viết này?"))return;const {error}=await db.from("posts").delete().eq("id",id);if(error)alert(error.message);else await loadFeed()};
+function storagePathFromUrl(url){if(!url)return null;const marker="/storage/v1/object/public/post-images/";const i=url.indexOf(marker);return i<0?null:decodeURIComponent(url.slice(i+marker.length).split("?")[0])}
+window.editPost=id=>{el("edit-"+id).classList.remove("hidden")};
+window.cancelEdit=id=>{el("edit-"+id).classList.add("hidden")};
+window.saveEditPost=async id=>{
+ const content=el("edit-text-"+id).value.trim(),file=el("edit-image-"+id).files?.[0],removeBox=el("remove-image-"+id),removeImage=!!removeBox?.checked;
+ if(!content&&!file&&!removeImage){alert("Hãy nhập nội dung hoặc chọn ảnh.");return}
+ if(file&&(!["image/jpeg","image/png","image/webp","image/gif"].includes(file.type)||file.size>5*1024*1024)){alert("Ảnh phải là JPG, PNG, WEBP hoặc GIF và nhỏ hơn 5 MB.");return}
+ const {data:post,error:readError}=await db.from("posts").select("user_id,image_url").eq("id",id).single();
+ if(readError){alert(readError.message);return}
+ if(post.user_id!==currentUser?.id){alert("Bạn chỉ sửa được bài viết của mình.");return}
+ let image_url=post.image_url;
+ if(file){
+  const ext=file.name.split(".").pop().toLowerCase(),path=currentUser.id+"/"+Date.now()+"-"+crypto.randomUUID()+"."+ext;
+  const {error:uploadError}=await db.storage.from("post-images").upload(path,file,{contentType:file.type,upsert:false});
+  if(uploadError){alert("Tải ảnh thất bại: "+uploadError.message);return}
+  image_url=db.storage.from("post-images").getPublicUrl(path).data.publicUrl;
+ }else if(removeImage)image_url=null;
+ const {error}=await db.from("posts").update({content,image_url}).eq("id",id).eq("user_id",currentUser.id);
+ if(error){alert("Không lưu được: "+error.message);return}
+ if((file||removeImage)&&post.image_url){const oldPath=storagePathFromUrl(post.image_url);if(oldPath){const {error:deleteError}=await db.storage.from("post-images").remove([oldPath]);if(deleteError)console.warn("Không xóa được ảnh cũ:",deleteError.message)}}
+ await loadFeed();
+};
+window.deletePost=async id=>{
+ const {data:post,error:readError}=await db.from("posts").select("user_id,image_url").eq("id",id).single();
+ if(readError){alert(readError.message);return}
+ const admin=currentUser&&adminIds.has(currentUser.id);
+ if(post.user_id!==currentUser?.id&&!admin){alert("Bạn chỉ xóa được bài viết của mình.");return}
+ if(!confirm("Bạn chắc chắn muốn xóa bài viết này? Ảnh đính kèm cũng sẽ bị xóa."))return;
+ const {error}=await db.from("posts").delete().eq("id",id);
+ if(error){alert("Xóa bài thất bại: "+error.message);return}
+ const path=storagePathFromUrl(post.image_url);
+ if(path){const {error:storageError}=await db.storage.from("post-images").remove([path]);if(storageError)console.warn("Bài đã xóa nhưng ảnh chưa xóa được:",storageError.message)}
+ await loadFeed();
+};
 el("signup").onclick=async()=>{
  const name=el("displayName").value.trim();
  if(!name){message("authStatus","Bạn hãy nhập tên hiển thị trước nhé.");return}
