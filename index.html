@@ -64,7 +64,7 @@ input:focus,textarea:focus{outline:none;border-color:var(--cyan);box-shadow:0 0 
 <input id="displayName" type="text" maxlength="40" placeholder="Tên hiển thị (dùng khi tạo tài khoản)" autocomplete="nickname">
 <div class="row"><input id="email" type="email" placeholder="Email" autocomplete="email"><input id="password" type="password" placeholder="Mật khẩu" autocomplete="current-password"></div>
 <div class="row"><button id="login">Đăng nhập</button><button class="secondary" id="signup">Tạo tài khoản</button></div>
-<div class="status" id="authStatus"></div><p class="small">Ai có đường link đều có thể đăng ký. Hãy dùng email của bạn và không chia sẻ mật khẩu.</p>
+<div class="status" id="authStatus"></div><button type="button" class="profile-link" id="forgotPassword">Quên mật khẩu?</button><div id="passwordResetBox" class="edit-box hidden"><h2>Đặt mật khẩu mới</h2><p class="small">Nhập mật khẩu mới sau khi mở liên kết trong email khôi phục.</p><input id="newPassword" type="password" autocomplete="new-password" minlength="6" placeholder="Mật khẩu mới (ít nhất 6 ký tự)"><button type="button" id="saveNewPassword">Cập nhật mật khẩu</button><div class="status" id="resetStatus"></div></div><p class="small">Mỗi địa chỉ email chỉ dùng để đăng ký một tài khoản. Hãy dùng email của bạn và không chia sẻ mật khẩu.</p>
 </section>
 <section class="panel hidden" id="member">
 <div class="profile-cover" id="myCover"></div>
@@ -140,6 +140,14 @@ async function ensureProfile(user){
 }
 async function refresh(){
  const {data:{user}}=await db.auth.getUser(); currentUser=user;
+ const resetting=new URLSearchParams(location.search).get("reset")==="1";
+ if(resetting){
+  el("auth").classList.remove("hidden");el("member").classList.add("hidden");el("composer").classList.add("hidden");
+  el("passwordResetBox").classList.remove("hidden");
+  message("authStatus","Hãy đặt mật khẩu mới cho tài khoản của bạn.");
+  return;
+ }
+ el("passwordResetBox").classList.add("hidden");
  el("auth").classList.toggle("hidden",!!user); el("member").classList.toggle("hidden",!user); el("composer").classList.toggle("hidden",!user);
  if(user){
   const {data:profile}=await db.from("profiles").select("display_name,bio,avatar_url,cover_url").eq("user_id",user.id).maybeSingle();
@@ -212,10 +220,28 @@ window.deletePost=async id=>{
 el("signup").onclick=async()=>{
  const name=el("displayName").value.trim();
  if(!name){message("authStatus","Bạn hãy nhập tên hiển thị trước nhé.");return}
- const {error}=await db.auth.signUp({email:el("email").value.trim(),password:el("password").value,options:{data:{display_name:name}}});
+ const email=el("email").value.trim().toLowerCase();
+ const {error}=await db.auth.signUp({email,password:el("password").value,options:{data:{display_name:name}}});
  message("authStatus",error?error.message:"Đăng ký thành công. Hãy xác minh email; tên hiển thị đã được lưu.");
 };
-el("login").onclick=async()=>{const {error}=await db.auth.signInWithPassword({email:el("email").value.trim(),password:el("password").value});message("authStatus",error?error.message:"Đăng nhập thành công.");if(!error){await ensureProfile((await db.auth.getUser()).data.user);await refresh()}};
+el("login").onclick=async()=>{const {error}=await db.auth.signInWithPassword({email:el("email").value.trim().toLowerCase(),password:el("password").value});message("authStatus",error?error.message:"Đăng nhập thành công.");if(!error){await ensureProfile((await db.auth.getUser()).data.user);await refresh()}};
+el("forgotPassword").onclick=async()=>{
+ const email=el("email").value.trim().toLowerCase();
+ if(!email){message("authStatus","Hãy nhập Gmail vào ô Email trước.");el("email").focus();return}
+ const redirectTo=location.origin+location.pathname+"?reset=1";
+ const {error}=await db.auth.resetPasswordForEmail(email,{redirectTo});
+ message("authStatus",error?"Không gửi được email khôi phục: "+error.message:"Nếu email đã được đăng ký, Supabase sẽ gửi liên kết đặt lại mật khẩu. Hãy kiểm tra cả thư mục Spam.");
+};
+el("saveNewPassword").onclick=async()=>{
+ const password=el("newPassword").value;
+ if(password.length<6){message("resetStatus","Mật khẩu cần ít nhất 6 ký tự.");return}
+ const {error}=await db.auth.updateUser({password});
+ if(error){message("resetStatus","Không cập nhật được: "+error.message);return}
+ message("resetStatus","Đổi mật khẩu thành công! Bạn có thể đăng nhập bằng mật khẩu mới.");
+ await db.auth.signOut();
+ history.replaceState({},document.title,location.pathname);
+ el("passwordResetBox").classList.add("hidden");currentUser=null;await refresh();
+};
 
 el("cancelProfileEdit").onclick=()=>el("profileEditor").classList.add("hidden");
 function validProfileImage(file){return !file||(["image/jpeg","image/png","image/webp"].includes(file.type)&&file.size<=5*1024*1024)}
