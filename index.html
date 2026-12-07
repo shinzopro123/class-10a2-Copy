@@ -205,16 +205,6 @@ el("signup").onclick=async()=>{
  message("authStatus",error?error.message:"Đăng ký thành công. Hãy xác minh email; tên hiển thị đã được lưu.");
 };
 el("login").onclick=async()=>{const {error}=await db.auth.signInWithPassword({email:el("email").value.trim(),password:el("password").value});message("authStatus",error?error.message:"Đăng nhập thành công.");if(!error){await ensureProfile((await db.auth.getUser()).data.user);await refresh()}};
-el("saveName").onclick=async()=>{
- const name=el("newDisplayName").value.trim();
- if(!name||name.length>40){message("profileStatus","Tên phải có từ 1 đến 40 ký tự.");return}
- const {error}=await db.auth.updateUser({data:{display_name:name}});
- if(error){message("profileStatus",error.message);return}
- const {error:dbError}=await db.from("profiles").upsert({user_id:currentUser.id,display_name:name,updated_at:new Date().toISOString()},{onConflict:"user_id"});
- message("profileStatus",dbError?dbError.message:"Đã cập nhật tên hiển thị!");
- await refresh();
-};
-
 el("editProfileToggle").onclick=()=>el("profileEditor").classList.toggle("hidden");
 el("cancelProfileEdit").onclick=()=>el("profileEditor").classList.add("hidden");
 function validProfileImage(file){return !file||(["image/jpeg","image/png","image/webp"].includes(file.type)&&file.size<=5*1024*1024)}
