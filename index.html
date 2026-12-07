@@ -39,6 +39,22 @@ const SUPABASE_URL = "https://jblvxgkfxsyxudtkhbce.supabase.co";
 const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_tRznRHqQpFi-r4DhQmAIEw_G5niMnLl";
 const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
 let currentUser = null, adminIds = new Set();
+let liveChannel = null, feedReloadQueued = false;
+function queueFeedReload(){
+ if(feedReloadQueued)return;
+ feedReloadQueued=true;
+ setTimeout(async()=>{feedReloadQueued=false;await loadFeed()},180);
+}
+function startRealtime(){
+ if(liveChannel)db.removeChannel(liveChannel);
+ liveChannel=db.channel("class-10a2-live-feed")
+  .on("postgres_changes",{event:"*",schema:"public",table:"posts"},queueFeedReload)
+  .on("postgres_changes",{event:"*",schema:"public",table:"likes"},queueFeedReload)
+  .on("postgres_changes",{event:"*",schema:"public",table:"comments"},queueFeedReload)
+  .on("postgres_changes",{event:"*",schema:"public",table:"profiles"},queueFeedReload)
+  .subscribe(status=>{if(status==="CHANNEL_ERROR"||status==="TIMED_OUT")console.warn("Realtime connection:",status)});
+}
+startRealtime();
 const el = id => document.getElementById(id);
 const esc = s => String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 function message(id,text){el(id).textContent=text}
