@@ -19,12 +19,14 @@ button{border:0;border-radius:11px;padding:10px 15px;background:linear-gradient(
 <main>
 <section class="panel" id="auth">
 <h2>Chào mừng bạn đến với 10A2</h2>
+<input id="displayName" type="text" maxlength="40" placeholder="Tên hiển thị (dùng khi tạo tài khoản)" autocomplete="nickname">
 <div class="row"><input id="email" type="email" placeholder="Email" autocomplete="email"><input id="password" type="password" placeholder="Mật khẩu" autocomplete="current-password"></div>
 <div class="row"><button id="login">Đăng nhập</button><button class="secondary" id="signup">Tạo tài khoản</button></div>
 <div class="status" id="authStatus"></div><p class="small">Ai có đường link đều có thể đăng ký. Hãy dùng email của bạn và không chia sẻ mật khẩu.</p>
 </section>
 <section class="panel hidden" id="member">
 <div class="row" style="align-items:center"><div><b id="who"></b><div class="small" id="role"></div></div><button class="secondary" id="logout" style="flex:0 0 auto">Đăng xuất</button></div>
+<details style="margin-top:12px"><summary style="cursor:pointer;color:var(--cyan)">Chỉnh sửa tên hiển thị</summary><input id="newDisplayName" maxlength="40" placeholder="Tên mới của bạn"><button class="secondary" id="saveName">Lưu tên</button><div class="status" id="profileStatus"></div></details>
 </section>
 <section class="panel hidden" id="composer">
 <h2>Chia sẻ với lớp</h2><textarea id="postText" maxlength="3000" placeholder="Bạn đang muốn chia sẻ điều gì?"></textarea><button id="publish">Đăng bài</button><div class="status" id="postStatus"></div>
@@ -40,31 +42,60 @@ let currentUser = null, adminIds = new Set();
 const el = id => document.getElementById(id);
 const esc = s => String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 function message(id,text){el(id).textContent=text}
+function displayName(user){return user?.user_metadata?.display_name || user?.email || "Thành viên 10A2"}
+async function ensureProfile(user){
+ if(!user)return;
+ const name=displayName(user);
+ await db.from("profiles").upsert({user_id:user.id,display_name:name,updated_at:new Date().toISOString()},{onConflict:"user_id"});
+}
 async function refresh(){
  const {data:{user}}=await db.auth.getUser(); currentUser=user;
  el("auth").classList.toggle("hidden",!!user); el("member").classList.toggle("hidden",!user); el("composer").classList.toggle("hidden",!user);
- if(user){el("who").textContent=user.email; const {data}=await db.from("admins").select("user_id").eq("user_id",user.id); const admin=!!data?.length; el("role").textContent=admin?"Quản trị viên · Zzenith":"Thành viên 10A2";} 
+ if(user){
+  const {data:profile}=await db.from("profiles").select("display_name").eq("user_id",user.id).maybeSingle();
+  el("who").textContent=profile?.display_name || displayName(user);
+  el("newDisplayName").value=profile?.display_name || displayName(user);
+  const {data}=await db.from("admins").select("user_id").eq("user_id",user.id); const admin=!!data?.length; el("role").textContent=admin?"Quản trị viên · Zzenith":"Thành viên 10A2";
+ } 
  await loadFeed();
 }
 async function loadFeed(){
  const {data:posts,error}=await db.from("posts").select("id,user_id,content,created_at").order("created_at",{ascending:false}).limit(50);
  if(error){el("feed").textContent="Chưa tải được bảng tin: "+error.message+" — hãy kiểm tra schema.sql đã chạy chưa.";return}
  if(!posts?.length){el("feed").textContent="Chưa có bài viết. Hãy đăng bài đầu tiên nhé!";return}
+ const userIds=[...new Set([...posts.map(p=>p.user_id)])];
  const {data:likes}=await db.from("likes").select("post_id,user_id");
  const {data:comments}=await db.from("comments").select("id,post_id,user_id,content,created_at").order("created_at");
+ (comments||[]).forEach(c=>userIds.push(c.user_id));
+ const {data:profiles}=await db.from("profiles").select("user_id,display_name").in("user_id",[...new Set(userIds)]);
+ const names=new Map((profiles||[]).map(x=>[x.user_id,x.display_name]));
  el("feed").innerHTML=posts.map(p=>{
   const mine=likes?.some(x=>x.post_id===p.id&&x.user_id===currentUser?.id);
   const count=likes?.filter(x=>x.post_id===p.id).length||0;
   const cs=(comments||[]).filter(c=>c.post_id===p.id);
   const admin=currentUser&&adminIds.has(currentUser.id);
-  return '<article class="post"><div class="post-head"><span>'+esc(p.user_id===currentUser?.id?'Bạn':('Thành viên '+p.user_id.slice(0,8)))+'</span><span>'+new Date(p.created_at).toLocaleString('vi-VN')+'</span></div><p>'+esc(p.content)+'</p><div class="actions"><button class="secondary" onclick="toggleLike(\''+p.id+'\')">'+(mine?'♥':'♡')+' '+count+'</button>'+(admin?'<button class="danger" onclick="deletePost(\''+p.id+'\')">Xóa bài</button>':'')+'</div><div style="margin-top:12px">'+cs.map(c=>'<div class="comment"><b>'+esc(c.user_id===currentUser?.id?'Bạn':'Thành viên')+':</b> '+esc(c.content)+'</div>').join('')+'</div>'+(currentUser?'<div class="row" style="margin-top:8px"><input id="c-'+p.id+'" placeholder="Viết bình luận…"><button class="secondary" style="flex:0 0 auto" onclick="addComment(\''+p.id+'\')">Gửi</button></div>':'')+'</article>';
+  return '<article class="post"><div class="post-head"><span>'+esc(p.user_id===currentUser?.id?'Bạn':(names.get(p.user_id)||'Thành viên'))+'</span><span>'+new Date(p.created_at).toLocaleString('vi-VN')+'</span></div><p>'+esc(p.content)+'</p><div class="actions"><button class="secondary" onclick="toggleLike(\''+p.id+'\')">'+(mine?'♥':'♡')+' '+count+'</button>'+(admin?'<button class="danger" onclick="deletePost(\''+p.id+'\')">Xóa bài</button>':'')+'</div><div style="margin-top:12px">'+cs.map(c=>'<div class="comment"><b>'+esc(c.user_id===currentUser?.id?'Bạn':(names.get(c.user_id)||'Thành viên'))+':</b> '+esc(c.content)+'</div>').join('')+'</div>'+(currentUser?'<div class="row" style="margin-top:8px"><input id="c-'+p.id+'" placeholder="Viết bình luận…"><button class="secondary" style="flex:0 0 auto" onclick="addComment(\''+p.id+'\')">Gửi</button></div>':'')+'</article>';
  }).join("");
 }
 window.toggleLike=async id=>{if(!currentUser)return;const {data}=await db.from("likes").select("post_id").eq("post_id",id).eq("user_id",currentUser.id).maybeSingle();if(data)await db.from("likes").delete().eq("post_id",id).eq("user_id",currentUser.id);else await db.from("likes").insert({post_id:id,user_id:currentUser.id});await loadFeed()};
 window.addComment=async id=>{const input=el("c-"+id),content=input.value.trim();if(!content)return;const {error}=await db.from("comments").insert({post_id:id,user_id:currentUser.id,content});if(error)alert(error.message);else await loadFeed()};
 window.deletePost=async id=>{if(!confirm("Bạn chắc chắn muốn xóa bài viết này?"))return;const {error}=await db.from("posts").delete().eq("id",id);if(error)alert(error.message);else await loadFeed()};
-el("signup").onclick=async()=>{const {error}=await db.auth.signUp({email:el("email").value.trim(),password:el("password").value});message("authStatus",error?error.message:"Đăng ký thành công. Nếu Supabase yêu cầu xác nhận email, hãy mở email để xác nhận.")};
-el("login").onclick=async()=>{const {error}=await db.auth.signInWithPassword({email:el("email").value.trim(),password:el("password").value});message("authStatus",error?error.message:"Đăng nhập thành công.");if(!error)await refresh()};
+el("signup").onclick=async()=>{
+ const name=el("displayName").value.trim();
+ if(!name){message("authStatus","Bạn hãy nhập tên hiển thị trước nhé.");return}
+ const {error}=await db.auth.signUp({email:el("email").value.trim(),password:el("password").value,options:{data:{display_name:name}}});
+ message("authStatus",error?error.message:"Đăng ký thành công. Hãy xác minh email; tên hiển thị đã được lưu.");
+};
+el("login").onclick=async()=>{const {error}=await db.auth.signInWithPassword({email:el("email").value.trim(),password:el("password").value});message("authStatus",error?error.message:"Đăng nhập thành công.");if(!error){await ensureProfile((await db.auth.getUser()).data.user);await refresh()}};
+el("saveName").onclick=async()=>{
+ const name=el("newDisplayName").value.trim();
+ if(!name||name.length>40){message("profileStatus","Tên phải có từ 1 đến 40 ký tự.");return}
+ const {error}=await db.auth.updateUser({data:{display_name:name}});
+ if(error){message("profileStatus",error.message);return}
+ const {error:dbError}=await db.from("profiles").upsert({user_id:currentUser.id,display_name:name,updated_at:new Date().toISOString()},{onConflict:"user_id"});
+ message("profileStatus",dbError?dbError.message:"Đã cập nhật tên hiển thị!");
+ await refresh();
+};
 el("logout").onclick=async()=>{await db.auth.signOut();await refresh()};
 el("publish").onclick=async()=>{const content=el("postText").value.trim();if(!content)return;el("publish").disabled=true;const {error}=await db.from("posts").insert({user_id:currentUser.id,content});el("publish").disabled=false;message("postStatus",error?error.message:"Đã đăng bài!");if(!error){el("postText").value="";await loadFeed()}};
 async function initAdmin(){if(!currentUser)return;const {data}=await db.from("admins").select("user_id").eq("user_id",currentUser.id);if(data?.length)adminIds.add(currentUser.id)}
