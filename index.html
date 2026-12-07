@@ -233,7 +233,7 @@ el("adminResetButton").onclick=async()=>{
  try{
   const {data:{session}}=await db.auth.getSession();
   if(!session?.access_token)throw new Error("Phiên đăng nhập đã hết hạn. Hãy đăng nhập lại.");
-  const response=await fetch(SUPABASE_URL+"/functions/v1/admin-reset-password",{
+  const response=await fetch(SUPABASE_URL+"/functions/v1/dynamic-worker",{
    method:"POST",
    headers:{"Content-Type":"application/json","Authorization":"Bearer "+session.access_token,"apikey":SUPABASE_PUBLISHABLE_KEY},
    body:JSON.stringify({target_user_id:targetUserId,new_password:newPassword})
