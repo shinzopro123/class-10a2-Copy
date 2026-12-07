@@ -14,6 +14,39 @@ h2{font-size:19px;margin:0 0 12px}.row{display:flex;gap:9px;flex-wrap:wrap}.row>
 input,textarea{width:100%;background:var(--field);border:1px solid var(--line);border-radius:11px;padding:12px;color:var(--text);font:inherit;margin:5px 0 10px}textarea{min-height:95px;resize:vertical}
 button{border:0;border-radius:11px;padding:10px 15px;background:linear-gradient(100deg,#20b9d7,#8065ed);color:white;font-weight:700;cursor:pointer}button.secondary{background:#263653}button.danger{background:#8e334c}button:disabled{opacity:.5;cursor:wait}
 .small{font-size:13px;color:var(--muted)}.schedule-tabs{display:flex;gap:7px;flex-wrap:wrap;margin:12px 0}.schedule-tabs button{flex:1;min-width:82px}.schedule-tabs button.active{background:linear-gradient(100deg,#20b9d7,#8065ed)}.schedule-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.schedule-part{border:1px solid var(--line);border-radius:14px;padding:12px;background:var(--field)}.schedule-part h3{margin:0 0 8px;font-size:15px}.period{display:flex;gap:10px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}.period:first-of-type{border-top:0}.period-num{font-size:12px;color:var(--muted);min-width:48px}.period-subject{font-weight:600}.period.empty .period-subject{font-weight:400;color:var(--muted)}@media(max-width:560px){.schedule-grid{grid-template-columns:1fr}#themeToggle{right:10px;top:10px}header{padding-top:62px}}.status{margin:10px 0;color:var(--cyan);min-height:22px}.hidden{display:none!important}.post-head{display:flex;justify-content:space-between;gap:12px;color:var(--muted);font-size:13px}.post p{white-space:pre-wrap;overflow-wrap:anywhere}.post-image{display:block;width:100%;max-height:560px;object-fit:contain;border-radius:12px;margin:10px 0;background:#080d1b}.preview{max-width:100%;max-height:260px;border-radius:12px;display:block;margin:8px 0}.actions{display:flex;gap:8px;align-items:center;margin-top:12px}.comment{border-top:1px solid var(--line);padding:9px 0}.comment b{color:var(--cyan)}.edit-box{margin-top:12px;padding:12px;border:1px solid var(--line);border-radius:12px;background:#091225}.edit-box textarea{min-height:80px}.edit-box label{display:block;margin:8px 0;color:var(--muted)}footer{text-align:center;color:var(--muted);padding:25px;font-size:13px}
+
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap');
+body{font-family:'DM Sans',system-ui,sans-serif;background-attachment:fixed;background-image:radial-gradient(ellipse at 12% 0%,#c8b99b22,transparent 34%),radial-gradient(ellipse at 88% 8%,#7f9ab522,transparent 30%)}
+header{max-width:1040px;margin:26px auto 18px;padding:56px 24px 42px;text-align:left;border:1px solid var(--line);border-radius:28px;background:linear-gradient(115deg,#15243aee,#28384ddd);box-shadow:0 24px 70px #0002}
+body.light header{background:linear-gradient(115deg,#e7dfd0,#c9d4d5)}
+header:before{content:"10A2  ·  THE CLASS CHRONICLE";display:block;color:#d7c6a3;letter-spacing:3px;font-size:11px;font-weight:700;margin-bottom:16px}
+header h1{font:700 clamp(54px,10vw,88px)/.98 'Playfair Display',Georgia,serif;letter-spacing:-2px}
+header p{margin:10px 0 0;font-size:14px}
+#themeToggle{top:18px;right:20px;background:#ffffff20;border:1px solid #ffffff35}
+main{width:min(1040px,calc(100% - 30px));margin:0 auto 60px}
+.panel,.post{border-radius:20px;transition:transform .25s ease,box-shadow .25s ease,border-color .25s ease}
+.panel:hover,.post:hover{transform:translateY(-2px);border-color:var(--cyan);box-shadow:0 18px 48px var(--shadow)}
+h2{font:600 21px 'Playfair Display',Georgia,serif}
+button{transition:transform .18s ease,filter .18s ease,box-shadow .18s ease}
+button:hover{transform:translateY(-2px);filter:brightness(1.08)}
+button:active{transform:scale(.97)}
+input:focus,textarea:focus{outline:none;border-color:var(--cyan);box-shadow:0 0 0 3px #54d9f522}
+.profile-layout{display:grid;grid-template-columns:104px 1fr;gap:18px;align-items:center}
+.profile-avatar{width:96px;height:96px;border-radius:50%;object-fit:cover;border:4px solid var(--panel);outline:1px solid var(--line);background:var(--surface)}
+.profile-cover{height:116px;border-radius:15px;background:linear-gradient(110deg,#31465a,#8b806c);background-position:center;background-size:cover;margin-bottom:16px}
+.profile-bio{color:var(--muted);white-space:pre-wrap;margin:7px 0}
+.profile-edit-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.profile-edit-grid label{font-size:13px;color:var(--muted)}
+.profile-modal{position:fixed;inset:0;z-index:20;background:#050914bb;backdrop-filter:blur(8px);display:grid;place-items:center;padding:18px}
+.profile-modal-card{width:min(520px,100%);max-height:88vh;overflow:auto;background:var(--panel);border:1px solid var(--line);border-radius:22px;padding:18px;box-shadow:0 25px 90px #0007;animation:modalIn .25s ease}
+.profile-link{border:0;background:none;color:var(--cyan);padding:0;box-shadow:none;font:inherit}
+.profile-link:hover{transform:none;text-decoration:underline;box-shadow:none}
+.reveal{opacity:0;transform:translateY(14px);transition:opacity .55s ease,transform .55s ease}
+.reveal.visible{opacity:1;transform:translateY(0)}
+@keyframes modalIn{from{opacity:0;transform:translateY(12px) scale(.98)}to{opacity:1;transform:translateY(0) scale(1)}}
+@media(max-width:560px){header{margin:12px 12px 16px;padding:62px 20px 28px;border-radius:22px}.profile-layout{grid-template-columns:76px 1fr}.profile-avatar{width:72px;height:72px}.profile-edit-grid{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+
 </style></head>
 <body>
 <header><button class="secondary" id="themeToggle" type="button" aria-label="Chuyển giao diện">☀️ / 🌙</button><h1>10A2</h1><p>Không gian kết nối — chia sẻ — lưu giữ kỷ niệm</p><p>GVCN: Trần Thị Phương Thảo</p></header>
@@ -26,16 +59,24 @@ button{border:0;border-radius:11px;padding:10px 15px;background:linear-gradient(
 <div class="status" id="authStatus"></div><p class="small">Ai có đường link đều có thể đăng ký. Hãy dùng email của bạn và không chia sẻ mật khẩu.</p>
 </section>
 <section class="panel hidden" id="member">
-<div class="row" style="align-items:center"><div><b id="who"></b><div class="small" id="role"></div></div><button class="secondary" id="logout" style="flex:0 0 auto">Đăng xuất</button></div>
-<details style="margin-top:12px"><summary style="cursor:pointer;color:var(--cyan)">Chỉnh sửa tên hiển thị</summary><input id="newDisplayName" maxlength="40" placeholder="Tên mới của bạn"><button class="secondary" id="saveName">Lưu tên</button><div class="status" id="profileStatus"></div></details>
+<div class="profile-cover" id="myCover"></div>
+<div class="profile-layout"><img id="myAvatar" class="profile-avatar" alt="Ảnh đại diện"><div><div class="small">HỒ SƠ THÀNH VIÊN</div><h2 id="who" style="margin:3px 0"></h2><div class="small" id="role"></div><p class="profile-bio" id="myBio">Chưa có giới thiệu.</p></div></div>
+<div class="row" style="margin-top:16px"><button class="secondary" id="editProfileToggle">✎ Chỉnh sửa hồ sơ</button><button class="secondary" id="logout" style="flex:0 0 auto">Đăng xuất</button></div>
+<div id="profileEditor" class="edit-box hidden"><h2>Chỉnh sửa hồ sơ</h2>
+<label>Tên hiển thị<input id="newDisplayName" maxlength="40" placeholder="Tên của bạn"></label>
+<label>Giới thiệu bản thân (bio)<textarea id="newBio" maxlength="240" placeholder="Một chút về bạn, sở thích, câu quote..."></textarea></label>
+<div class="profile-edit-grid"><label>Ảnh đại diện<input id="avatarFile" type="file" accept="image/jpeg,image/png,image/webp"></label><label>Ảnh bìa<input id="coverFile" type="file" accept="image/jpeg,image/png,image/webp"></label></div>
+<p class="small">Ảnh JPG, PNG hoặc WEBP · tối đa 5 MB mỗi ảnh.</p>
+<button id="saveProfile">Lưu hồ sơ</button><button class="secondary" id="cancelProfileEdit">Đóng</button><div class="status" id="profileStatus"></div></div>
 </section>
 <section class="panel hidden" id="composer">
 <h2>Chia sẻ với lớp</h2><textarea id="postText" maxlength="3000" placeholder="Bạn đang muốn chia sẻ điều gì?"></textarea><label class="small" for="postImage">Đính kèm hình ảnh (tối đa 5 MB)</label><input id="postImage" type="file" accept="image/jpeg,image/png,image/webp,image/gif"><img id="imagePreview" class="preview hidden" alt="Xem trước ảnh"><button id="publish">Đăng bài</button><div class="status" id="postStatus"></div>
 </section>
 <section class="panel" id="timetable"><h2>Thời khóa biểu 10A2</h2><p class="small">Lịch học trong tuần · Chọn từng ngày để xem chi tiết</p><div class="schedule-tabs" id="scheduleTabs"></div><div id="scheduleContent"></div></section>
-<section><h2 style="padding:8px 3px">Bảng tin 10A2</h2><div id="feed" class="small">Đang tải bài viết…</div></section>
+<section><h2 style="padding:8px 3px">Nhật ký của lớp</h2><div id="feed" class="small">Đang tải bài viết…</div></section>
 </main>
-<footer>10A2 · Website cộng đồng lớp · Phát triển bởi Zzenith</footer>
+<footer>10A2 · THE CLASS CHRONICLE · Made with memories by Zzenith</footer>
+<div id="profileModal" class="profile-modal hidden" role="dialog" aria-modal="true" aria-label="Hồ sơ thành viên" onclick="if(event.target===this)this.classList.add('hidden')"><div class="profile-modal-card"><div class="row" style="justify-content:space-between;align-items:center"><span class="small">HỒ SƠ THÀNH VIÊN 10A2</span><button class="secondary" onclick="document.getElementById('profileModal').classList.add('hidden')">Đóng</button></div><div id="profileModalContent"></div></div></div>
 <script>
 const SUPABASE_URL = "https://jblvxgkfxsyxudtkhbce.supabase.co";
 const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_tRznRHqQpFi-r4DhQmAIEw_G5niMnLl";
@@ -58,6 +99,8 @@ function startRealtime(){
 }
 startRealtime();
 const el = id => document.getElementById(id);
+const revealObserver=new IntersectionObserver(entries=>entries.forEach(entry=>{if(entry.isIntersecting){entry.target.classList.add("visible");revealObserver.unobserve(entry.target)}}),{threshold:.08});
+function observeReveal(){document.querySelectorAll(".panel,.post").forEach(node=>{if(!node.classList.contains("reveal")){node.classList.add("reveal");revealObserver.observe(node)}})}
 const timetable = {
  "Thứ 2": {morning:["Thể dục","Thể dục","","",""],afternoon:["Văn","Văn","Toán","HĐTN","HĐTN"]},
  "Thứ 3": {morning:["","","","",""],afternoon:["Hóa","Hóa","Tiếng Anh","Sinh","Sinh"]},
@@ -88,9 +131,13 @@ async function refresh(){
  const {data:{user}}=await db.auth.getUser(); currentUser=user;
  el("auth").classList.toggle("hidden",!!user); el("member").classList.toggle("hidden",!user); el("composer").classList.toggle("hidden",!user);
  if(user){
-  const {data:profile}=await db.from("profiles").select("display_name").eq("user_id",user.id).maybeSingle();
+  const {data:profile}=await db.from("profiles").select("display_name,bio,avatar_url,cover_url").eq("user_id",user.id).maybeSingle();
   el("who").textContent=profile?.display_name || displayName(user);
   el("newDisplayName").value=profile?.display_name || displayName(user);
+  el("newBio").value=profile?.bio || "";
+  el("myBio").textContent=profile?.bio || "Chưa có giới thiệu. Hãy viết vài dòng về bản thân nhé!";
+  el("myAvatar").src=profile?.avatar_url || "https://api.dicebear.com/9.x/initials/svg?seed="+encodeURIComponent(profile?.display_name||displayName(user));
+  el("myCover").style.backgroundImage=profile?.cover_url ? "url("+JSON.stringify(profile.cover_url)+")" : "";
   const {data:adminResult,error:adminError}=await db.rpc("is_class_admin"); const admin=!adminError&&adminResult===true; if(admin)adminIds.add(user.id);else adminIds.delete(user.id); el("role").textContent=admin?"Quản trị viên · Zzenith":"Thành viên 10A2";
  } 
  await loadFeed();
@@ -103,7 +150,7 @@ async function loadFeed(){
  const {data:likes}=await db.from("likes").select("post_id,user_id");
  const {data:comments}=await db.from("comments").select("id,post_id,user_id,content,created_at").order("created_at");
  (comments||[]).forEach(c=>userIds.push(c.user_id));
- const {data:profiles}=await db.from("profiles").select("user_id,display_name").in("user_id",[...new Set(userIds)]);
+ const {data:profiles}=await db.from("profiles").select("user_id,display_name,bio,avatar_url,cover_url").in("user_id",[...new Set(userIds)]);
  const names=new Map((profiles||[]).map(x=>[x.user_id,x.display_name]));
  el("feed").innerHTML=posts.map(p=>{
   const mine=likes?.some(x=>x.post_id===p.id&&x.user_id===currentUser?.id);
@@ -111,8 +158,9 @@ async function loadFeed(){
   const cs=(comments||[]).filter(c=>c.post_id===p.id);
   const owner=currentUser&&p.user_id===currentUser.id;
   const canManage=owner||(currentUser&&adminIds.has(currentUser.id));
-  return '<article class="post" id="post-'+p.id+'"><div class="post-head"><span>'+esc(owner?'Bạn':(names.get(p.user_id)||'Thành viên'))+'</span><span>'+new Date(p.created_at).toLocaleString('vi-VN')+'</span></div><p>'+esc(p.content)+'</p>'+(p.image_url?'<img class="post-image" src="'+esc(p.image_url)+'" alt="Ảnh bài đăng" loading="lazy">':'')+'<div class="actions"><button class="secondary" onclick="toggleLike(\''+p.id+'\')">'+(mine?'♥':'♡')+' '+count+'</button>'+(owner?'<button class="secondary" onclick="editPost(\''+p.id+'\')">Sửa bài</button>':'')+(canManage?'<button class="danger" onclick="deletePost(\''+p.id+'\')">Xóa bài</button>':'')+'</div><div id="edit-'+p.id+'" class="edit-box hidden"><textarea id="edit-text-'+p.id+'" maxlength="3000">'+esc(p.content)+'</textarea><label>Thay ảnh (không bắt buộc): <input id="edit-image-'+p.id+'" type="file" accept="image/jpeg,image/png,image/webp,image/gif"></label>'+(p.image_url?'<label><input id="remove-image-'+p.id+'" type="checkbox" style="width:auto;margin-right:6px">Xóa ảnh hiện tại</label>':'')+'<div class="actions"><button onclick="saveEditPost(\''+p.id+'\')">Lưu thay đổi</button><button class="secondary" onclick="cancelEdit(\''+p.id+'\')">Hủy</button></div></div><div style="margin-top:12px">'+cs.map(c=>'<div class="comment"><b>'+esc(c.user_id===currentUser?.id?'Bạn':(names.get(c.user_id)||'Thành viên'))+':</b> '+esc(c.content)+'</div>').join('')+'</div>'+(currentUser?'<div class="row" style="margin-top:8px"><input id="c-'+p.id+'" placeholder="Viết bình luận…"><button class="secondary" style="flex:0 0 auto" onclick="addComment(\''+p.id+'\')">Gửi</button></div>':'')+'</article>';
+  return '<article class="post" id="post-'+p.id+'"><div class="post-head"><span><button class="profile-link" onclick="openProfile(\''+p.user_id+'\')">'+esc(owner?'Bạn':(names.get(p.user_id)||'Thành viên'))+'</button></span><span>'+new Date(p.created_at).toLocaleString('vi-VN')+'</span></div><p>'+esc(p.content)+'</p>'+(p.image_url?'<img class="post-image" src="'+esc(p.image_url)+'" alt="Ảnh bài đăng" loading="lazy">':'')+'<div class="actions"><button class="secondary" onclick="toggleLike(\''+p.id+'\')">'+(mine?'♥':'♡')+' '+count+'</button>'+(owner?'<button class="secondary" onclick="editPost(\''+p.id+'\')">Sửa bài</button>':'')+(canManage?'<button class="danger" onclick="deletePost(\''+p.id+'\')">Xóa bài</button>':'')+'</div><div id="edit-'+p.id+'" class="edit-box hidden"><textarea id="edit-text-'+p.id+'" maxlength="3000">'+esc(p.content)+'</textarea><label>Thay ảnh (không bắt buộc): <input id="edit-image-'+p.id+'" type="file" accept="image/jpeg,image/png,image/webp,image/gif"></label>'+(p.image_url?'<label><input id="remove-image-'+p.id+'" type="checkbox" style="width:auto;margin-right:6px">Xóa ảnh hiện tại</label>':'')+'<div class="actions"><button onclick="saveEditPost(\''+p.id+'\')">Lưu thay đổi</button><button class="secondary" onclick="cancelEdit(\''+p.id+'\')">Hủy</button></div></div><div style="margin-top:12px">'+cs.map(c=>'<div class="comment"><b>'+esc(c.user_id===currentUser?.id?'Bạn':(names.get(c.user_id)||'Thành viên'))+':</b> '+esc(c.content)+'</div>').join('')+'</div>'+(currentUser?'<div class="row" style="margin-top:8px"><input id="c-'+p.id+'" placeholder="Viết bình luận…"><button class="secondary" style="flex:0 0 auto" onclick="addComment(\''+p.id+'\')">Gửi</button></div>':'')+'</article>';
  }).join("");
+ observeReveal();
 }
 window.toggleLike=async id=>{if(!currentUser)return;const {data}=await db.from("likes").select("post_id").eq("post_id",id).eq("user_id",currentUser.id).maybeSingle();if(data)await db.from("likes").delete().eq("post_id",id).eq("user_id",currentUser.id);else await db.from("likes").insert({post_id:id,user_id:currentUser.id});await loadFeed()};
 window.addComment=async id=>{const input=el("c-"+id),content=input.value.trim();if(!content)return;const {error}=await db.from("comments").insert({post_id:id,user_id:currentUser.id,content});if(error)alert(error.message);else await loadFeed()};
@@ -166,6 +214,47 @@ el("saveName").onclick=async()=>{
  message("profileStatus",dbError?dbError.message:"Đã cập nhật tên hiển thị!");
  await refresh();
 };
+
+el("editProfileToggle").onclick=()=>el("profileEditor").classList.toggle("hidden");
+el("cancelProfileEdit").onclick=()=>el("profileEditor").classList.add("hidden");
+function validProfileImage(file){return !file||(["image/jpeg","image/png","image/webp"].includes(file.type)&&file.size<=5*1024*1024)}
+async function uploadProfileImage(file,kind){
+ if(!file)return null;
+ const ext=file.name.split(".").pop().toLowerCase();
+ const path=currentUser.id+"/profile-"+kind+"-"+Date.now()+"-"+crypto.randomUUID()+"."+ext;
+ const {error}=await db.storage.from("post-images").upload(path,file,{contentType:file.type,upsert:false});
+ if(error)throw error;
+ return db.storage.from("post-images").getPublicUrl(path).data.publicUrl;
+}
+el("saveProfile").onclick=async()=>{
+ const name=el("newDisplayName").value.trim(),bio=el("newBio").value.trim();
+ const avatar=el("avatarFile").files?.[0],cover=el("coverFile").files?.[0];
+ if(!name||name.length>40){message("profileStatus","Tên hiển thị phải có từ 1 đến 40 ký tự.");return}
+ if(!validProfileImage(avatar)||!validProfileImage(cover)){message("profileStatus","Ảnh phải là JPG, PNG hoặc WEBP và nhỏ hơn 5 MB.");return}
+ const btn=el("saveProfile");btn.disabled=true;message("profileStatus","Đang lưu hồ sơ...");
+ try{
+  const {data:old}=await db.from("profiles").select("avatar_url,cover_url").eq("user_id",currentUser.id).maybeSingle();
+  const avatar_url=avatar?await uploadProfileImage(avatar,"avatar"):old?.avatar_url||null;
+  const cover_url=cover?await uploadProfileImage(cover,"cover"):old?.cover_url||null;
+  const {error:authError}=await db.auth.updateUser({data:{display_name:name}});
+  if(authError)throw authError;
+  const {error}=await db.from("profiles").upsert({user_id:currentUser.id,display_name:name,bio,avatar_url,cover_url,updated_at:new Date().toISOString()},{onConflict:"user_id"});
+  if(error)throw error;
+  message("profileStatus","Đã cập nhật hồ sơ!");el("avatarFile").value="";el("coverFile").value="";
+  await refresh();el("profileEditor").classList.add("hidden");
+ }catch(err){message("profileStatus","Lỗi: "+err.message)}
+ finally{btn.disabled=false}
+};
+window.openProfile=async userId=>{
+ const modal=el("profileModal"),content=el("profileModalContent");
+ content.innerHTML='<p class="small">Đang tải hồ sơ...</p>';modal.classList.remove("hidden");
+ const {data:p,error}=await db.from("profiles").select("display_name,bio,avatar_url,cover_url").eq("user_id",userId).maybeSingle();
+ if(error){content.textContent="Không tải được hồ sơ: "+error.message;return}
+ const name=p?.display_name||"Thành viên 10A2";
+ const avatar=p?.avatar_url||"https://api.dicebear.com/9.x/initials/svg?seed="+encodeURIComponent(name);
+ content.innerHTML='<div class="profile-cover" style="background-image:'+(p?.cover_url?'url('+JSON.stringify(p.cover_url)+')':'linear-gradient(110deg,#31465a,#8b806c)')+'"></div><div class="profile-layout"><img class="profile-avatar" src="'+esc(avatar)+'" alt=""><div><h2 style="margin:0">'+esc(name)+'</h2><div class="small">Thành viên 10A2</div></div></div><p class="profile-bio">'+esc(p?.bio||"Thành viên này chưa viết giới thiệu.")+'</p>';
+};
+
 el("logout").onclick=async()=>{await db.auth.signOut();await refresh()};
 const imageInput=el("postImage");
 imageInput.onchange=()=>{
