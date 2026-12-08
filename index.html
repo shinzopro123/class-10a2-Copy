@@ -184,6 +184,98 @@ footer{color:var(--muted);padding:35px 18px 45px;letter-spacing:1px}
  .row>*{min-width:0}
 }
 @media(prefers-reduced-motion:reduce){body:before,body:after{display:none}}
+
+/* 10A2 — restrained product UI */
+:root{
+  color-scheme:dark;
+  --bg:#101312;--panel:#181d1a;--line:#2a322d;--text:#edf1eb;
+  --muted:#9aa49b;--cyan:#c5ef78;--purple:#c5ef78;
+  --field:#111613;--surface:#202721;--shadow:rgba(0,0,0,.12);
+}
+body{
+  background:var(--bg)!important;background-image:none!important;
+  color:var(--text);font-family:'Be Vietnam Pro',sans-serif;
+}
+body:before,body:after{display:none!important}
+body.light{
+  color-scheme:light;--bg:#f4f5f1;--panel:#fff;--line:#e3e7df;
+  --text:#202820;--muted:#737d73;--cyan:#587d2b;--purple:#587d2b;
+  --field:#f7f8f5;--surface:#edf0e9;--shadow:rgba(26,40,25,.045);
+  background:var(--bg)!important;background-image:none!important;
+}
+header{
+  width:min(920px,calc(100% - 36px));margin:0 auto 26px;padding:44px 0 24px;
+  text-align:left;border:0;border-bottom:1px solid var(--line);border-radius:0;
+  background:transparent;box-shadow:none;backdrop-filter:none;overflow:visible;
+}
+header:before,header:after{display:none!important}
+header h1{
+  display:block;margin:0;font-size:clamp(36px,6vw,58px);line-height:1.08;
+  letter-spacing:-2.5px;font-weight:800;color:var(--text);
+  background:none;-webkit-text-fill-color:currentColor;
+}
+header p{margin:7px 0 0;color:var(--muted);font-size:14px;letter-spacing:0}
+header p:first-of-type{font-size:15px;color:var(--muted);max-width:none}
+header:after{display:none}
+#themeToggle{
+  top:42px;right:0;background:transparent;color:var(--text);
+  border:1px solid var(--line);box-shadow:none;backdrop-filter:none;
+}
+main{width:min(920px,calc(100% - 36px));margin:0 auto 56px}
+.panel,.post{
+  background:var(--panel);border:1px solid var(--line);border-radius:14px;
+  padding:20px;margin:14px 0;box-shadow:none;backdrop-filter:none;
+  -webkit-backdrop-filter:none;transition:border-color .15s ease;
+}
+.panel:hover,.post:hover{transform:none;border-color:var(--line);box-shadow:none}
+h2{font-size:18px;letter-spacing:-.35px;font-weight:700;color:var(--text)}
+.panel>h2:first-child:before,.panel h2:first-child:before{display:none}
+button{
+  background:var(--cyan);color:#172014;border:1px solid transparent;
+  border-radius:9px;padding:10px 15px;font-weight:700;box-shadow:none;
+  transition:background .15s,border-color .15s,color .15s;
+}
+button:hover{transform:none;filter:none;box-shadow:none;background:#d5f69b}
+body.light button:hover{background:#496b22;color:white}
+button:active{transform:none}
+button.secondary{
+  background:transparent;color:var(--text);border:1px solid var(--line);box-shadow:none;
+}
+button.secondary:hover{background:var(--surface);color:var(--text)}
+button.danger{background:#9e4650;color:white}
+#themeToggle:hover{background:var(--surface)}
+input,textarea{
+  background:var(--field);border:1px solid var(--line);border-radius:9px;
+  padding:12px 13px;color:var(--text);box-shadow:none;
+}
+input:focus,textarea:focus{outline:none;border-color:var(--cyan);box-shadow:0 0 0 2px color-mix(in srgb,var(--cyan) 18%,transparent)}
+input::placeholder,textarea::placeholder{color:var(--muted)}
+.status{color:var(--cyan)}
+.small,.post-head{color:var(--muted)}
+.schedule-part,.member-card,.edit-box{
+  background:var(--field);border:1px solid var(--line);border-radius:10px;
+}
+.schedule-tabs button{background:transparent;color:var(--muted);border:1px solid var(--line);box-shadow:none}
+.schedule-tabs button.active{background:var(--cyan);color:#172014;border-color:var(--cyan);box-shadow:none}
+.period{border-color:var(--line)}
+.comment{border-color:var(--line)}
+.post-image,.post-video,.preview{border-radius:10px}
+.profile-cover,.public-profile-cover{border-radius:10px;border:1px solid var(--line)}
+.profile-avatar{outline:1px solid var(--line);border:3px solid var(--panel)}
+.profile-modal{background:rgba(0,0,0,.65);backdrop-filter:none}
+.profile-modal-card{background:var(--panel);border:1px solid var(--line);border-radius:14px;box-shadow:0 18px 60px #0005;backdrop-filter:none;animation:none}
+.member-card:hover{transform:none;border-color:var(--cyan)}
+.profile-link{color:var(--cyan)}
+.reveal,.reveal.visible{opacity:1;transform:none;transition:none}
+footer{padding:28px 18px 38px;color:var(--muted);letter-spacing:0}
+@media(max-width:600px){
+  header{width:calc(100% - 28px);margin:0 auto 18px;padding:58px 0 18px;border-radius:0}
+  header h1{font-size:42px;letter-spacing:-1.8px}
+  #themeToggle{top:15px;right:0}
+  main{width:calc(100% - 24px)}
+  .panel,.post{padding:16px;border-radius:12px}
+}
+
 </style></head>
 <body>
 <header><button class="secondary" id="themeToggle" type="button" aria-label="Chuyển giao diện">☀️ / 🌙</button><h1>10A2</h1><p>Không gian kết nối — chia sẻ — lưu giữ kỷ niệm</p><p>GVCN: Trần Thị Phương Thảo</p></header>
