@@ -77,6 +77,113 @@ input:focus,textarea:focus{outline:none;border-color:var(--cyan);box-shadow:0 0 
 /* Keep the selected-video preview compact so the publish button stays visible. */
 #imagePreview{max-width:100%;max-height:190px;overflow:hidden}
 #imagePreview .post-video{width:100%;max-height:180px;height:auto;object-fit:contain;margin:6px 0}
+
+/* 10A2 visual refresh — editorial glass / soft cinematic background */
+:root{
+ --bg:#080f1c;--panel:rgba(13,25,42,.78);--line:rgba(177,207,224,.16);
+ --text:#edf7f6;--muted:#a1b8c2;--cyan:#79e0d0;--purple:#a4b6ff;
+ --field:rgba(5,14,27,.72);--surface:#0a1726;--shadow:rgba(0,0,0,.22);
+}
+body{
+ position:relative;isolation:isolate;overflow-x:hidden;
+ background:#08111e!important;
+ background-image:
+  linear-gradient(180deg,rgba(5,13,24,.60),rgba(5,13,24,.88) 48%,#08111e 100%),
+  url('https://images.unsplash.com/photo-1509062522246-3755977927d7?auto=format&fit=crop&w=2200&q=85')!important;
+ background-position:center top;background-size:cover;background-attachment:fixed;
+ color:#edf7f6;
+}
+body:before,body:after{content:"";position:fixed;z-index:-1;pointer-events:none;border-radius:50%;filter:blur(2px)}
+body:before{width:520px;height:520px;top:10%;left:-260px;background:radial-gradient(circle,#36b9ad22 0,transparent 68%)}
+body:after{width:620px;height:620px;right:-300px;top:36%;background:radial-gradient(circle,#7588e622 0,transparent 68%)}
+body.light{
+ --bg:#eef3f1;--panel:rgba(255,255,255,.84);--line:rgba(45,75,83,.14);
+ --text:#1b3036;--muted:#63777b;--cyan:#147d78;--purple:#6579b6;
+ --field:rgba(245,249,247,.94);--surface:#eaf0ed;--shadow:rgba(35,57,58,.10);
+ background:#eaf0ed!important;
+ background-image:linear-gradient(180deg,rgba(239,246,243,.78),rgba(239,246,243,.94)),url('https://images.unsplash.com/photo-1509062522246-3755977927d7?auto=format&fit=crop&w=2200&q=85')!important;
+}
+header{
+ width:min(1120px,calc(100% - 32px));margin:28px auto 20px;padding:72px 34px 54px;
+ border:1px solid rgba(199,229,230,.18);border-radius:30px;text-align:left;overflow:hidden;
+ background:linear-gradient(112deg,rgba(9,24,39,.78),rgba(14,39,54,.48));
+ box-shadow:0 28px 90px #0004;backdrop-filter:blur(18px);isolation:isolate;
+}
+header:before{
+ content:"";position:absolute;z-index:-1;width:390px;height:390px;right:5%;top:-190px;border-radius:50%;
+ background:radial-gradient(circle at 40% 45%,#77e0d055,transparent 68%);
+}
+header:after{
+ content:"CLASS COMMUNITY  /  2026";display:inline-flex;align-items:center;
+ margin-top:24px;padding:8px 13px;border:1px solid #9ddbd344;border-radius:99px;
+ color:#b9e9df;font:600 10px/1.2 'Be Vietnam Pro',sans-serif;letter-spacing:2px;
+}
+header h1{
+ display:block;font-size:clamp(76px,13vw,142px);line-height:.92;letter-spacing:-9px;
+ font-weight:800;background:linear-gradient(110deg,#f1fffb 10%,#8be1d3 55%,#aebaff 100%);
+ color:transparent;background-clip:text;margin:0 0 20px;
+}
+header p{color:#c4d9d9;font-size:14px;margin:8px 0;letter-spacing:.2px}
+header p:first-of-type{font-size:clamp(16px,2vw,20px);color:#e2f0ed;max-width:540px}
+#themeToggle{top:22px;right:22px;border:1px solid #d3f3ec33;background:#ffffff12;color:#e9fffa;backdrop-filter:blur(12px)}
+main{width:min(1000px,calc(100% - 32px));margin:0 auto 70px}
+.panel,.post{
+ background:var(--panel);border:1px solid var(--line);border-radius:22px;
+ padding:22px;margin:16px 0;box-shadow:0 18px 55px var(--shadow);
+ backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);
+}
+.panel:hover,.post:hover{transform:translateY(-2px);border-color:#79e0d055;box-shadow:0 22px 65px var(--shadow)}
+h2{font-size:19px;letter-spacing:-.5px;color:var(--text)}
+.panel>h2:first-child,.panel h2:first-child{display:flex;align-items:center;gap:10px}
+.panel>h2:first-child:before{content:"";width:4px;height:20px;border-radius:8px;background:linear-gradient(#79e0d0,#a4b6ff);display:inline-block}
+input,textarea{
+ background:var(--field);border:1px solid var(--line);border-radius:13px;
+ padding:13px 14px;color:var(--text);transition:border-color .2s,box-shadow .2s,background .2s;
+}
+input::placeholder,textarea::placeholder{color:var(--muted);opacity:.72}
+input:focus,textarea:focus{border-color:var(--cyan);box-shadow:0 0 0 4px color-mix(in srgb,var(--cyan) 14%,transparent)}
+button{
+ border-radius:13px;padding:11px 17px;font-weight:700;letter-spacing:.1px;
+ background:linear-gradient(115deg,#208f89,#6479c4);box-shadow:0 7px 22px #247e7950;
+}
+button.secondary{background:rgba(132,166,183,.13);border:1px solid var(--line);color:var(--text);box-shadow:none}
+button.danger{background:linear-gradient(110deg,#a43d58,#79354f)}
+button:hover{filter:brightness(1.12);box-shadow:0 10px 26px #247e7940}
+.small{color:var(--muted)}
+.status{color:var(--cyan)}
+.schedule-tabs button{min-height:42px}
+.schedule-tabs button.active{background:linear-gradient(115deg,#208f89,#6479c4);box-shadow:0 8px 22px #247e7940}
+.schedule-part{background:var(--field);border:1px solid var(--line);border-radius:16px;padding:15px}
+.period{border-color:var(--line);padding:10px 2px}
+.period-num{color:var(--muted)}
+.period-subject{color:var(--text)}
+.post{padding:20px}
+.post-head{align-items:center}
+.post p{line-height:1.75;font-size:15px}
+.post-image,.post-video{border:1px solid var(--line);border-radius:16px}
+.actions{flex-wrap:wrap}
+.comment{border-color:var(--line);line-height:1.65}
+.profile-cover,.public-profile-cover{border-radius:17px;border:1px solid var(--line)}
+.profile-avatar{border-color:var(--panel);outline:1px solid var(--line)}
+.member-card{background:var(--field);border-color:var(--line);border-radius:15px}
+.member-card:hover{border-color:var(--cyan)}
+.edit-box{background:var(--field);border-color:var(--line);border-radius:16px}
+.profile-modal-card{background:var(--panel);border-color:var(--line);backdrop-filter:blur(20px)}
+#imagePreview{border-radius:14px}
+#turnstileWidget{padding:8px 0}
+footer{color:var(--muted);padding:35px 18px 45px;letter-spacing:1px}
+.reveal{transform:translateY(18px)}
+@media(max-width:600px){
+ header{width:calc(100% - 22px);margin:11px auto 15px;padding:64px 22px 34px;border-radius:23px}
+ header h1{font-size:clamp(68px,20vw,100px);letter-spacing:-6px}
+ header p{font-size:13px}
+ #themeToggle{top:14px;right:14px}
+ main{width:calc(100% - 22px)}
+ .panel,.post{padding:16px;border-radius:18px}
+ .row{gap:7px}
+ .row>*{min-width:0}
+}
+@media(prefers-reduced-motion:reduce){body:before,body:after{display:none}}
 </style></head>
 <body>
 <header><button class="secondary" id="themeToggle" type="button" aria-label="Chuyển giao diện">☀️ / 🌙</button><h1>10A2</h1><p>Không gian kết nối — chia sẻ — lưu giữ kỷ niệm</p><p>GVCN: Trần Thị Phương Thảo</p></header>
