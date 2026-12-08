@@ -538,6 +538,30 @@ body>header,body>main,body>footer{position:relative;z-index:1}
   body:before,body:after{animation:none!important}
 }
 
+
+/* Replace pseudo-element animation with real, independently moving color fields */
+body:before,body:after{display:none!important;content:none!important}
+.color-flow{
+ position:fixed!important;inset:0!important;z-index:0!important;
+ overflow:hidden!important;pointer-events:none!important;
+ contain:strict;isolation:isolate;
+}
+.color-flow .color-blob{
+ position:absolute;display:block;width:75vw;height:75vw;max-width:900px;max-height:900px;
+ border-radius:50%;filter:blur(95px);opacity:.28;will-change:transform;
+}
+.color-flow .blob-a{left:-22%;top:-22%;background:radial-gradient(circle,rgba(48,190,145,.95) 0%,rgba(48,190,145,0) 68%);animation:blobTravelA 26s ease-in-out infinite alternate}
+.color-flow .blob-b{right:-24%;top:4%;background:radial-gradient(circle,rgba(91,116,218,.9) 0%,rgba(91,116,218,0) 68%);animation:blobTravelB 32s ease-in-out infinite alternate}
+.color-flow .blob-c{left:18%;bottom:-38%;background:radial-gradient(circle,rgba(157,185,91,.78) 0%,rgba(157,185,91,0) 68%);animation:blobTravelC 29s ease-in-out infinite alternate}
+.color-flow .blob-d{right:5%;bottom:-42%;background:radial-gradient(circle,rgba(123,93,190,.75) 0%,rgba(123,93,190,0) 68%);animation:blobTravelD 37s ease-in-out infinite alternate}
+body.light .color-flow .color-blob{opacity:.20;filter:blur(105px)}
+body>header,body>main,body>footer{position:relative;z-index:1}
+@keyframes blobTravelA{0%{transform:translate3d(0,0,0) scale(.9)}50%{transform:translate3d(42vw,28vh,0) scale(1.18)}100%{transform:translate3d(65vw,8vh,0) scale(1.02)}}
+@keyframes blobTravelB{0%{transform:translate3d(0,0,0) scale(1.05)}50%{transform:translate3d(-48vw,36vh,0) scale(.88)}100%{transform:translate3d(-30vw,62vh,0) scale(1.2)}}
+@keyframes blobTravelC{0%{transform:translate3d(0,0,0) scale(1)}50%{transform:translate3d(-30vw,-45vh,0) scale(1.22)}100%{transform:translate3d(24vw,-58vh,0) scale(.92)}}
+@keyframes blobTravelD{0%{transform:translate3d(0,0,0) scale(.95)}50%{transform:translate3d(-52vw,-36vh,0) scale(1.2)}100%{transform:translate3d(-18vw,-68vh,0) scale(1.02)}}
+@media(max-width:600px){.color-flow .color-blob{width:115vw;height:115vw;filter:blur(75px)}}
+
 </style></head>
 <body>
 <header><button class="secondary" id="themeToggle" type="button" aria-label="Chuyển giao diện">☀️ / 🌙</button><h1>10A2</h1><p>Không gian kết nối — chia sẻ — lưu giữ kỷ niệm</p><p>GVCN: Trần Thị Phương Thảo</p></header>
@@ -872,4 +896,5 @@ document.addEventListener("pointerdown",function(event){
 });
 </script>
 
+<div class="color-flow" aria-hidden="true"><span class="color-blob blob-a"></span><span class="color-blob blob-b"></span><span class="color-blob blob-c"></span><span class="color-blob blob-d"></span></div>
 </body></html>
