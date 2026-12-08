@@ -325,6 +325,68 @@ button:active { transform: scale(.97); }
   }
 }
 
+
+/* 10A2 — soft ambient motion + tactile interactions */
+body:before,body:after{
+  display:block!important;position:fixed;z-index:-1;pointer-events:none;
+  content:"";width: min(58vw,620px);height:min(58vw,620px);
+  border-radius:50%;filter:blur(70px);opacity:.13;
+  will-change:transform;
+}
+body:before{
+  left:-24%;top:8%;
+  background:radial-gradient(circle,rgba(197,239,120,.9),transparent 68%);
+  animation:ambientDriftA 19s ease-in-out infinite alternate;
+}
+body:after{
+  right:-26%;top:42%;
+  background:radial-gradient(circle,rgba(120,160,220,.75),transparent 68%);
+  animation:ambientDriftB 23s ease-in-out infinite alternate;
+}
+@keyframes ambientDriftA{
+  0%{transform:translate3d(0,0,0) scale(.92)}
+  100%{transform:translate3d(22vw,12vh,0) scale(1.12)}
+}
+@keyframes ambientDriftB{
+  0%{transform:translate3d(0,0,0) scale(1.05)}
+  100%{transform:translate3d(-18vw,-14vh,0) scale(.9)}
+}
+button,.member-card,.profile-link,.schedule-part,.post,.panel{
+  -webkit-tap-highlight-color:transparent;
+}
+button{
+  position:relative;isolation:isolate;overflow:hidden;
+  transition:transform .22s cubic-bezier(.2,.8,.2,1),
+    background-color .25s ease,border-color .25s ease,filter .25s ease;
+}
+button:active{transform:scale(.965);filter:brightness(.96)}
+button .a10-ripple{
+  position:absolute;z-index:-1;border-radius:50%;pointer-events:none;
+  width:12px;height:12px;background:currentColor;opacity:.2;
+  transform:translate(-50%,-50%) scale(0);
+  animation:a10Ripple .55s ease-out forwards;
+}
+@keyframes a10Ripple{
+  to{transform:translate(-50%,-50%) scale(18);opacity:0}
+}
+.panel,.post,.member-card,.schedule-part,.profile-modal-card{
+  transition:opacity .28s ease,transform .32s cubic-bezier(.2,.75,.25,1),
+    border-color .25s ease,box-shadow .25s ease;
+}
+.profile-modal{animation:a10OverlayIn .22s ease both}
+@keyframes a10OverlayIn{from{opacity:0}to{opacity:1}}
+.profile-modal-card{animation:a10CardIn .32s cubic-bezier(.2,.8,.2,1) both}
+@keyframes a10CardIn{
+  from{opacity:0;transform:translateY(14px) scale(.975)}
+  to{opacity:1;transform:translateY(0) scale(1)}
+}
+input,textarea{transition:border-color .22s ease,box-shadow .22s ease,background .22s ease}
+@media(prefers-reduced-motion:reduce){
+ body:before,body:after{animation:none!important}
+ button,.panel,.post,.member-card,.schedule-part,input,textarea{transition:none!important}
+ .a10-ripple{display:none!important}
+}
+
 </style></head>
 <body>
 <header><button class="secondary" id="themeToggle" type="button" aria-label="Chuyển giao diện">☀️ / 🌙</button><h1>10A2</h1><p>Không gian kết nối — chia sẻ — lưu giữ kỷ niệm</p><p>GVCN: Trần Thị Phương Thảo</p></header>
@@ -643,4 +705,20 @@ el("publish").onclick=async()=>{
 async function initAdmin(){if(!currentUser)return;const {data,error}=await db.rpc("is_class_admin");if(!error&&data===true)adminIds.add(currentUser.id);else adminIds.delete(currentUser.id)}
 db.auth.onAuthStateChange(()=>setTimeout(async()=>{await refresh();await initAdmin();await loadFeed();await loadProfileRoute()},0));
 (async()=>{await refresh();await initAdmin();await loadFeed();await loadProfileRoute()})();
-</script></body></html>
+</script>
+<script>
+/* Subtle tap ripple; does not change existing button actions. */
+document.addEventListener("pointerdown",function(event){
+ const button=event.target.closest("button");
+ if(!button||window.matchMedia("(prefers-reduced-motion: reduce)").matches)return;
+ const rect=button.getBoundingClientRect();
+ const ripple=document.createElement("span");
+ ripple.className="a10-ripple";
+ ripple.style.left=(event.clientX-rect.left)+"px";
+ ripple.style.top=(event.clientY-rect.top)+"px";
+ button.appendChild(ripple);
+ ripple.addEventListener("animationend",()=>ripple.remove(),{once:true});
+});
+</script>
+
+</body></html>
