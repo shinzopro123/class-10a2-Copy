@@ -469,9 +469,77 @@ body.light .ocean-motion{opacity:.38}
   body:before{animation:none!important}
   .ocean-motion .wave{animation:none!important}
 }
+
+/* 10A2 — flowing color field; no waves */
+body{
+  background:#101613!important;
+  background-image:none!important;
+  isolation:isolate!important;
+}
+body.light{
+  background:#f2f5ef!important;
+  background-image:none!important;
+}
+body:before,body:after{
+  content:""!important;
+  display:block!important;
+  position:fixed!important;
+  inset:-35%!important;
+  width:auto!important;height:auto!important;
+  z-index:0!important;
+  pointer-events:none!important;
+  border-radius:0!important;
+  filter:blur(34px)!important;
+  will-change:background-position,transform;
+  background-size:220% 220%!important;
+}
+body:before{
+  opacity:.72!important;
+  background:
+    radial-gradient(ellipse at 18% 35%,rgba(48,178,145,.34),transparent 36%),
+    radial-gradient(ellipse at 78% 32%,rgba(94,119,210,.30),transparent 38%),
+    radial-gradient(ellipse at 52% 82%,rgba(161,190,91,.19),transparent 34%)!important;
+  animation:colorFlowOne 24s ease-in-out infinite alternate!important;
+}
+body:after{
+  opacity:.48!important;
+  background:
+    radial-gradient(ellipse at 75% 22%,rgba(55,148,184,.24),transparent 35%),
+    radial-gradient(ellipse at 22% 76%,rgba(135,105,190,.22),transparent 37%),
+    radial-gradient(ellipse at 88% 82%,rgba(90,177,128,.20),transparent 32%)!important;
+  animation:colorFlowTwo 31s ease-in-out infinite alternate!important;
+}
+body.light:before{
+  opacity:.58!important;
+  background:
+    radial-gradient(ellipse at 18% 35%,rgba(78,177,143,.23),transparent 36%),
+    radial-gradient(ellipse at 78% 32%,rgba(112,140,204,.20),transparent 38%),
+    radial-gradient(ellipse at 52% 82%,rgba(177,194,115,.20),transparent 34%)!important;
+}
+body.light:after{
+  opacity:.42!important;
+  background:
+    radial-gradient(ellipse at 75% 22%,rgba(86,164,188,.18),transparent 35%),
+    radial-gradient(ellipse at 22% 76%,rgba(153,127,190,.16),transparent 37%),
+    radial-gradient(ellipse at 88% 82%,rgba(105,177,135,.17),transparent 32%)!important;
+}
+body>header,body>main,body>footer{position:relative;z-index:1}
+@keyframes colorFlowOne{
+  0%{background-position:0% 48%;transform:translate3d(-2%,0,0) scale(1)}
+  50%{background-position:100% 55%;transform:translate3d(2%,1%,0) scale(1.04)}
+  100%{background-position:0% 62%;transform:translate3d(-1%,-1%,0) scale(1.02)}
+}
+@keyframes colorFlowTwo{
+  0%{background-position:100% 55%;transform:translate3d(2%,1%,0) scale(1.03)}
+  50%{background-position:0% 42%;transform:translate3d(-2%,-1%,0) scale(1)}
+  100%{background-position:100% 60%;transform:translate3d(1%,1%,0) scale(1.05)}
+}
+@media(prefers-reduced-motion:reduce){
+  body:before,body:after{animation:none!important}
+}
+
 </style></head>
 <body>
-<div class="ocean-motion" aria-hidden="true"><span class="wave wave-one"></span><span class="wave wave-two"></span><span class="wave wave-three"></span></div>
 <header><button class="secondary" id="themeToggle" type="button" aria-label="Chuyển giao diện">☀️ / 🌙</button><h1>10A2</h1><p>Không gian kết nối — chia sẻ — lưu giữ kỷ niệm</p><p>GVCN: Trần Thị Phương Thảo</p></header>
 <main>
 <section class="panel" id="auth">
