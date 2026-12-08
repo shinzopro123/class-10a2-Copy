@@ -86,6 +86,7 @@ input:focus,textarea:focus{outline:none;border-color:var(--cyan);box-shadow:0 0 
 <input id="displayName" type="text" maxlength="40" placeholder="Tên hiển thị (dùng khi tạo tài khoản)" autocomplete="nickname">
 <div class="row"><input id="email" type="email" placeholder="Email" autocomplete="email"><input id="password" type="password" placeholder="Mật khẩu" autocomplete="current-password"></div>
 <div class="row"><button id="login">Đăng nhập</button><button class="secondary" id="signup">Tạo tài khoản</button></div>
+<div id="turnstileWidget" style="margin:12px 0;min-height:65px"></div><p class="small">Xác minh bảo mật Cloudflare để tiếp tục.</p>
 <div class="status" id="authStatus"></div><p class="small">Quên mật khẩu? Liên hệ quản trị viên lớp để được cấp lại mật khẩu tạm thời. Không chia sẻ mật khẩu với người khác.</p><p class="small">Mỗi địa chỉ email chỉ dùng để đăng ký một tài khoản. Hãy dùng email của bạn và không chia sẻ mật khẩu.</p>
 </section>
 <section class="panel hidden" id="member">
@@ -132,6 +133,25 @@ function startRealtime(){
 }
 startRealtime();
 const el = id => document.getElementById(id);
+const TURNSTILE_SITEKEY = "0x4AAAAAAGl339qlwv4ImTTW";
+let captchaToken = "", turnstileWidgetId = null;
+function resetTurnstile(){
+ captchaToken = "";
+ if(window.turnstile && turnstileWidgetId !== null) window.turnstile.reset(turnstileWidgetId);
+}
+function loadTurnstile(){
+ if(!window.turnstile || !el("turnstileWidget") || turnstileWidgetId !== null)return;
+ turnstileWidgetId = window.turnstile.render("#turnstileWidget",{
+  sitekey:TURNSTILE_SITEKEY,
+  callback:token=>{captchaToken=token;message("authStatus","Đã xác minh bảo mật. Bạn có thể tiếp tục.");},
+  "expired-callback":()=>{captchaToken="";message("authStatus","Mã xác minh đã hết hạn. Hãy xác minh lại.");},
+  "error-callback":()=>{captchaToken="";message("authStatus","Không tải được xác minh Cloudflare. Hãy tải lại trang.");}
+ });
+}
+const turnstileScript=document.createElement("script");
+turnstileScript.src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";
+turnstileScript.async=true;turnstileScript.defer=true;turnstileScript.onload=loadTurnstile;
+document.head.appendChild(turnstileScript);
 el("editProfileToggle").addEventListener("click",()=>{const editor=el("profileEditor");editor.classList.remove("hidden");editor.scrollIntoView({behavior:"smooth",block:"center"});el("newDisplayName").focus()});
 const revealObserver=new IntersectionObserver(entries=>entries.forEach(entry=>{if(entry.isIntersecting){entry.target.classList.add("visible");revealObserver.unobserve(entry.target)}}),{threshold:.08});
 function observeReveal(){document.querySelectorAll(".panel,.post").forEach(node=>{if(!node.classList.contains("reveal")){node.classList.add("reveal");revealObserver.observe(node)}})}
@@ -238,11 +258,25 @@ window.deletePost=async id=>{
 el("signup").onclick=async()=>{
  const name=el("displayName").value.trim();
  if(!name){message("authStatus","Bạn hãy nhập tên hiển thị trước nhé.");return}
+ if(!captchaToken){message("authStatus","Hãy hoàn tất xác minh Cloudflare trước nhé.");return}
  const email=el("email").value.trim().toLowerCase();
- const {error}=await db.auth.signUp({email,password:el("password").value,options:{data:{display_name:name}}});
- message("authStatus",error?error.message:"Đăng ký thành công. Hãy xác minh email; tên hiển thị đã được lưu.");
+ const token=captchaToken,btn=el("signup");btn.disabled=true;el("login").disabled=true;
+ try{
+  const {error}=await db.auth.signUp({email,password:el("password").value,options:{data:{display_name:name},captchaToken:token}});
+  message("authStatus",error?error.message:"Đăng ký thành công. Hãy xác minh email; tên hiển thị đã được lưu.");
+ }catch(err){message("authStatus","Lỗi đăng ký: "+err.message)}
+ finally{resetTurnstile();btn.disabled=false;el("login").disabled=false}
 };
-el("login").onclick=async()=>{const {error}=await db.auth.signInWithPassword({email:el("email").value.trim().toLowerCase(),password:el("password").value});message("authStatus",error?error.message:"Đăng nhập thành công.");if(!error){await ensureProfile((await db.auth.getUser()).data.user);await refresh()}};
+el("login").onclick=async()=>{
+ if(!captchaToken){message("authStatus","Hãy hoàn tất xác minh Cloudflare trước nhé.");return}
+ const token=captchaToken,btn=el("login");btn.disabled=true;el("signup").disabled=true;
+ try{
+  const {error}=await db.auth.signInWithPassword({email:el("email").value.trim().toLowerCase(),password:el("password").value,options:{captchaToken:token}});
+  message("authStatus",error?error.message:"Đăng nhập thành công.");
+  if(!error){await ensureProfile((await db.auth.getUser()).data.user);await refresh()}
+ }catch(err){message("authStatus","Lỗi đăng nhập: "+err.message)}
+ finally{resetTurnstile();btn.disabled=false;el("signup").disabled=false}
+};
 async function loadAdminMembers(){
  const target=el("adminTargetUser");
  const {data:members,error}=await db.from("profiles").select("user_id,display_name").order("display_name");
