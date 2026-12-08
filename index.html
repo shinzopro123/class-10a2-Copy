@@ -73,6 +73,10 @@ input:focus,textarea:focus{outline:none;border-color:var(--cyan);box-shadow:0 0 
 @media(max-width:560px){header{margin:12px 12px 16px;padding:62px 20px 28px;border-radius:22px}.profile-layout{grid-template-columns:76px 1fr}.profile-avatar{width:72px;height:72px}.profile-edit-grid{grid-template-columns:1fr}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
 
+
+/* Keep the selected-video preview compact so the publish button stays visible. */
+#imagePreview{max-width:100%;max-height:190px;overflow:hidden}
+#imagePreview .post-video{width:100%;max-height:180px;height:auto;object-fit:contain;margin:6px 0}
 </style></head>
 <body>
 <header><button class="secondary" id="themeToggle" type="button" aria-label="Chuyển giao diện">☀️ / 🌙</button><h1>10A2</h1><p>Không gian kết nối — chia sẻ — lưu giữ kỷ niệm</p><p>GVCN: Trần Thị Phương Thảo</p></header>
