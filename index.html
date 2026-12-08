@@ -897,4 +897,12 @@ document.addEventListener("pointerdown",function(event){
 </script>
 
 <div class="color-flow" aria-hidden="true"><span class="color-blob blob-a"></span><span class="color-blob blob-b"></span><span class="color-blob blob-c"></span><span class="color-blob blob-d"></span></div>
+
+/* Ensure the decorative background keeps moving even when reduced-motion is enabled. */
+.color-flow .blob-a{animation:blobTravelA 26s ease-in-out infinite alternate!important}
+.color-flow .blob-b{animation:blobTravelB 32s ease-in-out infinite alternate!important}
+.color-flow .blob-c{animation:blobTravelC 29s ease-in-out infinite alternate!important}
+.color-flow .blob-d{animation:blobTravelD 37s ease-in-out infinite alternate!important}
+.color-flow .color-blob{opacity:.42!important}
+
 </body></html>
