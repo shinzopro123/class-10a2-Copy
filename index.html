@@ -177,6 +177,7 @@ async function refresh(){
  await loadFeed();
 }
 async function loadFeed(){
+ if(!currentUser){el("feed").textContent="🔒 Đăng nhập để xem bài viết và bình luận của lớp.";return}
  const {data:posts,error}=await db.from("posts").select("id,user_id,content,image_url,created_at").order("created_at",{ascending:false}).limit(50);
  if(error){el("feed").textContent="Chưa tải được bảng tin: "+error.message+" — hãy kiểm tra schema.sql đã chạy chưa.";return}
  if(!posts?.length){el("feed").textContent="Chưa có bài viết. Hãy đăng bài đầu tiên nhé!";return}
@@ -322,6 +323,7 @@ async function loadProfileRoute(){
  el("publicName").textContent=name;el("publicBio").textContent=p?.bio||"Thành viên này chưa viết giới thiệu.";
  el("publicAvatar").src=p?.avatar_url||"https://api.dicebear.com/9.x/initials/svg?seed="+encodeURIComponent(name);
  el("publicCover").style.backgroundImage=p?.cover_url?"url("+JSON.stringify(p.cover_url)+")":"linear-gradient(110deg,#31465a,#8b806c)";
+ if(!currentUser){el("publicPosts").textContent="🔒 Đăng nhập để xem bài viết của thành viên.";return}
  const {data:posts,error:postError}=await db.from("posts").select("content,image_url,created_at").eq("user_id",userId).order("created_at",{ascending:false}).limit(50);
  if(postError){el("publicPosts").textContent="Không tải được bài viết: "+postError.message;return}
  el("publicPosts").innerHTML=posts?.length?posts.map(post=>'<article class="public-profile-post"><p>'+esc(post.content)+'</p>'+(post.image_url?mediaMarkup(post.image_url):'')+'<div class="small">'+new Date(post.created_at).toLocaleString("vi-VN")+'</div></article>').join(""):'<p class="small">Thành viên này chưa có bài viết nào.</p>';
