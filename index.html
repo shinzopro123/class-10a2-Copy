@@ -939,7 +939,23 @@ async function loadFeed(){
  }).join("");
  observeReveal();
 }
-window.toggleLike=async id=>{if(!currentUser)return;const {data}=await db.from("likes").select("post_id").eq("post_id",id).eq("user_id",currentUser.id).maybeSingle();if(data)await db.from("likes").delete().eq("post_id",id).eq("user_id",currentUser.id);else await db.from("likes").insert({post_id:id,user_id:currentUser.id});await loadFeed()};
+window.toggleLike=async id=>{
+ if(!currentUser)return;
+ const article=document.getElementById("post-"+id),button=article?.querySelector(".actions button");
+ if(!button)return;
+ if(button.dataset.busy==="1")return;
+ button.dataset.busy="1";
+ const previous=button.textContent;
+ const wasLiked=previous.trim().startsWith("♥");
+ const count=Number(previous.replace(/[^0-9]/g,""))||0;
+ button.textContent=(wasLiked?"♡ ":"♥ ")+(count+(wasLiked?-1:1));
+ button.classList.toggle("liked",!wasLiked);
+ const result=wasLiked
+  ?await db.from("likes").delete().eq("post_id",id).eq("user_id",currentUser.id)
+  :await db.from("likes").insert({post_id:id,user_id:currentUser.id});
+ button.dataset.busy="0";
+ if(result.error){button.textContent=previous;button.classList.toggle("liked",wasLiked);toast("Không thể cập nhật lượt thích: "+result.error.message)}
+};
 window.addComment=async id=>{const input=el("c-"+id),content=input.value.trim();if(!content)return;const {error}=await db.from("comments").insert({post_id:id,user_id:currentUser.id,content});if(error)alert(error.message);else await loadFeed()};
 function storagePathFromUrl(url){if(!url)return null;const marker="/storage/v1/object/public/post-images/";const i=url.indexOf(marker);return i<0?null:decodeURIComponent(url.slice(i+marker.length).split("?")[0])}
 function isVideoUrl(url){return /\.(mp4|webm)(?:[?#]|$)/i.test(String(url||""))}
