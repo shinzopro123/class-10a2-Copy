@@ -673,7 +673,7 @@ async function sendAiMessage(){
  addAiMessage("user",message);input.value="";
  const prior=aiHistory.slice(-8);
  try{
-  const {data,error}=await db.functions.invoke("class-ai",{body:{message,history:prior}});
+  const {data,error}=await db.functions.invoke("quick-handler",{body:{message,history:prior}});
   if(error)throw error;
   const reply=String(data?.reply||"").trim();
   if(!reply)throw new Error(data?.error||"AI chưa trả về câu trả lời.");
