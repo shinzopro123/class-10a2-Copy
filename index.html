@@ -283,7 +283,11 @@ body.light .color-flow{opacity:.2}
 .ai-msg-label{display:block;margin-bottom:4px;color:#b9adff;font-size:10px;font-weight:800;letter-spacing:.7px}
 .ai-compose{display:flex;gap:9px;align-items:flex-end}
 .ai-compose textarea{min-height:48px;max-height:130px;flex:1;margin:0;resize:vertical}
-.ai-compose button{flex:0 0 auto}
+.ai-compose button,.ai-attach{flex:0 0 auto}
+.ai-attach{display:inline-flex;align-items:center;justify-content:center;min-height:42px;padding:9px 12px;border:1px solid var(--line);border-radius:10px;cursor:pointer;color:var(--text)}
+.ai-image-preview{display:flex;align-items:center;gap:10px;padding:9px;border:1px solid var(--line);border-radius:12px}
+.ai-image-preview img{width:auto;max-width:180px;max-height:120px;object-fit:contain;border-radius:8px}
+.ai-msg-image{display:block;max-width:min(100%,360px);max-height:280px;object-fit:contain;border-radius:9px;margin-top:8px}
 .ai-thinking{color:var(--muted);font-size:12px;padding:4px 8px}
 @media(max-width:520px){.ai-msg{max-width:96%}.ai-compose{align-items:stretch}.ai-compose button{padding:9px 12px}}
 </style>
@@ -633,7 +637,7 @@ async function loadSaved(){
  </div>
  <div class="tool-pane hidden" id="tool-ai">
   <div class="dm-panel-head"><div><h3>✦ 10A2 AI Assistant</h3><p class="small">Trợ lý ảo dành riêng cho cộng đồng 10A2</p></div><button type="button" class="secondary" id="clearAiChat">Cuộc trò chuyện mới</button></div>
-  <div class="ai-chat"><div class="ai-messages" id="aiMessages" aria-live="polite"><div class="ai-msg assistant"><span class="ai-msg-label">10A2 AI</span>Chào bạn! Mình là trợ lý AI của 10A2. Hôm nay mình có thể giúp gì cho bạn? ✨</div></div><div class="ai-compose"><textarea id="aiInput" maxlength="1500" rows="2" placeholder="Nhắn tin với 10A2 AI…"></textarea><button type="button" id="aiSend">Gửi</button></div><div class="small" id="aiStatus">AI có thể mắc lỗi. Đừng gửi mật khẩu hoặc thông tin riêng tư.</div></div>
+  <div class="ai-chat"><div class="ai-messages" id="aiMessages" aria-live="polite"><div class="ai-msg assistant"><span class="ai-msg-label">10A2 AI</span>Chào bạn! Mình là trợ lý AI của 10A2. Hôm nay mình có thể giúp gì cho bạn? ✨</div></div><div id="aiImagePreview" class="ai-image-preview hidden"><img id="aiPreviewImg" alt="Ảnh bài tập xem trước"><button type="button" id="aiRemoveImage" class="secondary">Bỏ ảnh</button></div><div class="ai-compose"><label class="ai-attach secondary" for="aiFileInput" title="Gửi ảnh bài tập">＋ Ảnh</label><input id="aiFileInput" type="file" accept="image/png,image/jpeg,image/webp" hidden><textarea id="aiInput" maxlength="1500" rows="2" placeholder="Nhắn tin hoặc gửi ảnh bài tập…"></textarea><button type="button" id="aiSend">Gửi</button></div><div class="small" id="aiStatus">AI có thể mắc lỗi. Đừng gửi mật khẩu hoặc thông tin riêng tư.</div></div>
  </div>
  <div class="tool-pane hidden" id="tool-notifications"><h3>Thông báo</h3><div id="notificationList" class="tool-list">Đang tải…</div></div>
  <div class="tool-pane hidden dm-panel" id="tool-messages"><div class="dm-panel-head"><div><h3 id="dmConversationTitle">Tin nhắn riêng</h3><p class="small" id="dmConversationSubtitle">Không gian trò chuyện của 10A2</p></div><span class="online-presence" id="onlinePresence" aria-live="polite">Tin nhắn vẫn gửi được khi người nhận offline.</span></div><label class="dm-select-label" for="messageMember">Trò chuyện với</label><select id="messageMember" aria-label="Chọn thành viên để nhắn tin"><option value="">Chọn thành viên…</option></select><div id="messageList" class="tool-list dm-history"><div class="dm-empty"><b>Chọn một thành viên</b><small>Cuộc trò chuyện riêng của bạn sẽ xuất hiện ở đây.</small></div></div><div class="dm-compose"><input id="messageText" maxlength="1500" placeholder="Viết tin nhắn…"><button id="sendMessage" type="button" style="flex:0 0 auto">Gửi</button></div></div>
@@ -656,44 +660,81 @@ const SUPABASE_URL = "https://jblvxgkfxsyxudtkhbce.supabase.co";
 const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_tRznRHqQpFi-r4DhQmAIEw_G5niMnLl";
 const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
 let currentUser = null, adminIds = new Set();
-let aiHistory = [], aiBusy = false;
-function addAiMessage(role, content){
+let aiHistory = [], aiBusy = false, aiSelectedFile = null, aiPreviewUrl = null;
+function addAiMessage(role, content, imageUrl=null){
  const box=document.getElementById("aiMessages");
  const item=document.createElement("div");item.className="ai-msg "+(role==="user"?"user":"assistant");
  const label=document.createElement("span");label.className="ai-msg-label";label.textContent=role==="user"?"BẠN":"10A2 AI";
  const body=document.createElement("div");body.textContent=content;
- item.append(label,body);box.appendChild(item);box.scrollTop=box.scrollHeight;return item;
+ item.append(label,body);
+ if(imageUrl){const img=document.createElement("img");img.className="ai-msg-image";img.src=imageUrl;img.alt="Ảnh bài tập đã gửi";item.appendChild(img);}
+ box.appendChild(item);box.scrollTop=box.scrollHeight;return item;
 }
+function clearAiImage(){
+ aiSelectedFile=null;
+ const picker=document.getElementById("aiFileInput"),preview=document.getElementById("aiImagePreview");
+ if(picker)picker.value="";
+ if(aiPreviewUrl){URL.revokeObjectURL(aiPreviewUrl);aiPreviewUrl=null;}
+ preview?.classList.add("hidden");
+}
+async function prepareAiImage(file){
+ if(!file.type.match(/^image\/(png|jpeg|webp)$/))throw new Error("Chỉ hỗ trợ ảnh PNG, JPG hoặc WEBP.");
+ if(file.size>12*1024*1024)throw new Error("Ảnh gốc tối đa 12 MB nhé.");
+ const bitmap=await createImageBitmap(file);
+ const scale=Math.min(1,1600/Math.max(bitmap.width,bitmap.height));
+ const canvas=document.createElement("canvas");
+ canvas.width=Math.max(1,Math.round(bitmap.width*scale));canvas.height=Math.max(1,Math.round(bitmap.height*scale));
+ const ctx=canvas.getContext("2d");ctx.fillStyle="#fff";ctx.fillRect(0,0,canvas.width,canvas.height);ctx.drawImage(bitmap,0,0,canvas.width,canvas.height);bitmap.close();
+ let blob=await new Promise(resolve=>canvas.toBlob(resolve,"image/jpeg",0.86));
+ if(!blob)throw new Error("Không xử lý được ảnh này.");
+ if(blob.size>1.5*1024*1024)blob=await new Promise(resolve=>canvas.toBlob(resolve,"image/jpeg",0.68));
+ if(!blob||blob.size>1.8*1024*1024)throw new Error("Ảnh sau khi nén vẫn quá lớn. Hãy chọn ảnh nhỏ hơn.");
+ const dataUrl=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(reader.result);reader.onerror=()=>reject(new Error("Không đọc được ảnh."));reader.readAsDataURL(blob);});
+ return {mimeType:"image/jpeg",data:String(dataUrl).split(",")[1],preview:String(dataUrl)};
+}
+document.getElementById("aiFileInput").addEventListener("change",event=>{
+ const file=event.target.files?.[0];if(!file)return;
+ if(!file.type.match(/^image\/(png|jpeg|webp)$/)){event.target.value="";document.getElementById("aiStatus").textContent="Chỉ hỗ trợ ảnh PNG, JPG hoặc WEBP.";return;}
+ if(aiPreviewUrl)URL.revokeObjectURL(aiPreviewUrl);
+ aiSelectedFile=file;aiPreviewUrl=URL.createObjectURL(file);
+ document.getElementById("aiPreviewImg").src=aiPreviewUrl;
+ document.getElementById("aiImagePreview").classList.remove("hidden");
+ document.getElementById("aiStatus").textContent="Đã chọn ảnh. Bạn có thể nhập câu hỏi rồi gửi.";
+});
+document.getElementById("aiRemoveImage").addEventListener("click",clearAiImage);
 async function sendAiMessage(){
  const input=document.getElementById("aiInput"),button=document.getElementById("aiSend"),status=document.getElementById("aiStatus");
- const message=input.value.trim();
- if(!message||aiBusy)return;
+ const message=input.value.trim(),file=aiSelectedFile;
+ if((!message&&!file)||aiBusy)return;
  if(!currentUser){status.textContent="Bạn cần đăng nhập để sử dụng 10A2 AI.";return;}
- aiBusy=true;button.disabled=true;input.disabled=true;status.textContent="10A2 AI đang suy nghĩ…";
- addAiMessage("user",message);input.value="";
- const prior=aiHistory.slice(-8);
+ aiBusy=true;button.disabled=true;input.disabled=true;status.textContent=file?"Đang xử lý ảnh bài tập…":"10A2 AI đang suy nghĩ…";
+ let imagePayload=null,imagePreview=null;
  try{
-  const {data,error}=await db.functions.invoke("quick-handler",{body:{message,history:prior}});
+  if(file){const prepared=await prepareAiImage(file);imagePayload={mimeType:prepared.mimeType,data:prepared.data};imagePreview=prepared.preview;}
+  addAiMessage("user",message||(file?"Hãy đọc đề và giải bài tập trong ảnh này.":""),imagePreview);
+  input.value="";clearAiImage();
+  const prior=aiHistory.slice(-8);
+  status.textContent="10A2 AI đang giải bài…";
+  const {data,error}=await db.functions.invoke("quick-handler",{body:{message:message||(file?"Hãy đọc đề và giải bài tập trong ảnh này.":""),history:prior,image:imagePayload}});
   if(error)throw error;
   const reply=String(data?.reply||"").trim();
   if(!reply)throw new Error(data?.error||"AI chưa trả về câu trả lời.");
-  aiHistory.push({role:"user",content:message},{role:"model",content:reply});
-  addAiMessage("assistant",reply);status.textContent="Đã trả lời. Hãy tiếp tục trò chuyện nhé!";
+  aiHistory.push({role:"user",content:message||(file?"[Đã gửi ảnh bài tập]":"")},{role:"model",content:reply});
+  addAiMessage("assistant",reply);status.textContent="Đã trả lời. Bạn có thể gửi tiếp câu hỏi hoặc ảnh khác.";
  }catch(err){
   console.error("10A2 AI:",err);
   const detail=err?.context?.error||err?.message||"Lỗi kết nối";
-  addAiMessage("assistant","Mình chưa trả lời được lúc này. Bạn thử lại nhé. ("+detail+")");
+  addAiMessage("assistant","Mình chưa xử lý được yêu cầu này. Bạn thử lại nhé. ("+detail+")");
   status.textContent="Có lỗi khi kết nối AI.";
  }finally{aiBusy=false;button.disabled=false;input.disabled=false;input.focus();}
 }
 document.getElementById("aiSend").addEventListener("click",sendAiMessage);
 document.getElementById("aiInput").addEventListener("keydown",event=>{if(event.key==="Enter"&&!event.shiftKey){event.preventDefault();sendAiMessage();}});
 document.getElementById("clearAiChat").addEventListener("click",()=>{
- aiHistory=[];const box=document.getElementById("aiMessages");box.innerHTML="";
+ aiHistory=[];clearAiImage();const box=document.getElementById("aiMessages");box.innerHTML="";
  addAiMessage("assistant","Chào bạn! Mình là trợ lý AI của 10A2. Hôm nay mình có thể giúp gì cho bạn? ✨");
  document.getElementById("aiStatus").textContent="Đã bắt đầu cuộc trò chuyện mới.";
 });
-
 let liveChannel = null, feedReloadQueued = false, presenceChannel = null, feedRenderVersion = 0;
 function queueFeedReload(){
  if(feedReloadQueued)return;
