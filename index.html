@@ -63,6 +63,23 @@ footer{text-align:center;color:var(--muted);padding:25px;font-size:11px;letter-s
 .reveal{opacity:0;transform:translateY(10px);transition:opacity .35s,transform .35s}.reveal.visible{opacity:1;transform:none}
 @media(max-width:760px){.quick-nav{left:10px;right:10px;top:8px;transform:none;width:auto;flex-direction:row;justify-content:center;padding:7px;gap:5px;border-radius:11px}.quick-nav:before{display:none}.quick-nav button{width:auto;flex:1;padding:9px 7px;font-size:11px;justify-content:center;text-align:center}.quick-nav button:not(#themeToggle):before{display:none}.quick-nav #themeToggle{margin:0;padding:9px 7px!important;border:1px solid #303346!important}header{width:calc(100% - 24px);margin:0 auto 18px;padding:82px 0 20px}header h1{font-size:60px;letter-spacing:-4px}main{width:calc(100% - 24px);margin:0 auto 40px}.panel,.post{padding:15px;border-radius:11px}.schedule-grid{grid-template-columns:1fr}.profile-layout{grid-template-columns:68px 1fr}.profile-avatar{width:64px;height:64px}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+
+/* Final polish: clean header mark and compact controls */
+.site-header{width:min(1040px,calc(100% - 250px));margin:0 38px 26px auto;padding:48px 0 24px;position:relative}
+.site-header h1{display:inline-flex;align-items:center;justify-content:center;min-width:0;width:auto;height:auto;margin:0 0 10px;padding:0;font-size:clamp(48px,7vw,76px);line-height:1.08;letter-spacing:-3px;font-weight:800;white-space:nowrap;transform:none;overflow:visible;background:linear-gradient(120deg,#f5f2ff 8%,#b8a7ff 58%,#8b75ec);background-clip:text;-webkit-background-clip:text;color:transparent;-webkit-text-fill-color:transparent}
+.site-header p{margin:5px 0;color:var(--muted);font-size:13px;line-height:1.5}
+.site-header p:first-of-type{font-size:14px;color:#c2bfd6}
+#themeToggle{position:absolute;right:0;top:42px;width:40px;height:40px;min-width:40px;padding:0;display:grid;place-items:center;font-size:19px;border-radius:10px;background:#171925;border:1px solid var(--line);color:var(--text);box-shadow:none}
+#themeToggle:hover{border-color:var(--accent);transform:translateY(-1px)}
+/* Consistent home-page action buttons */
+main button{min-height:38px;box-shadow:none}
+main button.secondary{background:#171925;border:1px solid #303346;color:#d9d9e8}
+main button:not(.secondary):not(.danger){background:linear-gradient(115deg,#6954c2,#8973e9)}
+main button.danger{background:#542d3b;border:1px solid #754054}
+main button:focus-visible,#themeToggle:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+body.light .site-header p:first-of-type{color:var(--muted)}
+body.light #themeToggle,body.light main button.secondary{background:#f0eff8;color:var(--text);border-color:var(--line)}
+@media(max-width:760px){.site-header{width:calc(100% - 24px);margin:0 auto 18px;padding:72px 0 18px}.site-header h1{font-size:58px;letter-spacing:-3px}#themeToggle{top:70px;right:0;width:36px;height:36px;min-width:36px}}
 </style>
 <script>
 (function(){
@@ -254,7 +271,7 @@ footer{text-align:center;color:var(--muted);padding:25px;font-size:11px;letter-s
 
 </head>
 <body>
-<header class="site-header"><nav class="quick-nav" aria-label="Điều hướng chính"><button type="button" class="secondary" id="navForum">Diễn đàn</button><button type="button" class="secondary" id="navChat">Trò chuyện</button><button type="button" class="secondary" id="navGallery">Kho ảnh</button><button class="secondary" id="themeToggle" type="button" aria-label="Chuyển giao diện"><span class="theme-icons"><svg class="btn-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/></svg><svg class="btn-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 14A8.5 8.5 0 0 1 10 3.5 8.5 8.5 0 1 0 20.5 14Z"/></svg></span></button></nav><h1>10A2</h1><p>Không gian kết nối — chia sẻ — lưu giữ kỷ niệm</p><p>GVCN: Trần Thị Phương Thảo</p></header>
+<header class="site-header"><button class="secondary" id="themeToggle" type="button" aria-label="Chuyển giao diện" title="Đổi giao diện">◐</button><h1>10A2</h1><p>Không gian kết nối — chia sẻ — lưu giữ kỷ niệm</p><p>GVCN: Trần Thị Phương Thảo</p></header>
 <main>
 <section class="panel" id="auth">
 <h2>Chào mừng bạn đến với 10A2</h2>
