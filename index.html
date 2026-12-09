@@ -620,12 +620,14 @@ body>header,body>main,body>footer{position:relative;z-index:1}
   <button class="secondary" data-tool="messages">💬 Tin nhắn</button>
   <button class="secondary" data-tool="saved">🔖 Bài đã lưu</button>
   <button class="secondary" data-tool="activity">⚡ Hoạt động</button>
+  <button class="secondary hidden" id="adminReportsButton" data-tool="reports">🚩 Báo cáo lớp</button>
   <button class="secondary" data-tool="backup">⬇ Sao lưu dữ liệu</button>
  </div>
  <div class="tool-pane hidden" id="tool-notifications"><h3>Thông báo</h3><div id="notificationList" class="tool-list">Đang tải…</div></div>
  <div class="tool-pane hidden" id="tool-messages"><h3>Tin nhắn riêng</h3><select id="messageMember" aria-label="Chọn thành viên để nhắn tin"><option value="">Chọn thành viên…</option></select><div id="messageList" class="tool-list">Chọn một thành viên để xem cuộc trò chuyện.</div><div class="row"><input id="messageText" maxlength="1500" placeholder="Viết tin nhắn…"><button id="sendMessage" style="flex:0 0 auto">Gửi</button></div></div>
  <div class="tool-pane hidden" id="tool-saved"><h3>Bài viết đã lưu</h3><div id="savedList" class="tool-list">Đang tải…</div></div>
  <div class="tool-pane hidden" id="tool-activity"><h3>Hoạt động gần đây</h3><div id="activityList" class="tool-list">Đang tải…</div></div>
+ <div class="tool-pane hidden" id="tool-reports"><h3>Báo cáo thành viên gửi</h3><div id="reportList" class="tool-list">Đang tải…</div></div>
  <div class="tool-pane hidden" id="tool-backup"><h3>Sao lưu dữ liệu</h3><p class="small">Tải bản JSON gồm bài viết, hồ sơ công khai, bình luận và lượt thích mà tài khoản hiện tại được phép đọc. Không bao gồm mật khẩu, email đăng nhập hoặc khóa bí mật.</p><button id="downloadBackup">Tải bản sao lưu JSON</button><p class="small" id="backupStatus"></p></div>
  <p class="small" id="communityToolsStatus">Đăng nhập để sử dụng đầy đủ các chức năng cộng đồng.</p>
 </section>
@@ -955,7 +957,7 @@ document.addEventListener("pointerdown",function(event){
  let selectedChat="",toolChannel=null,toastTimer=null;
  function toast(msg){const t=$("communityToast");if(!t)return;t.textContent=msg;t.classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove("show"),2600)}
  function needLogin(){if(!currentUser){toast("Bạn cần đăng nhập trước nhé.");return false}return true}
- function pane(name){document.querySelectorAll(".tool-pane").forEach(x=>x.classList.add("hidden"));$("tool-"+name)?.classList.remove("hidden");if(!needLogin())return;if(name==="notifications")loadNotifications();if(name==="messages")loadMessageMembers();if(name==="saved")loadSaved();if(name==="activity")loadActivity()}
+ function pane(name){document.querySelectorAll(".tool-pane").forEach(x=>x.classList.add("hidden"));$("tool-"+name)?.classList.remove("hidden");if(!needLogin())return;if(name==="notifications")loadNotifications();if(name==="messages")loadMessageMembers();if(name==="saved")loadSaved();if(name==="activity")loadActivity();if(name==="reports")loadReports()}
  async function searchAll(){
   const q=$("communitySearch").value.trim();const box=$("communitySearchResults");if(!q){box.innerHTML="";return}if(!needLogin())return;
   box.textContent="Đang tìm…";
@@ -1026,6 +1028,20 @@ document.addEventListener("pointerdown",function(event){
   const names=new Map((profiles||[]).map(x=>[x.user_id,x.display_name]));
   box.innerHTML=rows.map(x=>'<div class="tool-item">✨ <b>'+escTool(names.get(x.user_id)||"Thành viên")+'</b> '+x.type+': '+escTool(x.content.slice(0,130))+'<small>'+stamp(x.created_at)+'</small></div>').join("")||"Chưa có hoạt động.";
  }
+
+ async function loadReports(){
+  const box=$("reportList");if(!adminIds.has(currentUser.id)){box.textContent="Chỉ admin mới xem được báo cáo.";return}
+  box.textContent="Đang tải…";
+  const {data:reports,error}=await db.from("reports").select("id,post_id,reporter_id,reason,created_at").order("created_at",{ascending:false}).limit(100);
+  if(error){box.textContent="Không tải được báo cáo: "+error.message+" (hãy chạy enhancements.sql).";return}
+  if(!reports?.length){box.textContent="Hiện chưa có báo cáo nào.";return}
+  const ids=[...new Set(reports.map(r=>r.reporter_id))],postIds=[...new Set(reports.map(r=>r.post_id))];
+  const [profiles,posts]=await Promise.all([db.from("profiles").select("user_id,display_name").in("user_id",ids),db.from("posts").select("id,content").in("id",postIds)]);
+  const names=new Map((profiles.data||[]).map(x=>[x.user_id,x.display_name])),contents=new Map((posts.data||[]).map(x=>[x.id,x.content]));
+  box.innerHTML=reports.map(r=>'<div class="tool-item"><b>'+escTool(names.get(r.reporter_id)||"Thành viên")+'</b> báo cáo: '+escTool(r.reason)+'<small>Bài viết: '+escTool((contents.get(r.post_id)||"Bài viết đã bị xóa").slice(0,150))+' · '+stamp(r.created_at)+'</small><button class="danger" onclick="dismiss10A2Report(\\''+r.id+'\\')">Đánh dấu đã xử lý</button></div>').join("");
+ }
+ window.dismiss10A2Report=async id=>{if(!adminIds.has(currentUser?.id))return;const {error}=await db.from("reports").delete().eq("id",id);toast(error?"Không thể xử lý: "+error.message:"Đã xử lý báo cáo.");if(!error)loadReports()};
+
  async function backup(){
   if(!needLogin())return;if(!adminIds.has(currentUser.id)){toast("Sao lưu toàn lớp chỉ dành cho admin.");return}
   const status=$("backupStatus");status.textContent="Đang chuẩn bị bản sao lưu…";
@@ -1061,6 +1077,7 @@ document.addEventListener("pointerdown",function(event){
  async function updateState(){
   const status=$("communityToolsStatus");if(!currentUser){status.textContent="Đăng nhập để sử dụng thông báo, tin nhắn, lưu bài và hoạt động.";return}
   status.textContent="Đã đăng nhập · Tin nhắn và thông báo được đồng bộ với tài khoản của bạn.";
+  $("adminReportsButton").classList.toggle("hidden",!adminIds.has(currentUser.id));
   loadNotifications();
   if(toolChannel)db.removeChannel(toolChannel);
   toolChannel=db.channel("10a2-user-tools-"+currentUser.id)
