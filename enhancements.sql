@@ -124,3 +124,7 @@ begin
 end $$;
 drop trigger if exists limit_10a2_reports on public.reports;
 create trigger limit_10a2_reports before insert on public.reports for each row execute function public.limit_10a2_reports();
+
+drop policy if exists "admins delete processed reports" on public.reports;
+create policy "admins delete processed reports" on public.reports for delete to authenticated using(public.is_10a2_admin());
+grant delete on public.reports to authenticated;
