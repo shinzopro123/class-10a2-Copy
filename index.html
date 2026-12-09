@@ -223,6 +223,33 @@ body.light .color-flow{opacity:.2}
  .color-blob{animation:none}
 }
 
+
+/* Discord-inspired profile customization modal */
+.profile-editor-modal{position:fixed;inset:0;z-index:120;background:rgba(3,5,12,.78);backdrop-filter:blur(12px);display:grid;place-items:center;padding:16px}
+.profile-editor-modal.hidden{display:none!important}
+.profile-editor-card{width:min(620px,100%);max-height:min(92vh,850px);overflow:auto;background:#171a24;border:1px solid #303648;border-radius:18px;padding:22px;box-shadow:0 28px 100px #000a;color:#f2f3f7}
+.profile-editor-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:17px}
+.profile-editor-top h2{margin:3px 0 0;color:#f2f3f7;font-size:21px}
+.profile-close{font-size:24px!important;line-height:1!important;padding:5px 11px!important;background:#292e3b!important}
+.profile-editor-preview{position:relative;background:#222735;border:1px solid #343b4d;border-radius:14px;overflow:hidden;padding:0 17px 16px;margin-bottom:20px;min-height:190px}
+.profile-editor-banner{height:112px;margin:0 -17px 0;background:linear-gradient(115deg,#39305f,#243d61);background-position:center;background-size:cover}
+.profile-editor-avatar{width:88px;height:88px;border-radius:50%;object-fit:cover;border:6px solid #222735;background:#30384a;margin-top:-44px;position:relative;display:block}
+.profile-preview-text{display:flex;flex-direction:column;gap:4px;margin-top:5px}
+.profile-preview-text strong{font-size:17px;color:#fff}
+.profile-preview-text span{font-size:13px;color:#b5bdcc;white-space:pre-wrap;overflow-wrap:anywhere}
+.profile-editor-fields{display:grid;grid-template-columns:1fr 1fr;gap:13px}
+.profile-upload-control{position:relative;display:flex;flex-direction:column;gap:8px;padding:12px;border:1px solid #343b4d;border-radius:12px;background:#202532;cursor:pointer}
+.profile-upload-control span{font-size:12px;color:#aeb7c8}
+.profile-upload-control strong{font-size:13px;color:#d8d2ff}
+.profile-upload-control input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;margin:0}
+.profile-field-wide{grid-column:1/-1;color:#c8cede;font-size:12px}
+.profile-editor-card input:not([type=file]),.profile-editor-card textarea{background:#10141e!important;border:1px solid #353d50!important;color:#f2f3f7!important;border-radius:10px!important}
+.profile-editor-card textarea{min-height:88px}
+.profile-counter{display:block;text-align:right;margin-top:-5px}
+.profile-editor-actions{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:12px}
+.profile-editor-actions .status{flex:1}
+@media(max-width:520px){.profile-editor-card{padding:15px}.profile-editor-fields{grid-template-columns:1fr}.profile-field-wide{grid-column:1}.profile-editor-actions{align-items:stretch;flex-direction:column}.profile-editor-actions button{width:100%}}
+
 </style>
 <script>
 (function(){
@@ -438,12 +465,24 @@ body.light .color-flow{opacity:.2}
 <div class="profile-layout"><img id="myAvatar" class="profile-avatar" alt="Ảnh đại diện"><div><div class="small">HỒ SƠ THÀNH VIÊN</div><h2 id="who" style="margin:3px 0"></h2><div class="small" id="role"></div><p class="profile-bio" id="myBio">Chưa có giới thiệu.</p></div></div>
 <div class="row" style="margin-top:16px"><button class="secondary" id="editProfileToggle">✎ Chỉnh sửa hồ sơ</button><button class="secondary" id="openDirectory"><svg class="btn-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3"/><path d="M3 20v-1a6 6 0 0 1 12 0v1Zm12-9a3 3 0 1 0 0-6m2 9a5 5 0 0 1 4 5"/></svg> Thành viên</button><button class="secondary" id="logout" style="flex:0 0 auto">Đăng xuất</button></div>
 <div id="adminResetPanel" class="edit-box hidden"><h2>Quản trị · Cấp lại mật khẩu</h2><p class="small">Chỉ quản trị viên mới thấy mục này. Chọn thành viên và đặt mật khẩu tạm thời; hãy gửi riêng cho đúng người.</p><label>Thành viên<select id="adminTargetUser"><option value="">Đang tải danh sách…</option></select></label><label>Mật khẩu tạm thời<input id="adminNewPassword" type="password" minlength="8" autocomplete="new-password" placeholder="Ít nhất 8 ký tự"></label><button type="button" id="adminResetButton">Đặt lại mật khẩu</button><div class="status" id="adminResetStatus"></div></div>
-<div id="profileEditor" class="edit-box hidden"><h2>Chỉnh sửa hồ sơ</h2>
-<label>Tên hiển thị<input id="newDisplayName" maxlength="40" placeholder="Tên của bạn"></label>
-<label>Giới thiệu bản thân (bio)<textarea id="newBio" maxlength="240" placeholder="Một chút về bạn, sở thích, câu quote..."></textarea></label>
-<div class="profile-edit-grid"><label>Ảnh đại diện<input id="avatarFile" type="file" accept="image/jpeg,image/png,image/webp"></label><label>Ảnh bìa<input id="coverFile" type="file" accept="image/jpeg,image/png,image/webp"></label></div>
-<p class="small">Ảnh JPG, PNG hoặc WEBP · tối đa 5 MB mỗi ảnh.</p>
-<button id="saveProfile">Lưu hồ sơ</button><button class="secondary" id="cancelProfileEdit">Đóng</button><div class="status" id="profileStatus"></div></div>
+<div id="profileEditor" class="profile-editor-modal hidden">
+ <div class="profile-editor-card">
+  <div class="profile-editor-top"><div><span class="small">10A2 COMMUNITY</span><h2>Tuỳ chỉnh hồ sơ</h2></div><button type="button" class="secondary profile-close" id="cancelProfileEdit" aria-label="Đóng">×</button></div>
+  <div class="profile-editor-preview">
+   <div class="profile-editor-banner" id="editorCoverPreview"></div>
+   <img class="profile-editor-avatar" id="editorAvatarPreview" alt="Xem trước ảnh đại diện">
+   <div class="profile-preview-text"><strong id="editorNamePreview">Tên của bạn</strong><span id="editorBioPreview">Giới thiệu bản thân sẽ xuất hiện ở đây.</span></div>
+  </div>
+  <div class="profile-editor-fields">
+   <label class="profile-upload-control"><span>Ảnh bìa</span><strong>＋ Chọn ảnh bìa</strong><input id="coverFile" type="file" accept="image/jpeg,image/png,image/webp"></label>
+   <label class="profile-upload-control"><span>Ảnh đại diện</span><strong>＋ Chọn ảnh đại diện</strong><input id="avatarFile" type="file" accept="image/jpeg,image/png,image/webp"></label>
+   <label class="profile-field-wide">Tên hiển thị<input id="newDisplayName" maxlength="40" placeholder="Tên của bạn"></label>
+   <label class="profile-field-wide">Giới thiệu bản thân<textarea id="newBio" maxlength="240" placeholder="Viết vài dòng về bạn, sở thích hoặc câu quote..."></textarea><small class="small profile-counter" id="bioCounter">0/240</small></label>
+  </div>
+  <p class="small">JPG, PNG hoặc WEBP · tối đa 5 MB mỗi ảnh.</p>
+  <div class="profile-editor-actions"><div class="status" id="profileStatus"></div><button id="saveProfile">Lưu thay đổi</button></div>
+ </div>
+</div>
 </section>
 <section class="panel hidden" id="composer">
 <h2>Chia sẻ với lớp</h2><textarea id="postText" maxlength="3000" placeholder="Bạn đang muốn chia sẻ điều gì?"></textarea><label class="small" for="postImage">Đính kèm ảnh (tối đa 5 MB) hoặc video MP4/WebM (tối đa 15 MB)</label><input id="postImage" type="file" accept="image/jpeg,image/png,image/webp,image/gif,video/mp4,video/webm"><div id="imagePreview" class="preview hidden"></div><button id="publish">Đăng bài</button><div class="status" id="postStatus"></div>
@@ -521,6 +560,23 @@ turnstileScript.src="https://challenges.cloudflare.com/turnstile/v0/api.js?rende
 turnstileScript.async=true;turnstileScript.defer=true;turnstileScript.onload=loadTurnstile;
 document.head.appendChild(turnstileScript);
 el("editProfileToggle").addEventListener("click",()=>{const editor=el("profileEditor");editor.classList.remove("hidden");editor.scrollIntoView({behavior:"smooth",block:"center"});el("newDisplayName").focus()});
+
+function updateProfileEditorPreview(){
+ const name=el("newDisplayName").value.trim()||"Tên của bạn";
+ const bio=el("newBio").value.trim()||"Giới thiệu bản thân sẽ xuất hiện ở đây.";
+ el("editorNamePreview").textContent=name;el("editorBioPreview").textContent=bio;
+ el("bioCounter").textContent=el("newBio").value.length+"/240";
+}
+function previewProfileFile(input,target,kind){
+ const file=input.files?.[0];if(!file)return;
+ if(!validProfileImage(file)){message("profileStatus","Ảnh phải là JPG, PNG hoặc WEBP và nhỏ hơn 5 MB.");input.value="";return}
+ const url=URL.createObjectURL(file);
+ if(kind==="avatar")target.src=url;else target.style.backgroundImage="url("+JSON.stringify(url)+")";
+}
+["newDisplayName","newBio"].forEach(id=>el(id).addEventListener("input",updateProfileEditorPreview));
+el("avatarFile").addEventListener("change",()=>previewProfileFile(el("avatarFile"),el("editorAvatarPreview"),"avatar"));
+el("coverFile").addEventListener("change",()=>previewProfileFile(el("coverFile"),el("editorCoverPreview"),"cover"));
+
 const revealObserver=new IntersectionObserver(entries=>entries.forEach(entry=>{if(entry.isIntersecting){entry.target.classList.add("visible");revealObserver.unobserve(entry.target)}}),{threshold:.08});
 function observeReveal(){document.querySelectorAll(".panel,.post").forEach(node=>{if(!node.classList.contains("reveal")){node.classList.add("reveal");revealObserver.observe(node)}})}
 const timetable = {
@@ -557,6 +613,9 @@ async function refresh(){
   el("who").textContent=profile?.display_name || displayName(user);
   el("newDisplayName").value=profile?.display_name || displayName(user);
   el("newBio").value=profile?.bio || "";
+  el("editorAvatarPreview").src=el("myAvatar").src;
+  el("editorCoverPreview").style.backgroundImage=profile?.cover_url ? "url("+JSON.stringify(profile.cover_url)+")" : "";
+  updateProfileEditorPreview();
   el("myBio").textContent=profile?.bio || "Chưa có giới thiệu. Hãy viết vài dòng về bản thân nhé!";
   el("myAvatar").src=profile?.avatar_url || "https://api.dicebear.com/9.x/initials/svg?seed="+encodeURIComponent(profile?.display_name||displayName(user));
   el("myCover").style.backgroundImage=profile?.cover_url ? "url("+JSON.stringify(profile.cover_url)+")" : "";
