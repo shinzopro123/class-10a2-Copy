@@ -599,6 +599,8 @@ body.logged-out #auth{width:min(100%,620px);margin:28px auto}
 .theme-icons{display:inline-flex;align-items:center;gap:5px}
 .theme-icons .btn-icon{margin:0;width:15px;height:15px}
 .actions button .like-icon{margin-right:5px}
+
+.quick-nav{position:fixed;z-index:1000;top:12px;left:12px;display:flex;gap:7px;align-items:center;flex-wrap:wrap;max-width:calc(100vw - 24px);padding:8px;background:#101a2dcc;border:1px solid var(--line);border-radius:16px;backdrop-filter:blur(14px);box-shadow:0 8px 28px #0004}.quick-nav button{padding:9px 12px;font-size:13px;white-space:nowrap}.quick-nav #themeToggle{position:static;margin:0;background:#ffffff20;border:1px solid #ffffff35}.quick-nav button:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}header{padding-top:84px}.gallery-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:12px}.gallery-grid .post-image,.gallery-grid .post-video{height:190px;max-height:190px;object-fit:cover;margin:0}.gallery-item{min-width:0;border:1px solid var(--line);border-radius:14px;padding:8px;background:var(--field)}.gallery-item p{font-size:12px;color:var(--muted);margin:6px 2px 0;overflow-wrap:anywhere}@media(max-width:560px){.quick-nav{top:8px;left:8px;right:8px;justify-content:flex-start;gap:5px;padding:6px}.quick-nav button{padding:8px 9px;font-size:12px}header{padding-top:112px}}
 </style>
 <script>
 (function(){
@@ -716,8 +718,21 @@ body.logged-out #auth{width:min(100%,620px);margin:28px auto}
   const out=[];if(isAdmin)out.push("🛡️ Admin");if(posts>=10)out.push("✍️ Chăm đăng");if(likes>=20)out.push("❤️ Được yêu thích");if(posts>=30)out.push("🏆 Huyền thoại");
   return out.map(x=>'<span class="tool-badge">'+x+'</span>').join("");
  }
+
+ async function loadGallery(){
+  const box=$("galleryGrid");if(!needLogin())return;
+  box.textContent="Đang tải kho ảnh…";
+  const {data,error}=await db.from("posts").select("id,user_id,content,image_url,created_at").not("image_url","is",null).order("created_at",{ascending:false}).limit(100);
+  if(error){box.textContent="Không tải được kho ảnh: "+error.message;return}
+  if(!data?.length){box.textContent="Chưa có ảnh hoặc video nào được chia sẻ.";return}
+  box.innerHTML=data.map(p=>'<article class="gallery-item">'+mediaMarkup(p.image_url)+'<p>'+esc(p.content||"Kỷ niệm 10A2")+'</p></article>').join("");
+ }
+ function goToForum(){if(!needLogin())return;$("photoGallery").classList.add("hidden");$("composer").scrollIntoView({behavior:"smooth",block:"start"});}
+ async function goToChat(){if(!needLogin())return;$("photoGallery").classList.add("hidden");$("communityTools").scrollIntoView({behavior:"smooth",block:"center"});pane("messages");}
+ async function goToGallery(){if(!needLogin())return;document.querySelectorAll(".tool-pane").forEach(x=>x.classList.add("hidden"));$("photoGallery").classList.remove("hidden");$("photoGallery").scrollIntoView({behavior:"smooth",block:"start"});await loadGallery();}
  async function init(){
   document.querySelectorAll("[data-tool]").forEach(b=>b.addEventListener("click",()=>pane(b.dataset.tool)));
+  $("navForum").addEventListener("click",goToForum);$("navChat").addEventListener("click",goToChat);$("navGallery").addEventListener("click",goToGallery);$("closeGallery").addEventListener("click",()=>$("photoGallery").classList.add("hidden"));
   $("communitySearchBtn").addEventListener("click",searchAll);$("communitySearch").addEventListener("keydown",e=>{if(e.key==="Enter")searchAll()});
   $("messageMember").addEventListener("change",loadMessages);$("sendMessage").addEventListener("click",sendMessage);
   $("downloadBackup").addEventListener("click",backup);
@@ -777,7 +792,7 @@ body.logged-out #auth{width:min(100%,620px);margin:28px auto}
 
 </head>
 <body>
-<header><button class="secondary" id="themeToggle" type="button" aria-label="Chuyển giao diện"><span class="theme-icons"><svg class="btn-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/></svg><svg class="btn-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 14A8.5 8.5 0 0 1 10 3.5 8.5 8.5 0 1 0 20.5 14Z"/></svg></span></button><h1>10A2</h1><p>Không gian kết nối — chia sẻ — lưu giữ kỷ niệm</p><p>GVCN: Trần Thị Phương Thảo</p></header>
+<nav class="quick-nav" aria-label="Điều hướng chính"><button type="button" class="secondary" id="navForum">Diễn đàn</button><button type="button" class="secondary" id="navChat">Trò chuyện</button><button type="button" class="secondary" id="navGallery">Kho ảnh</button><button class="secondary" id="themeToggle" type="button" aria-label="Chuyển giao diện"><span class="theme-icons"><svg class="btn-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/></svg><svg class="btn-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 14A8.5 8.5 0 0 1 10 3.5 8.5 8.5 0 1 0 20.5 14Z"/></svg></span></button></nav><h1>10A2</h1><p>Không gian kết nối — chia sẻ — lưu giữ kỷ niệm</p><p>GVCN: Trần Thị Phương Thảo</p></header>
 <main>
 <section class="panel" id="auth">
 <h2>Chào mừng bạn đến với 10A2</h2>
@@ -827,6 +842,7 @@ body.logged-out #auth{width:min(100%,620px);margin:28px auto}
 </section>
 <div id="communityToast" class="tool-toast" role="status" aria-live="polite"></div>
 
+<section class="panel hidden" id="photoGallery"><div class="row" style="align-items:center;justify-content:space-between"><div><div class="small">KHO KỶ NIỆM 10A2</div><h2>Kho ảnh</h2></div><button type="button" class="secondary" id="closeGallery">Đóng</button></div><p class="small">Ảnh và video được chia sẻ trong các bài viết của lớp.</p><div id="galleryGrid" class="gallery-grid">Đang tải kho ảnh…</div></section>
 <section class="panel" id="timetable"><h2>Thời khóa biểu 10A2</h2><p class="small">Lịch học trong tuần · Chọn từng ngày để xem chi tiết</p><div class="schedule-tabs" id="scheduleTabs"></div><div id="scheduleContent"></div></section>
 <section><h2 style="padding:8px 3px">Nhật ký của lớp</h2><div id="feed" class="small">Đang tải bài viết…</div></section>
 </main>
