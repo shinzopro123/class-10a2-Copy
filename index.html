@@ -4,6 +4,11 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>10A2 — Cộng đồng lớp</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/dompurify@3.2.6/dist/purify.min.js"></script>
 <style>@import url('https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap');
 :root{color-scheme:dark;--bg:#090a10;--panel:#10121b;--panel2:#141722;--line:#252938;--text:#f0f1f7;--muted:#858b9e;--accent:#9b83ff;--accent2:#6e5bd0;--field:#0b0d14;--surface:#171a26;--shadow:rgba(0,0,0,.28)}
 *{box-sizing:border-box}
@@ -280,6 +285,7 @@ body.light .color-flow{opacity:.2}
 .ai-msg{max-width:min(88%,720px);padding:11px 14px;border:1px solid #303a55;border-radius:14px;background:#172033;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.7}
 .ai-msg.user{align-self:flex-end;background:linear-gradient(135deg,#393568,#292b4d);border-color:#6257a5}
 .ai-msg.assistant{align-self:flex-start}
+.ai-msg.assistant .ai-rich{white-space:normal;overflow-wrap:anywhere}.ai-rich p{margin:7px 0}.ai-rich h1,.ai-rich h2,.ai-rich h3,.ai-rich h4{margin:13px 0 7px;color:var(--text);font-size:1.05em;letter-spacing:0}.ai-rich ul,.ai-rich ol{padding-left:23px;margin:7px 0}.ai-rich li{margin:3px 0}.ai-rich pre{white-space:pre-wrap;overflow-x:auto;padding:10px;border-radius:8px;background:#080b13}.ai-rich code{font-family:ui-monospace,monospace;background:#080b13;padding:2px 4px;border-radius:4px}.ai-rich blockquote{border-left:3px solid var(--accent);margin:8px 0;padding:3px 12px;color:var(--muted)}.ai-rich .katex-display{overflow-x:auto;overflow-y:hidden;padding:5px 0;margin:9px 0}.ai-rich table{border-collapse:collapse;max-width:100%;display:block;overflow-x:auto}.ai-rich th,.ai-rich td{border:1px solid var(--line);padding:6px 9px}
 .ai-msg-label{display:block;margin-bottom:4px;color:#b9adff;font-size:10px;font-weight:800;letter-spacing:.7px}
 .ai-compose{display:flex;gap:9px;align-items:flex-end}
 .ai-compose textarea{min-height:48px;max-height:130px;flex:1;margin:0;resize:vertical}
@@ -665,7 +671,15 @@ function addAiMessage(role, content, imageUrl=null){
  const box=document.getElementById("aiMessages");
  const item=document.createElement("div");item.className="ai-msg "+(role==="user"?"user":"assistant");
  const label=document.createElement("span");label.className="ai-msg-label";label.textContent=role==="user"?"BẠN":"10A2 AI";
- const body=document.createElement("div");body.textContent=content;
+ const body=document.createElement("div");
+ if(role==="assistant" && window.marked && window.DOMPurify){
+  body.className="ai-rich";
+  let clean=String(content??"").replace(/&#x20;|&#32;|&nbsp;/gi," ").replace(/\\\\(?=\s*#{1,6}\s)/g,"");
+  body.innerHTML=DOMPurify.sanitize(marked.parse(clean,{gfm:true,breaks:true}));
+  if(window.renderMathInElement){
+   renderMathInElement(body,{delimiters:[{left:"$",right:"$",display:true},{left:"\\[",right:"\\]",display:true},{left:"$",right:"$",display:false},{left:"\\(",right:"\\)",display:false}],throwOnError:false});
+  }
+ }else{body.textContent=content;}
  item.append(label,body);
  if(imageUrl){const img=document.createElement("img");img.className="ai-msg-image";img.src=imageUrl;img.alt="Ảnh bài tập đã gửi";item.appendChild(img);}
  box.appendChild(item);box.scrollTop=box.scrollHeight;return item;
