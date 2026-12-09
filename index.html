@@ -594,6 +594,11 @@ body>header,body>main,body>footer{position:relative;z-index:1}
 body.logged-out main>section:not(#auth),body.logged-out footer{display:none!important}
 body.logged-out main{min-height:65vh;display:flex;align-items:center;justify-content:center}
 body.logged-out #auth{width:min(100%,620px);margin:28px auto}
+
+.btn-icon{width:16px;height:16px;display:inline-block;vertical-align:-3px;margin-right:7px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.theme-icons{display:inline-flex;align-items:center;gap:5px}
+.theme-icons .btn-icon{margin:0;width:15px;height:15px}
+.actions button .like-icon{margin-right:5px}
 </style>
 <script>
 (function(){
@@ -772,7 +777,7 @@ body.logged-out #auth{width:min(100%,620px);margin:28px auto}
 
 </head>
 <body>
-<header><button class="secondary" id="themeToggle" type="button" aria-label="Chuyển giao diện">☀️ / 🌙</button><h1>10A2</h1><p>Không gian kết nối — chia sẻ — lưu giữ kỷ niệm</p><p>GVCN: Trần Thị Phương Thảo</p></header>
+<header><button class="secondary" id="themeToggle" type="button" aria-label="Chuyển giao diện"><span class="theme-icons"><svg class="btn-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/></svg><svg class="btn-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 14A8.5 8.5 0 0 1 10 3.5 8.5 8.5 0 1 0 20.5 14Z"/></svg></span></button><h1>10A2</h1><p>Không gian kết nối — chia sẻ — lưu giữ kỷ niệm</p><p>GVCN: Trần Thị Phương Thảo</p></header>
 <main>
 <section class="panel" id="auth">
 <h2>Chào mừng bạn đến với 10A2</h2>
@@ -785,7 +790,7 @@ body.logged-out #auth{width:min(100%,620px);margin:28px auto}
 <section class="panel hidden" id="member">
 <div class="profile-cover" id="myCover"></div>
 <div class="profile-layout"><img id="myAvatar" class="profile-avatar" alt="Ảnh đại diện"><div><div class="small">HỒ SƠ THÀNH VIÊN</div><h2 id="who" style="margin:3px 0"></h2><div class="small" id="role"></div><p class="profile-bio" id="myBio">Chưa có giới thiệu.</p></div></div>
-<div class="row" style="margin-top:16px"><button class="secondary" id="editProfileToggle">✎ Chỉnh sửa hồ sơ</button><button class="secondary" id="openDirectory">👥 Thành viên</button><button class="secondary" id="logout" style="flex:0 0 auto">Đăng xuất</button></div>
+<div class="row" style="margin-top:16px"><button class="secondary" id="editProfileToggle">✎ Chỉnh sửa hồ sơ</button><button class="secondary" id="openDirectory"><svg class="btn-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3"/><path d="M3 20v-1a6 6 0 0 1 12 0v1Zm12-9a3 3 0 1 0 0-6m2 9a5 5 0 0 1 4 5"/></svg> Thành viên</button><button class="secondary" id="logout" style="flex:0 0 auto">Đăng xuất</button></div>
 <div id="adminResetPanel" class="edit-box hidden"><h2>Quản trị · Cấp lại mật khẩu</h2><p class="small">Chỉ quản trị viên mới thấy mục này. Chọn thành viên và đặt mật khẩu tạm thời; hãy gửi riêng cho đúng người.</p><label>Thành viên<select id="adminTargetUser"><option value="">Đang tải danh sách…</option></select></label><label>Mật khẩu tạm thời<input id="adminNewPassword" type="password" minlength="8" autocomplete="new-password" placeholder="Ít nhất 8 ký tự"></label><button type="button" id="adminResetButton">Đặt lại mật khẩu</button><div class="status" id="adminResetStatus"></div></div>
 <div id="profileEditor" class="edit-box hidden"><h2>Chỉnh sửa hồ sơ</h2>
 <label>Tên hiển thị<input id="newDisplayName" maxlength="40" placeholder="Tên của bạn"></label>
@@ -805,11 +810,11 @@ body.logged-out #auth{width:min(100%,620px);margin:28px auto}
  <div class="tool-search-row"><input id="communitySearch" type="search" placeholder="Tìm thành viên hoặc bài viết…"><button id="communitySearchBtn">Tìm kiếm</button></div>
  <div id="communitySearchResults" class="tool-list"></div>
  <div class="tools-grid">
-  <button class="secondary" data-tool="notifications">🔔 Thông báo <span id="notificationCount"></span></button>
-  <button class="secondary" data-tool="messages">💬 Tin nhắn</button>
-  <button class="secondary" data-tool="saved">🔖 Bài đã lưu</button>
-  <button class="secondary" data-tool="activity">⚡ Hoạt động</button>
-  <button class="secondary hidden" id="adminReportsButton" data-tool="reports">🚩 Báo cáo lớp</button>
+  <button class="secondary" data-tool="notifications"><svg class="btn-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></svg> Thông báo <span id="notificationCount"></span></button>
+  <button class="secondary" data-tool="messages"><svg class="btn-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11.5a7.5 7.5 0 0 1-8 7.5 8 8 0 0 1-4-.9L3 20l1.8-4.2A7 7 0 0 1 4 11.5 7.5 7.5 0 0 1 12 4a7.5 7.5 0 0 1 8 7.5Z"/></svg> Tin nhắn</button>
+  <button class="secondary" data-tool="saved"><svg class="btn-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4.5A1.5 1.5 0 0 1 7.5 3h9A1.5 1.5 0 0 1 18 4.5V21l-6-4-6 4Z"/></svg> Bài đã lưu</button>
+  <button class="secondary" data-tool="activity"><svg class="btn-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg> Hoạt động</button>
+  <button class="secondary hidden" id="adminReportsButton" data-tool="reports"><svg class="btn-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21V4m0 1c6-4 8 4 14 0v10c-6 4-8-4-14 0"/></svg> Báo cáo lớp</button>
   <button class="secondary" data-tool="backup">⬇ Sao lưu dữ liệu</button>
  </div>
  <div class="tool-pane hidden" id="tool-notifications"><h3>Thông báo</h3><div id="notificationList" class="tool-list">Đang tải…</div></div>
@@ -935,7 +940,7 @@ async function loadFeed(){
   const owner=currentUser&&p.user_id===currentUser.id;
   const canManage=owner||(currentUser&&adminIds.has(currentUser.id));
   const badgeLabels=[];if(adminIds.has(p.user_id))badgeLabels.push("🛡️ Admin");if((badgePostCounts.get(p.user_id)||0)>=10)badgeLabels.push("✍️ Chăm đăng");if((badgeLikeCounts.get(p.user_id)||0)>=20)badgeLabels.push("❤️ Được yêu thích");
-  return '<article class="post" id="post-'+p.id+'"><div class="post-head"><span><button class="profile-link" onclick="openProfile(\''+p.user_id+'\')">'+esc(owner?'Bạn':(names.get(p.user_id)||'Thành viên'))+'</button>'+(badgeLabels.length?'<span class="tool-badges">'+badgeLabels.map(x=>'<span class="tool-badge">'+x+'</span>').join('')+'</span>':'')+'</span><span>'+new Date(p.created_at).toLocaleString('vi-VN')+'</span></div><p>'+esc(p.content)+'</p>'+(p.image_url?mediaMarkup(p.image_url):'')+'<div class="actions"><button class="secondary" onclick="toggleLike(\''+p.id+'\')">'+(mine?'♥':'♡')+' '+count+'</button><button class="secondary" onclick="toggleBookmark(\''+p.id+'\')">'+(saved?'🔖 Đã lưu':'🔖 Lưu')+'</button><button class="secondary" onclick="reportPost(\''+p.id+'\')">⚑ Báo cáo</button>'+(owner?'<button class="secondary" onclick="editPost(\''+p.id+'\')">Sửa bài</button>':'')+(canManage?'<button class="danger" onclick="deletePost(\''+p.id+'\')">Xóa bài</button>':'')+'</div><div id="edit-'+p.id+'" class="edit-box hidden"><textarea id="edit-text-'+p.id+'" maxlength="3000">'+esc(p.content)+'</textarea><label>Thay ảnh (không bắt buộc): <input id="edit-image-'+p.id+'" type="file" accept="image/jpeg,image/png,image/webp,image/gif"></label>'+(p.image_url?'<label><input id="remove-image-'+p.id+'" type="checkbox" style="width:auto;margin-right:6px">Xóa ảnh hiện tại</label>':'')+'<div class="actions"><button onclick="saveEditPost(\''+p.id+'\')">Lưu thay đổi</button><button class="secondary" onclick="cancelEdit(\''+p.id+'\')">Hủy</button></div></div><div style="margin-top:12px">'+cs.map(c=>'<div class="comment"><b>'+esc(c.user_id===currentUser?.id?'Bạn':(names.get(c.user_id)||'Thành viên'))+':</b> '+esc(c.content)+'</div>').join('')+'</div>'+(currentUser?'<div class="row" style="margin-top:8px"><input id="c-'+p.id+'" placeholder="Viết bình luận…"><button class="secondary" style="flex:0 0 auto" onclick="addComment(\''+p.id+'\')">Gửi</button></div>':'')+'</article>';
+  return '<article class="post" id="post-'+p.id+'"><div class="post-head"><span><button class="profile-link" onclick="openProfile(\''+p.user_id+'\')">'+esc(owner?'Bạn':(names.get(p.user_id)||'Thành viên'))+'</button>'+(badgeLabels.length?'<span class="tool-badges">'+badgeLabels.map(x=>'<span class="tool-badge">'+x+'</span>').join('')+'</span>':'')+'</span><span>'+new Date(p.created_at).toLocaleString('vi-VN')+'</span></div><p>'+esc(p.content)+'</p>'+(p.image_url?mediaMarkup(p.image_url):'')+'<div class="actions"><button class="secondary" onclick="toggleLike(\''+p.id+'\')">'+(<svg class="btn-icon like-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.8 8.8c0 5.2-8.8 11-8.8 11s-8.8-5.8-8.8-11A4.8 4.8 0 0 1 12 6.1a4.8 4.8 0 0 1 8.8 2.7Z"/></svg>)+' '+count+'</button><button class="secondary" onclick="toggleBookmark(\''+p.id+'\')">'+(<svg class="btn-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4.5A1.5 1.5 0 0 1 7.5 3h9A1.5 1.5 0 0 1 18 4.5V21l-6-4-6 4Z"/></svg>)+' '+(saved?'Đã lưu':'Lưu')+'</button><button class="secondary" onclick="reportPost(\''+p.id+'\')">⚑ Báo cáo</button>'+(owner?'<button class="secondary" onclick="editPost(\''+p.id+'\')">Sửa bài</button>':'')+(canManage?'<button class="danger" onclick="deletePost(\''+p.id+'\')">Xóa bài</button>':'')+'</div><div id="edit-'+p.id+'" class="edit-box hidden"><textarea id="edit-text-'+p.id+'" maxlength="3000">'+esc(p.content)+'</textarea><label>Thay ảnh (không bắt buộc): <input id="edit-image-'+p.id+'" type="file" accept="image/jpeg,image/png,image/webp,image/gif"></label>'+(p.image_url?'<label><input id="remove-image-'+p.id+'" type="checkbox" style="width:auto;margin-right:6px">Xóa ảnh hiện tại</label>':'')+'<div class="actions"><button onclick="saveEditPost(\''+p.id+'\')">Lưu thay đổi</button><button class="secondary" onclick="cancelEdit(\''+p.id+'\')">Hủy</button></div></div><div style="margin-top:12px">'+cs.map(c=>'<div class="comment"><b>'+esc(c.user_id===currentUser?.id?'Bạn':(names.get(c.user_id)||'Thành viên'))+':</b> '+esc(c.content)+'</div>').join('')+'</div>'+(currentUser?'<div class="row" style="margin-top:8px"><input id="c-'+p.id+'" placeholder="Viết bình luận…"><button class="secondary" style="flex:0 0 auto" onclick="addComment(\''+p.id+'\')">Gửi</button></div>':'')+'</article>';
  }).join("");
  observeReveal();
 }
