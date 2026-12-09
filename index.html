@@ -431,44 +431,25 @@ async function loadSaved(){
   window.addEventListener("beforeunload",()=>{subscription?.unsubscribe();if(toolChannel)db.removeChannel(toolChannel);if(presenceChannel)db.removeChannel(presenceChannel)});
  }
  async function updateState(){
-  const status=$("communityToolsStatus");if(!currentUser){status.textContent="Đăng nhập để sử dụng thông báo, tin nhắn, lưu bài và hoạt động.";if(toolChannel){db.removeChannel(toolChannel);toolChannel=null}if(presenceChannel){db.removeChannel(presenceChannel);presenceChannel=null}$("dmUnreadCount").textContent="";$("onlinePresence").textContent="Đăng nhập để xem thành viên trực tuyến.";return}
+  const status=$("communityToolsStatus"),presenceBox=$("onlinePresence");
+  if(!currentUser){
+   status.textContent="Đăng nhập để sử dụng thông báo, tin nhắn, lưu bài và hoạt động.";
+   if(toolChannel){db.removeChannel(toolChannel);toolChannel=null}
+   if(presenceChannel){db.removeChannel(presenceChannel);presenceChannel=null}
+   toolsUserId=null;
+   $("dmUnreadCount").textContent="";
+   if(presenceBox)presenceBox.textContent="Tin nhắn vẫn gửi được khi người nhận offline.";
+   return;
+  }
   status.textContent="Đã đăng nhập · Tin nhắn và thông báo được đồng bộ với tài khoản của bạn.";
   $("adminReportsButton").classList.toggle("hidden",!adminIds.has(currentUser.id));
+  if(presenceChannel){db.removeChannel(presenceChannel);presenceChannel=null}
+  if(presenceBox)presenceBox.textContent="Tin nhắn vẫn gửi được khi người nhận offline.";
   loadNotifications();
-  // Do not let the unread-count request block Presence initialization.
   loadUnreadMessageCount().catch(error=>console.warn("Unread count:",error));
-  if(toolsUserId===currentUser.id&&toolChannel&&presenceChannel)return;
+  if(toolsUserId===currentUser.id&&toolChannel)return;
   toolsUserId=currentUser.id;
   if(toolChannel)db.removeChannel(toolChannel);
-  if(presenceChannel)db.removeChannel(presenceChannel);
-  const presenceBox=$("onlinePresence");
-  if(presenceBox)presenceBox.textContent="Đang kết nối trạng thái trực tuyến…";
-  const thisPresence=presenceChannel=db.channel("10a2-online-presence",{config:{presence:{key:currentUser.id}}})
-   .on("presence",{event:"sync"},()=>{
-    const state=thisPresence.presenceState();
-    const online=Object.keys(state).length;
-    if(presenceBox)presenceBox.textContent="Đang trực tuyến: "+online+" thành viên";
-   })
-   .subscribe(async status=>{
-    if(status==="SUBSCRIBED"){
-     try{
-      await thisPresence.track({user_id:currentUser.id,online_at:new Date().toISOString()});
-      const online=Object.keys(thisPresence.presenceState()).length;
-      if(presenceBox)presenceBox.textContent="Đang trực tuyến: "+Math.max(1,online)+" thành viên";
-     }catch(error){
-      if(presenceBox)presenceBox.textContent="Trạng thái trực tuyến tạm thời không khả dụng.";
-      console.warn("Presence track:",error);
-     }
-    }else if(status==="CHANNEL_ERROR"||status==="TIMED_OUT"||status==="CLOSED"){
-     if(presenceBox)presenceBox.textContent="Trạng thái trực tuyến tạm thời không khả dụng.";
-     console.warn("Presence channel:",status);
-    }
-   });
-  setTimeout(()=>{
-   if(presenceChannel===thisPresence&&presenceBox&&presenceBox.textContent==="Đang kết nối trạng thái trực tuyến…"){
-    presenceBox.textContent="Kết nối trạng thái trực tuyến bị chậm. Hãy tải lại trang.";
-   }
-  },10000);
   toolChannel=db.channel("10a2-user-tools-"+currentUser.id)
    .on("postgres_changes",{event:"*",schema:"public",table:"notifications",filter:"recipient_id=eq."+currentUser.id},loadNotifications)
    .on("postgres_changes",{event:"INSERT",schema:"public",table:"direct_messages",filter:"recipient_id=eq."+currentUser.id},payload=>{loadUnreadMessageCount();if(selectedChat===payload.new?.sender_id&&$("tool-messages")&&!$("tool-messages").classList.contains("hidden"))loadMessages()})
@@ -568,7 +549,7 @@ async function loadSaved(){
   <button class="secondary" data-tool="backup">⬇ Sao lưu dữ liệu</button>
  </div>
  <div class="tool-pane hidden" id="tool-notifications"><h3>Thông báo</h3><div id="notificationList" class="tool-list">Đang tải…</div></div>
- <div class="tool-pane hidden dm-panel" id="tool-messages"><div class="dm-panel-head"><div><h3>Tin nhắn riêng</h3><p class="small">Không gian trò chuyện của 10A2</p></div><span class="online-presence" id="onlinePresence" aria-live="polite">Đang kết nối…</span></div><label class="dm-select-label" for="messageMember">Trò chuyện với</label><select id="messageMember" aria-label="Chọn thành viên để nhắn tin"><option value="">Chọn thành viên…</option></select><div id="messageList" class="tool-list dm-history"><div class="dm-empty"><b>Chọn một thành viên</b><small>Cuộc trò chuyện riêng của bạn sẽ xuất hiện ở đây.</small></div></div><div class="dm-compose"><input id="messageText" maxlength="1500" placeholder="Viết tin nhắn…"><button id="sendMessage" style="flex:0 0 auto">Gửi</button></div></div>
+ <div class="tool-pane hidden dm-panel" id="tool-messages"><div class="dm-panel-head"><div><h3>Tin nhắn riêng</h3><p class="small">Không gian trò chuyện của 10A2</p></div><span class="online-presence" id="onlinePresence" aria-live="polite">Tin nhắn vẫn gửi được khi người nhận offline.</span></div><label class="dm-select-label" for="messageMember">Trò chuyện với</label><select id="messageMember" aria-label="Chọn thành viên để nhắn tin"><option value="">Chọn thành viên…</option></select><div id="messageList" class="tool-list dm-history"><div class="dm-empty"><b>Chọn một thành viên</b><small>Cuộc trò chuyện riêng của bạn sẽ xuất hiện ở đây.</small></div></div><div class="dm-compose"><input id="messageText" maxlength="1500" placeholder="Viết tin nhắn…"><button id="sendMessage" style="flex:0 0 auto">Gửi</button></div></div>
  <div class="tool-pane hidden" id="tool-saved"><h3>Bài viết đã lưu</h3><div id="savedList" class="tool-list">Đang tải…</div></div>
  <div class="tool-pane hidden" id="tool-activity"><h3>Hoạt động gần đây</h3><div id="activityList" class="tool-list">Đang tải…</div></div>
  <div class="tool-pane hidden" id="tool-reports"><h3>Báo cáo thành viên gửi</h3><div id="reportList" class="tool-list">Đang tải…</div></div>
