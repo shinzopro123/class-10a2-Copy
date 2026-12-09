@@ -914,6 +914,10 @@ async function loadFeed(){
  const userIds=[...new Set([...posts.map(p=>p.user_id)])];
  const {data:likes}=await db.from("likes").select("post_id,user_id");
  const {data:comments}=await db.from("comments").select("id,post_id,user_id,content,created_at").order("created_at");
+ const {data:bookmarks}=await db.from("bookmarks").select("post_id").eq("user_id",currentUser.id);
+ const badgePostCounts=new Map(),badgeLikeCounts=new Map(),badgeOwners=new Map();
+ (posts||[]).forEach(p=>{badgePostCounts.set(p.user_id,(badgePostCounts.get(p.user_id)||0)+1);badgeOwners.set(p.id,p.user_id)});
+ (likes||[]).forEach(l=>{const owner=badgeOwners.get(l.post_id);if(owner)badgeLikeCounts.set(owner,(badgeLikeCounts.get(owner)||0)+1)});
  (comments||[]).forEach(c=>userIds.push(c.user_id));
  const {data:profiles}=await db.from("profiles").select("user_id,display_name,bio,avatar_url,cover_url").in("user_id",[...new Set(userIds)]);
  const names=new Map((profiles||[]).map(x=>[x.user_id,x.display_name]));
