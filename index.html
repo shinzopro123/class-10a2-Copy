@@ -1111,6 +1111,12 @@ document.addEventListener("pointerdown",function(event){
   toast(exists?"Đã bỏ lưu bài viết.":"Đã lưu bài viết.");await loadFeed();
  };
 
+
+ const baseRefresh=window.refresh;
+ if(baseRefresh&&!baseRefresh.__communityWrapped){
+  const wrappedRefresh=async function(){const result=await baseRefresh.apply(this,arguments);await updateState();return result};
+  wrappedRefresh.__communityWrapped=true;window.refresh=wrappedRefresh;
+ }
  window.reportPost=reportPost;
  window.__notifyPostLike=async(postId)=>{const {data}=await db.from("posts").select("user_id").eq("id",postId).maybeSingle();if(data)await notify(data.user_id,"like",postId,"đã thích bài viết của bạn")};
  window.__notifyPostComment=async(postId)=>{const {data}=await db.from("posts").select("user_id").eq("id",postId).maybeSingle();if(data)await notify(data.user_id,"comment",postId,"đã bình luận bài viết của bạn")};
