@@ -448,10 +448,17 @@ async function loadSaved(){
  async function init(){
   const sendButton=$("sendMessage");
   if(sendButton&&!sendButton.dataset.dmBound){sendButton.dataset.dmBound="1";sendButton.addEventListener("click",event=>{event.preventDefault();sendMessage()})}
+  const memberSelect=$("messageMember");
+  if(memberSelect&&!memberSelect.dataset.dmChangeBound){
+   memberSelect.dataset.dmChangeBound="1";
+   const refreshChat=()=>{loadMessages().catch(error=>{console.error("Switch chat:",error);$("messageList").textContent="Không tải được cuộc trò chuyện: "+(error.message||error)})};
+   memberSelect.addEventListener("change",refreshChat);
+   memberSelect.addEventListener("input",refreshChat);
+  }
   document.querySelectorAll("[data-tool]").forEach(b=>b.addEventListener("click",()=>pane(b.dataset.tool)));
   $("navForum").addEventListener("click",goToForum);$("navChat").addEventListener("click",goToChat);$("navGallery").addEventListener("click",goToGallery);$("closeGallery").addEventListener("click",()=>$("photoGallery").classList.add("hidden"));
   $("communitySearchBtn").addEventListener("click",searchAll);$("communitySearch").addEventListener("keydown",e=>{if(e.key==="Enter")searchAll()});
-  $("messageMember").addEventListener("change",loadMessages);$("messageText").addEventListener("keydown",event=>{if(event.key==="Enter"&&!event.shiftKey){event.preventDefault();sendMessage()}});
+  $("messageText").addEventListener("keydown",event=>{if(event.key==="Enter"&&!event.shiftKey){event.preventDefault();sendMessage()}});
   $("downloadBackup").addEventListener("click",backup);
   const {data:{subscription}}=db.auth.onAuthStateChange(()=>setTimeout(updateState,0));
   updateState();
