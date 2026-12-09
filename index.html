@@ -250,6 +250,13 @@ body.light .color-flow{opacity:.2}
 .profile-editor-actions .status{flex:1}
 @media(max-width:520px){.profile-editor-card{padding:15px}.profile-editor-fields{grid-template-columns:1fr}.profile-field-wide{grid-column:1}.profile-editor-actions{align-items:stretch;flex-direction:column}.profile-editor-actions button{width:100%}}
 
+
+/* Live inbox indicators */
+.unread-count{display:inline-flex;align-items:center;justify-content:center;min-width:19px;height:19px;padding:0 6px;border-radius:20px;background:#d94b68;color:white;font-size:11px;font-weight:800}
+.unread-count:empty{display:none}
+.online-presence{display:flex;align-items:center;gap:7px}
+.online-presence:before{content:"";width:8px;height:8px;border-radius:50%;background:#48d597;box-shadow:0 0 10px #48d59788;display:inline-block}
+
 </style>
 <script>
 (function(){
@@ -292,7 +299,13 @@ body.light .color-flow{opacity:.2}
   if(error){$("messageList").textContent=error.message;return}
   (data||[]).forEach(p=>{const o=document.createElement("option");o.value=p.user_id;o.textContent=p.display_name||"Thành viên";select.appendChild(o)});
  }
- async function loadMessages(){
+ async function loadUnreadMessageCount(){
+ if(!currentUser)return;
+ const {count,error}=await db.from("direct_messages").select("id",{count:"exact",head:true}).eq("recipient_id",currentUser.id).is("read_at",null);
+ if(error){console.warn("Unread message count:",error.message);return}
+ const badge=el("dmUnreadCount");if(badge)badge.textContent=count?String(count):"";
+}
+async function loadMessages(){
   const peer=$("messageMember").value;selectedChat=peer;
   const box=$("messageList");if(!peer){box.textContent="Chọn một thành viên để xem cuộc trò chuyện.";return}
   box.textContent="Đang tải tin nhắn…";
@@ -312,6 +325,7 @@ body.light .color-flow{opacity:.2}
   box.scrollTop=box.scrollHeight;
   const unread=(data||[]).filter(m=>m.recipient_id===currentUser.id);
   if(unread.length)await db.from("direct_messages").update({read_at:new Date().toISOString()}).in("id",unread.map(m=>m.id));
+  await loadUnreadMessageCount();
  }
  async function sendMessage(){
   if(!needLogin())return;const peer=$("messageMember").value,content=$("messageText").value.trim();
@@ -403,10 +417,26 @@ body.light .color-flow{opacity:.2}
   status.textContent="Đã đăng nhập · Tin nhắn và thông báo được đồng bộ với tài khoản của bạn.";
   $("adminReportsButton").classList.toggle("hidden",!adminIds.has(currentUser.id));
   loadNotifications();
+  await loadUnreadMessageCount();
   if(toolChannel)db.removeChannel(toolChannel);
+  if(presenceChannel)db.removeChannel(presenceChannel);
+  const presenceBox=$("onlinePresence");
+  presenceChannel=db.channel("10a2-online-presence",{config:{presence:{key:currentUser.id}}})
+   .on("presence",{event:"sync"},()=>{
+    const state=presenceChannel.presenceState();
+    const online=Object.keys(state).length;
+    if(presenceBox)presenceBox.textContent="Đang trực tuyến: "+online+" thành viên";
+   })
+   .subscribe(async status=>{
+    if(status==="SUBSCRIBED"){
+     await presenceChannel.track({user_id:currentUser.id,online_at:new Date().toISOString()});
+    }else if(status==="CHANNEL_ERROR"||status==="TIMED_OUT"){
+     if(presenceBox)presenceBox.textContent="Chưa kết nối được trạng thái trực tuyến.";
+    }
+   });
   toolChannel=db.channel("10a2-user-tools-"+currentUser.id)
    .on("postgres_changes",{event:"*",schema:"public",table:"notifications",filter:"recipient_id=eq."+currentUser.id},loadNotifications)
-   .on("postgres_changes",{event:"*",schema:"public",table:"direct_messages",filter:"recipient_id=eq."+currentUser.id},()=>{if(selectedChat)loadMessages()})
+   .on("postgres_changes",{event:"*",schema:"public",table:"direct_messages",filter:"recipient_id=eq."+currentUser.id},()=>{loadUnreadMessageCount();if(selectedChat)loadMessages()})
    .subscribe();
  }
 
@@ -496,14 +526,14 @@ body.light .color-flow{opacity:.2}
  <div id="communitySearchResults" class="tool-list"></div>
  <div class="tools-grid">
   <button class="secondary" data-tool="notifications"><svg class="btn-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></svg> Thông báo <span id="notificationCount"></span></button>
-  <button class="secondary" data-tool="messages"><svg class="btn-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11.5a7.5 7.5 0 0 1-8 7.5 8 8 0 0 1-4-.9L3 20l1.8-4.2A7 7 0 0 1 4 11.5 7.5 7.5 0 0 1 12 4a7.5 7.5 0 0 1 8 7.5Z"/></svg> Tin nhắn</button>
+  <button class="secondary" data-tool="messages"><svg class="btn-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11.5a7.5 7.5 0 0 1-8 7.5 8 8 0 0 1-4-.9L3 20l1.8-4.2A7 7 0 0 1 4 11.5 7.5 7.5 0 0 1 12 4a7.5 7.5 0 0 1 8 7.5Z"/></svg> Tin nhắn <span id="dmUnreadCount" class="unread-count" aria-live="polite"></span></button>
   <button class="secondary" data-tool="saved"><svg class="btn-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4.5A1.5 1.5 0 0 1 7.5 3h9A1.5 1.5 0 0 1 18 4.5V21l-6-4-6 4Z"/></svg> Bài đã lưu</button>
   <button class="secondary" data-tool="activity"><svg class="btn-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg> Hoạt động</button>
   <button class="secondary hidden" id="adminReportsButton" data-tool="reports"><svg class="btn-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21V4m0 1c6-4 8 4 14 0v10c-6 4-8-4-14 0"/></svg> Báo cáo lớp</button>
   <button class="secondary" data-tool="backup">⬇ Sao lưu dữ liệu</button>
  </div>
  <div class="tool-pane hidden" id="tool-notifications"><h3>Thông báo</h3><div id="notificationList" class="tool-list">Đang tải…</div></div>
- <div class="tool-pane hidden" id="tool-messages"><h3>Tin nhắn riêng</h3><select id="messageMember" aria-label="Chọn thành viên để nhắn tin"><option value="">Chọn thành viên…</option></select><div id="messageList" class="tool-list">Chọn một thành viên để xem cuộc trò chuyện.</div><div class="row"><input id="messageText" maxlength="1500" placeholder="Viết tin nhắn…"><button id="sendMessage" style="flex:0 0 auto">Gửi</button></div></div>
+ <div class="tool-pane hidden" id="tool-messages"><h3>Tin nhắn riêng</h3><p class="small online-presence" id="onlinePresence" aria-live="polite">Đang kết nối trạng thái trực tuyến…</p><select id="messageMember" aria-label="Chọn thành viên để nhắn tin"><option value="">Chọn thành viên…</option></select><div id="messageList" class="tool-list">Chọn một thành viên để xem cuộc trò chuyện.</div><div class="row"><input id="messageText" maxlength="1500" placeholder="Viết tin nhắn…"><button id="sendMessage" style="flex:0 0 auto">Gửi</button></div></div>
  <div class="tool-pane hidden" id="tool-saved"><h3>Bài viết đã lưu</h3><div id="savedList" class="tool-list">Đang tải…</div></div>
  <div class="tool-pane hidden" id="tool-activity"><h3>Hoạt động gần đây</h3><div id="activityList" class="tool-list">Đang tải…</div></div>
  <div class="tool-pane hidden" id="tool-reports"><h3>Báo cáo thành viên gửi</h3><div id="reportList" class="tool-list">Đang tải…</div></div>
@@ -523,7 +553,7 @@ const SUPABASE_URL = "https://jblvxgkfxsyxudtkhbce.supabase.co";
 const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_tRznRHqQpFi-r4DhQmAIEw_G5niMnLl";
 const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
 let currentUser = null, adminIds = new Set();
-let liveChannel = null, feedReloadQueued = false;
+let liveChannel = null, feedReloadQueued = false, presenceChannel = null;
 function queueFeedReload(){
  if(feedReloadQueued)return;
  feedReloadQueued=true;
