@@ -448,12 +448,18 @@ async function loadSaved(){
  async function init(){
   const sendButton=$("sendMessage");
   if(sendButton&&!sendButton.dataset.dmBound){sendButton.dataset.dmBound="1";sendButton.addEventListener("click",event=>{event.preventDefault();sendMessage()})}
-  const memberSelect=$("messageMember");
-  if(memberSelect&&!memberSelect.dataset.dmChangeBound){
-   memberSelect.dataset.dmChangeBound="1";
-   const refreshChat=()=>{loadMessages().catch(error=>{console.error("Switch chat:",error);$("messageList").textContent="Không tải được cuộc trò chuyện: "+(error.message||error)})};
-   memberSelect.addEventListener("change",refreshChat);
-   memberSelect.addEventListener("input",refreshChat);
+  if(!document.documentElement.dataset.dmDelegatedChange){
+   document.documentElement.dataset.dmDelegatedChange="1";
+   document.addEventListener("change",event=>{
+    if(event.target?.id!=="messageMember")return;
+    const peer=event.target.value;
+    selectedChat=peer;
+    const name=event.target.selectedOptions[0]?.textContent||"thành viên";
+    $("dmConversationTitle").textContent=peer?"Cuộc trò chuyện của bạn với "+name:"Tin nhắn riêng";
+    $("dmConversationSubtitle").textContent=peer?"Tin nhắn riêng · Có thể nhắn kể cả khi người đó offline.":"Chọn một thành viên để bắt đầu trò chuyện.";
+    $("messageList").innerHTML=peer?'<div class="dm-empty"><b>Đang mở cuộc trò chuyện…</b><small>Đang tải tin nhắn của '+escTool(name)+'.</small></div>':'<div class="dm-empty"><b>Chưa chọn cuộc trò chuyện</b><small>Tin nhắn sẽ được lưu để người nhận đọc khi online trở lại.</small></div>';
+    loadMessages().catch(error=>{console.error("Switch chat:",error);$("messageList").textContent="Không tải được cuộc trò chuyện: "+(error.message||error)});
+   },true);
   }
   document.querySelectorAll("[data-tool]").forEach(b=>b.addEventListener("click",()=>pane(b.dataset.tool)));
   $("navForum").addEventListener("click",goToForum);$("navChat").addEventListener("click",goToChat);$("navGallery").addEventListener("click",goToGallery);$("closeGallery").addEventListener("click",()=>$("photoGallery").classList.add("hidden"));
