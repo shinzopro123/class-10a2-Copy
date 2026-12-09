@@ -440,10 +440,12 @@ async function loadSaved(){
  async function goToChat(){if(!needLogin())return;$("photoGallery").classList.add("hidden");$("communityTools").scrollIntoView({behavior:"smooth",block:"center"});pane("messages");}
  async function goToGallery(){if(!needLogin())return;document.querySelectorAll(".tool-pane").forEach(x=>x.classList.add("hidden"));$("photoGallery").classList.remove("hidden");$("photoGallery").scrollIntoView({behavior:"smooth",block:"start"});await loadGallery();}
  async function init(){
+  const sendButton=$("sendMessage");
+  if(sendButton&&!sendButton.dataset.dmBound){sendButton.dataset.dmBound="1";sendButton.addEventListener("click",event=>{event.preventDefault();sendMessage()})}
   document.querySelectorAll("[data-tool]").forEach(b=>b.addEventListener("click",()=>pane(b.dataset.tool)));
   $("navForum").addEventListener("click",goToForum);$("navChat").addEventListener("click",goToChat);$("navGallery").addEventListener("click",goToGallery);$("closeGallery").addEventListener("click",()=>$("photoGallery").classList.add("hidden"));
   $("communitySearchBtn").addEventListener("click",searchAll);$("communitySearch").addEventListener("keydown",e=>{if(e.key==="Enter")searchAll()});
-  $("messageMember").addEventListener("change",loadMessages);$("sendMessage").addEventListener("click",sendMessage);$("messageText").addEventListener("keydown",event=>{if(event.key==="Enter"&&!event.shiftKey){event.preventDefault();sendMessage()}});
+  $("messageMember").addEventListener("change",loadMessages);$("messageText").addEventListener("keydown",event=>{if(event.key==="Enter"&&!event.shiftKey){event.preventDefault();sendMessage()}});
   $("downloadBackup").addEventListener("click",backup);
   const {data:{subscription}}=db.auth.onAuthStateChange(()=>setTimeout(updateState,0));
   updateState();
