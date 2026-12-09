@@ -589,6 +589,12 @@ body>header,body>main,body>footer{position:relative;z-index:1}
 .color-flow .color-blob{opacity:.42!important}
 
 
+
+/* Logged-out visitors see only the authentication gate. */
+body.logged-out main>section:not(#auth),body.logged-out footer{display:none!important}
+body.logged-out main{min-height:65vh;display:flex;align-items:center;justify-content:center}
+body.logged-out #auth{width:min(100%,620px);margin:28px auto}
+</style>
 <script>
 (function(){
  const $=id=>document.getElementById(id);
@@ -764,7 +770,7 @@ body>header,body>main,body>footer{position:relative;z-index:1}
 })();
 </script>
 
-</style></head>
+</head>
 <body>
 <header><button class="secondary" id="themeToggle" type="button" aria-label="Chuyển giao diện">☀️ / 🌙</button><h1>10A2</h1><p>Không gian kết nối — chia sẻ — lưu giữ kỷ niệm</p><p>GVCN: Trần Thị Phương Thảo</p></header>
 <main>
@@ -978,7 +984,7 @@ el("signup").onclick=async()=>{
  const email=el("email").value.trim().toLowerCase();
  const token=captchaToken,btn=el("signup");btn.disabled=true;el("login").disabled=true;
  try{
-  const {error}=await db.auth.signUp({email,password:el("password").value,options:{data:{display_name:name},captchaToken:token}});
+  const {error}=await db.auth.signUp({email,password:el("password").value,options:{data:{display_name:name},emailRedirectTo:window.location.origin+window.location.pathname,captchaToken:token}});
   message("authStatus",error?error.message:"Đăng ký thành công. Hãy xác minh email; tên hiển thị đã được lưu.");
  }catch(err){message("authStatus","Lỗi đăng ký: "+err.message)}
  finally{resetTurnstile();btn.disabled=false;el("login").disabled=false}
@@ -1062,6 +1068,7 @@ window.openProfile=userId=>{window.location.href=location.pathname+"?profile="+e
  }).join("");
 }
 async function loadProfileRoute(){
+ if(!currentUser)return;
  const userId=new URLSearchParams(location.search).get("profile");
  if(!userId)return;
  ["auth","member","composer","memberDirectory","timetable"].forEach(id=>el(id).classList.add("hidden"));
