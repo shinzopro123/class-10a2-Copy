@@ -257,6 +257,11 @@ body.light .color-flow{opacity:.2}
 .online-presence{display:flex;align-items:center;gap:7px}
 .online-presence:before{content:"";width:8px;height:8px;border-radius:50%;background:#48d597;box-shadow:0 0 10px #48d59788;display:inline-block}
 
+
+.comment{position:relative;padding:8px 34px 8px 10px;margin:5px 0;border-radius:8px;background:rgba(130,140,170,.07);overflow-wrap:anywhere}
+.comment-delete{position:absolute;right:6px;top:5px;padding:1px 7px!important;min-height:0!important;background:transparent!important;color:var(--muted)!important;border:0!important;font-size:18px!important}
+.comment-delete:hover{background:#d94b6822!important;color:#ff7189!important}
+
 </style>
 <script>
 (function(){
@@ -676,7 +681,7 @@ async function loadFeed(){
   const owner=currentUser&&p.user_id===currentUser.id;
   const canManage=owner||(currentUser&&adminIds.has(currentUser.id));
   const badgeLabels=[];if(adminIds.has(p.user_id))badgeLabels.push("🛡️ Admin");if((badgePostCounts.get(p.user_id)||0)>=10)badgeLabels.push("✍️ Chăm đăng");if((badgeLikeCounts.get(p.user_id)||0)>=20)badgeLabels.push("❤️ Được yêu thích");
-  return '<article class="post" id="post-'+p.id+'"><div class="post-head"><span><button class="profile-link" onclick="openProfile(\''+p.user_id+'\')">'+esc(owner?'Bạn':(names.get(p.user_id)||'Thành viên'))+'</button>'+(badgeLabels.length?'<span class="tool-badges">'+badgeLabels.map(x=>'<span class="tool-badge">'+x+'</span>').join('')+'</span>':'')+'</span><span>'+new Date(p.created_at).toLocaleString('vi-VN')+'</span></div><p>'+esc(p.content)+'</p>'+(p.image_url?mediaMarkup(p.image_url):'')+'<div class="actions"><button class="secondary" onclick="toggleLike(\''+p.id+'\')">'+('<svg class="btn-icon like-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.8 8.8c0 5.2-8.8 11-8.8 11s-8.8-5.8-8.8-11A4.8 4.8 0 0 1 12 6.1a4.8 4.8 0 0 1 8.8 2.7Z"/></svg>')+' '+count+'</button><button class="secondary" onclick="toggleBookmark(\''+p.id+'\')">'+('<svg class="btn-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4.5A1.5 1.5 0 0 1 7.5 3h9A1.5 1.5 0 0 1 18 4.5V21l-6-4-6 4Z"/></svg>')+' '+(saved?'Đã lưu':'Lưu')+'</button><button class="secondary" onclick="reportPost(\''+p.id+'\')">⚑ Báo cáo</button>'+(owner?'<button class="secondary" onclick="editPost(\''+p.id+'\')">Sửa bài</button>':'')+(canManage?'<button class="danger" onclick="deletePost(\''+p.id+'\')">Xóa bài</button>':'')+'</div><div id="edit-'+p.id+'" class="edit-box hidden"><textarea id="edit-text-'+p.id+'" maxlength="3000">'+esc(p.content)+'</textarea><label>Thay ảnh (không bắt buộc): <input id="edit-image-'+p.id+'" type="file" accept="image/jpeg,image/png,image/webp,image/gif"></label>'+(p.image_url?'<label><input id="remove-image-'+p.id+'" type="checkbox" style="width:auto;margin-right:6px">Xóa ảnh hiện tại</label>':'')+'<div class="actions"><button onclick="saveEditPost(\''+p.id+'\')">Lưu thay đổi</button><button class="secondary" onclick="cancelEdit(\''+p.id+'\')">Hủy</button></div></div><div style="margin-top:12px">'+cs.map(c=>'<div class="comment"><b>'+esc(c.user_id===currentUser?.id?'Bạn':(names.get(c.user_id)||'Thành viên'))+':</b> '+esc(c.content)+'</div>').join('')+'</div>'+(currentUser?'<div class="row" style="margin-top:8px"><input id="c-'+p.id+'" placeholder="Viết bình luận…"><button class="secondary" style="flex:0 0 auto" onclick="addComment(\''+p.id+'\')">Gửi</button></div>':'')+'</article>';
+  return '<article class="post" id="post-'+p.id+'"><div class="post-head"><span><button class="profile-link" onclick="openProfile(\''+p.user_id+'\')">'+esc(owner?'Bạn':(names.get(p.user_id)||'Thành viên'))+'</button>'+(badgeLabels.length?'<span class="tool-badges">'+badgeLabels.map(x=>'<span class="tool-badge">'+x+'</span>').join('')+'</span>':'')+'</span><span>'+new Date(p.created_at).toLocaleString('vi-VN')+'</span></div><p>'+esc(p.content)+'</p>'+(p.image_url?mediaMarkup(p.image_url):'')+'<div class="actions"><button class="secondary" onclick="toggleLike(\''+p.id+'\')">'+('<svg class="btn-icon like-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.8 8.8c0 5.2-8.8 11-8.8 11s-8.8-5.8-8.8-11A4.8 4.8 0 0 1 12 6.1a4.8 4.8 0 0 1 8.8 2.7Z"/></svg>')+' '+count+'</button><button class="secondary" onclick="toggleBookmark(\''+p.id+'\')">'+('<svg class="btn-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4.5A1.5 1.5 0 0 1 7.5 3h9A1.5 1.5 0 0 1 18 4.5V21l-6-4-6 4Z"/></svg>')+' '+(saved?'Đã lưu':'Lưu')+'</button><button class="secondary" onclick="reportPost(\''+p.id+'\')">⚑ Báo cáo</button>'+(owner?'<button class="secondary" onclick="editPost(\''+p.id+'\')">Sửa bài</button>':'')+(canManage?'<button class="danger" onclick="deletePost(\''+p.id+'\')">Xóa bài</button>':'')+'</div><div id="edit-'+p.id+'" class="edit-box hidden"><textarea id="edit-text-'+p.id+'" maxlength="3000">'+esc(p.content)+'</textarea><label>Thay ảnh (không bắt buộc): <input id="edit-image-'+p.id+'" type="file" accept="image/jpeg,image/png,image/webp,image/gif"></label>'+(p.image_url?'<label><input id="remove-image-'+p.id+'" type="checkbox" style="width:auto;margin-right:6px">Xóa ảnh hiện tại</label>':'')+'<div class="actions"><button onclick="saveEditPost(\''+p.id+'\')">Lưu thay đổi</button><button class="secondary" onclick="cancelEdit(\''+p.id+'\')">Hủy</button></div></div><div style="margin-top:12px">'+cs.map(c=>'<div class="comment"><b><button class="profile-link" onclick="openProfile(\''+c.user_id+'\')">'+esc(c.user_id===currentUser?.id?'Bạn':(names.get(c.user_id)||'Thành viên'))+'</button>:</b> '+esc(c.content)+(currentUser&&(c.user_id===currentUser.id||adminIds.has(currentUser.id))?'<button class="comment-delete" onclick="deleteComment(\''+c.id+'\')" title="Xóa bình luận">×</button>':'')+'</div>').join('')+'</div>'+(currentUser?'<div class="row" style="margin-top:8px"><input id="c-'+p.id+'" placeholder="Viết bình luận…"><button class="secondary" style="flex:0 0 auto" onclick="addComment(\''+p.id+'\')">Gửi</button></div>':'')+'</article>';
  }).join("");
  observeReveal();
 }
@@ -720,6 +725,15 @@ window.saveEditPost=async id=>{
  const {error}=await db.from("posts").update({content,image_url}).eq("id",id).eq("user_id",currentUser.id);
  if(error){alert("Không lưu được: "+error.message);return}
  if((file||removeImage)&&post.image_url){const oldPath=storagePathFromUrl(post.image_url);if(oldPath){const {error:deleteError}=await db.storage.from("post-images").remove([oldPath]);if(deleteError)console.warn("Không xóa được ảnh cũ:",deleteError.message)}}
+ await loadFeed();
+};
+window.deleteComment=async id=>{
+ const {data:comment,error:readError}=await db.from("comments").select("user_id").eq("id",id).single();
+ if(readError){alert("Không tải được bình luận: "+readError.message);return}
+ if(comment.user_id!==currentUser?.id&&!adminIds.has(currentUser?.id)){alert("Bạn chỉ xóa được bình luận của mình.");return}
+ if(!confirm("Xóa bình luận này?"))return;
+ const {error}=await db.from("comments").delete().eq("id",id);
+ if(error){alert("Xóa bình luận thất bại: "+error.message);return}
  await loadFeed();
 };
 window.deletePost=async id=>{
