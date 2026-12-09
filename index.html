@@ -567,9 +567,18 @@ function queueFeedReload(){
 function startRealtime(){
  if(liveChannel)db.removeChannel(liveChannel);
  liveChannel=db.channel("class-10a2-live-feed")
-  .on("postgres_changes",{event:"*",schema:"public",table:"posts"},queueFeedReload)
-  // Likes are updated locally; do not reload the entire feed on every like.
-  .on("postgres_changes",{event:"*",schema:"public",table:"comments"},queueFeedReload)
+  .on("postgres_changes",{event:"*",schema:"public",table:"posts"},payload=>{
+   const actor=payload.new?.user_id||payload.old?.user_id;
+   if(actor!==currentUser?.id)queueFeedReload();
+  })
+  .on("postgres_changes",{event:"*",schema:"public",table:"likes"},payload=>{
+   const actor=payload.new?.user_id||payload.old?.user_id;
+   if(actor!==currentUser?.id)queueFeedReload();
+  })
+  .on("postgres_changes",{event:"*",schema:"public",table:"comments"},payload=>{
+   const actor=payload.new?.user_id||payload.old?.user_id;
+   if(actor!==currentUser?.id)queueFeedReload();
+  })
   .on("postgres_changes",{event:"*",schema:"public",table:"profiles"},queueFeedReload)
   .subscribe(status=>{if(status==="CHANNEL_ERROR"||status==="TIMED_OUT")console.warn("Realtime connection:",status)});
 }
