@@ -685,12 +685,33 @@ function addAiMessage(role, content, imageUrl=null){
    .replace(/\\(?=\s*#{1,6}\s)/g,"")
    .trim();
 
-  // Chuyển các công thức bị AI đặt trong ngoặc đơn thành delimiters LaTeX.
-  clean=clean.replace(/\(([^()\n]*\\(?:[a-zA-Z]+|[,;])[^()\n]*)\)/g,
-   (match, formula)=>"\\("+formula+"\\)");
+  // Nhận diện công thức LaTeX nằm trong ngoặc đơn, kể cả khi có ngoặc lồng nhau.
+  // Ví dụ: (\cot(180^\circ-\alpha)=-\cot\alpha)
+  function normalizeMathParentheses(source){
+   let out="";
+   for(let i=0;i<source.length;i++){
+    if(source[i]!=="("){out+=source[i];continue;}
+    let depth=1, j=i+1;
+    for(;j<source.length && depth>0;j++){
+     if(source[j]==="(") depth++;
+     else if(source[j]===")") depth--;
+    }
+    if(depth===0){
+     const inside=source.slice(i+1,j-1);
+     const hasLatex=/\\(?:frac|sqrt|sin|cos|tan|cot|log|ln|pi|alpha|beta|theta|omega|cdot|times|pm|mp|leq|geq|neq|infty|circ|sum|int|lim|left|right|mathrm|text)\b/.test(inside);
+     if(hasLatex){
+      out+="\\("+inside+"\\)";
+      i=j-1;
+      continue;
+     }
+    }
+    out+=source[i];
+   }
+   return out;
+  }
+  clean=normalizeMathParentheses(clean);
 
-  // Một số câu trả lời đặt công thức riêng dòng trong [ ... ].
-  // Chỉ chuyển khi nội dung bên trong có dấu hiệu LaTeX/toán học rõ ràng.
+  // Chuyển khối công thức [ ... ] thành \[ ... \] khi có dấu hiệu toán học.
   const lines=clean.split(/\r?\n/);
   const normalized=[];
   for(let i=0;i<lines.length;i++){
@@ -699,7 +720,7 @@ function addAiMessage(role, content, imageUrl=null){
     while(close<lines.length && lines[close].trim()!=="]") close++;
     if(close<lines.length){
      const formula=lines.slice(i+1,close).join("\n").trim();
-     const looksLikeMath=/\\(?:frac|sqrt|sin|cos|tan|vec|cdot|times|pi|alpha|beta|theta|sum|int|left|right)|(?:\^|_)\{?[\w+-]+|=/.test(formula);
+     const looksLikeMath=/\\(?:frac|sqrt|sin|cos|tan|cot|vec|cdot|times|pi|alpha|beta|theta|sum|int|left|right)|(?:\^|_)\{?[\w+-]+|=/.test(formula);
      if(formula && looksLikeMath){
       normalized.push("\\[",formula,"\\]");
       i=close;
