@@ -581,6 +581,189 @@ body>header,body>main,body>footer{position:relative;z-index:1}
 .tool-search-row input{flex:1;min-width:0}
 @media(max-width:560px){.tool-search-row{display:block}.tool-search-row button{width:100%}}
 
+/* Ensure the decorative background keeps moving even when reduced-motion is enabled. */
+.color-flow .blob-a{animation:blobTravelA 26s ease-in-out infinite alternate!important}
+.color-flow .blob-b{animation:blobTravelB 32s ease-in-out infinite alternate!important}
+.color-flow .blob-c{animation:blobTravelC 29s ease-in-out infinite alternate!important}
+.color-flow .blob-d{animation:blobTravelD 37s ease-in-out infinite alternate!important}
+.color-flow .color-blob{opacity:.42!important}
+
+
+<script>
+(function(){
+ const $=id=>document.getElementById(id);
+ const escTool=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+ const stamp=v=>v?new Date(v).toLocaleString("vi-VN"):"";
+ let selectedChat="",toolChannel=null,toastTimer=null;
+ function toast(msg){const t=$("communityToast");if(!t)return;t.textContent=msg;t.classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove("show"),2600)}
+ function needLogin(){if(!currentUser){toast("Bạn cần đăng nhập trước nhé.");return false}return true}
+ function pane(name){document.querySelectorAll(".tool-pane").forEach(x=>x.classList.add("hidden"));$("tool-"+name)?.classList.remove("hidden");if(!needLogin())return;if(name==="notifications")loadNotifications();if(name==="messages")loadMessageMembers();if(name==="saved")loadSaved();if(name==="activity")loadActivity();if(name==="reports")loadReports()}
+ async function searchAll(){
+  const q=$("communitySearch").value.trim();const box=$("communitySearchResults");if(!q){box.innerHTML="";return}if(!needLogin())return;
+  box.textContent="Đang tìm…";
+  const [ps,us]=await Promise.all([
+   db.from("posts").select("id,user_id,content,created_at").ilike("content","%"+q.replace(/[%_]/g,"") +"%").order("created_at",{ascending:false}).limit(12),
+   db.from("profiles").select("user_id,display_name,bio").ilike("display_name","%"+q.replace(/[%_]/g,"")+"%").limit(12)
+  ]);
+  if(ps.error||us.error){box.textContent="Tìm kiếm lỗi: "+(ps.error||us.error).message;return}
+  const out=[];
+  (us.data||[]).forEach(u=>out.push('<div class="tool-item">👤 <button class="profile-link" onclick="openProfile(\''+u.user_id+'\')">'+escTool(u.display_name||"Thành viên")+'</button><small>'+escTool(u.bio||"Thành viên 10A2")+'</small></div>'));
+  (ps.data||[]).forEach(p=>out.push('<div class="tool-item">📝 '+escTool(p.content.slice(0,180))+'<small>'+stamp(p.created_at)+'</small><button class="secondary" onclick="document.getElementById(\'post-'+p.id+'\')?.scrollIntoView({behavior:\'smooth\',block:\'center\'})">Đến bài viết</button></div>'));
+  box.innerHTML=out.join("")||"Không tìm thấy kết quả.";
+ }
+ async function loadNotifications(){
+  const box=$("notificationList");box.textContent="Đang tải…";
+  const {data,error}=await db.from("notifications").select("id,actor_id,kind,ref_id,message,created_at,is_read").eq("recipient_id",currentUser.id).order("created_at",{ascending:false}).limit(40);
+  if(error){box.textContent="Chưa tải được thông báo: "+error.message+" (hãy chạy enhancements.sql).";return}
+  $("notificationCount").textContent=(data||[]).filter(n=>!n.is_read).length?"("+data.filter(n=>!n.is_read).length+")":"";
+  if(!data?.length){box.textContent="Bạn chưa có thông báo mới.";return}
+  const actorIds=[...new Set(data.map(n=>n.actor_id))];
+  const {data:profiles}=await db.from("profiles").select("user_id,display_name").in("user_id",actorIds);
+  const names=new Map((profiles||[]).map(p=>[p.user_id,p.display_name]));
+  box.innerHTML=data.map(n=>'<div class="tool-item" style="'+(!n.is_read?'border-color:var(--cyan)':'')+'">'+(!n.is_read?'🔵 ':'')+escTool(names.get(n.actor_id)||"Thành viên")+': '+escTool(n.message)+'<small>'+stamp(n.created_at)+'</small>'+(n.ref_id?'<button class="secondary" onclick="document.getElementById(\'post-'+n.ref_id+'\')?.scrollIntoView({behavior:\'smooth\'})">Xem bài viết</button>':'')+'</div>').join("");
+  await db.from("notifications").update({is_read:true}).eq("recipient_id",currentUser.id).eq("is_read",false);
+  $("notificationCount").textContent="";
+ }
+ async function loadMessageMembers(){
+  const select=$("messageMember");if(select.options.length>1)return;
+  const {data,error}=await db.from("profiles").select("user_id,display_name").neq("user_id",currentUser.id).order("display_name");
+  if(error){$("messageList").textContent=error.message;return}
+  (data||[]).forEach(p=>{const o=document.createElement("option");o.value=p.user_id;o.textContent=p.display_name||"Thành viên";select.appendChild(o)});
+ }
+ async function loadMessages(){
+  const peer=$("messageMember").value;selectedChat=peer;
+  const box=$("messageList");if(!peer){box.textContent="Chọn một thành viên để xem cuộc trò chuyện.";return}
+  box.textContent="Đang tải tin nhắn…";
+  const filter="and(sender_id.eq."+currentUser.id+",recipient_id.eq."+peer+"),and(sender_id.eq."+peer+",recipient_id.eq."+currentUser.id+")";
+  const {data,error}=await db.from("direct_messages").select("id,sender_id,recipient_id,content,created_at").or(filter).order("created_at",{ascending:true}).limit(100);
+  if(error){box.textContent="Không tải được tin nhắn: "+error.message+" (hãy chạy enhancements.sql).";return}
+  box.innerHTML=(data||[]).map(m=>'<div class="tool-item" style="margin-left:'+(m.sender_id===currentUser.id?'12%':'0')+'">'+(m.sender_id===currentUser.id?'Bạn':'Thành viên')+': '+escTool(m.content)+'<small>'+stamp(m.created_at)+'</small></div>').join("")||"Chưa có tin nhắn. Hãy bắt đầu cuộc trò chuyện!";
+  box.scrollTop=box.scrollHeight;
+  const unread=(data||[]).filter(m=>m.recipient_id===currentUser.id);
+  if(unread.length)await db.from("direct_messages").update({read_at:new Date().toISOString()}).in("id",unread.map(m=>m.id));
+ }
+ async function sendMessage(){
+  if(!needLogin())return;const peer=$("messageMember").value,content=$("messageText").value.trim();
+  if(!peer){toast("Hãy chọn người nhận.");return}if(!content)return;
+  const btn=$("sendMessage");btn.disabled=true;
+  const {error}=await db.from("direct_messages").insert({sender_id:currentUser.id,recipient_id:peer,content});
+  btn.disabled=false;if(error){toast("Gửi tin nhắn lỗi: "+error.message);return}
+  $("messageText").value="";await db.from("notifications").insert({recipient_id:peer,actor_id:currentUser.id,kind:"message",message:"đã gửi cho bạn một tin nhắn"});await loadMessages();
+ }
+ async function loadSaved(){
+  const box=$("savedList");box.textContent="Đang tải…";
+  const {data,error}=await db.from("bookmarks").select("post_id,created_at").eq("user_id",currentUser.id).order("created_at",{ascending:false}).limit(50);
+  if(error){box.textContent="Không tải được bài đã lưu: "+error.message+" (hãy chạy enhancements.sql).";return}
+  if(!data?.length){box.textContent="Bạn chưa lưu bài viết nào.";return}
+  const ids=data.map(x=>x.post_id);const {data:posts,error:pe}=await db.from("posts").select("id,user_id,content,created_at").in("id",ids);
+  if(pe){box.textContent=pe.message;return}
+  box.innerHTML=(posts||[]).map(p=>'<div class="tool-item">'+escTool(p.content.slice(0,220))+'<small>'+stamp(p.created_at)+'</small><button class="secondary" onclick="document.getElementById(\'post-'+p.id+'\')?.scrollIntoView({behavior:\'smooth\'})">Tới bài viết</button></div>').join("")||"Các bài đã lưu có thể đã bị xóa.";
+ }
+ async function loadActivity(){
+  const box=$("activityList");box.textContent="Đang tải…";
+  const [p,c]=await Promise.all([db.from("posts").select("id,user_id,content,created_at").order("created_at",{ascending:false}).limit(12),db.from("comments").select("post_id,user_id,content,created_at").order("created_at",{ascending:false}).limit(12)]);
+  if(p.error||c.error){box.textContent=(p.error||c.error).message;return}
+  const rows=[...(p.data||[]).map(x=>({...x,type:"đã đăng bài"})),...(c.data||[]).map(x=>({...x,type:"đã bình luận"}))].sort((a,b)=>new Date(b.created_at)-new Date(a.created_at)).slice(0,20);
+  const ids=[...new Set(rows.map(x=>x.user_id))];const {data:profiles}=await db.from("profiles").select("user_id,display_name").in("user_id",ids);
+  const names=new Map((profiles||[]).map(x=>[x.user_id,x.display_name]));
+  box.innerHTML=rows.map(x=>'<div class="tool-item">✨ <b>'+escTool(names.get(x.user_id)||"Thành viên")+'</b> '+x.type+': '+escTool(x.content.slice(0,130))+'<small>'+stamp(x.created_at)+'</small></div>').join("")||"Chưa có hoạt động.";
+ }
+
+ async function loadReports(){
+  const box=$("reportList");if(!adminIds.has(currentUser.id)){box.textContent="Chỉ admin mới xem được báo cáo.";return}
+  box.textContent="Đang tải…";
+  const {data:reports,error}=await db.from("reports").select("id,post_id,reporter_id,reason,created_at").order("created_at",{ascending:false}).limit(100);
+  if(error){box.textContent="Không tải được báo cáo: "+error.message+" (hãy chạy enhancements.sql).";return}
+  if(!reports?.length){box.textContent="Hiện chưa có báo cáo nào.";return}
+  const ids=[...new Set(reports.map(r=>r.reporter_id))],postIds=[...new Set(reports.map(r=>r.post_id))];
+  const [profiles,posts]=await Promise.all([db.from("profiles").select("user_id,display_name").in("user_id",ids),db.from("posts").select("id,content").in("id",postIds)]);
+  const names=new Map((profiles.data||[]).map(x=>[x.user_id,x.display_name])),contents=new Map((posts.data||[]).map(x=>[x.id,x.content]));
+  box.innerHTML=reports.map(r=>'<div class="tool-item"><b>'+escTool(names.get(r.reporter_id)||"Thành viên")+'</b> báo cáo: '+escTool(r.reason)+'<small>Bài viết: '+escTool((contents.get(r.post_id)||"Bài viết đã bị xóa").slice(0,150))+' · '+stamp(r.created_at)+'</small><button class="danger" onclick="dismiss10A2Report(\''+r.id+'\')">Đánh dấu đã xử lý</button></div>').join("");
+ }
+ window.dismiss10A2Report=async id=>{if(!adminIds.has(currentUser?.id))return;const {error}=await db.from("reports").delete().eq("id",id);toast(error?"Không thể xử lý: "+error.message:"Đã xử lý báo cáo.");if(!error)loadReports()};
+
+ async function backup(){
+  if(!needLogin())return;if(!adminIds.has(currentUser.id)){toast("Sao lưu toàn lớp chỉ dành cho admin.");return}
+  const status=$("backupStatus");status.textContent="Đang chuẩn bị bản sao lưu…";
+  const tables=["profiles","posts","comments","likes"];
+  const dump={created_at:new Date().toISOString(),project:"10A2",tables:{}};
+  for(const t of tables){const {data,error}=await db.from(t).select("*").limit(10000);if(error){status.textContent="Lỗi đọc "+t+": "+error.message;return}dump.tables[t]=data||[]}
+  const blob=new Blob([JSON.stringify(dump,null,2)],{type:"application/json"}),url=URL.createObjectURL(blob),a=document.createElement("a");
+  a.href=url;a.download="10A2-backup-"+new Date().toISOString().slice(0,10)+".json";a.click();URL.revokeObjectURL(url);status.textContent="Đã tải bản sao lưu. Hãy lưu ở nơi riêng tư.";
+ }
+ async function notify(recipient,kind,ref,message){
+  if(!recipient||recipient===currentUser.id)return;
+  const {error}=await db.from("notifications").insert({recipient_id:recipient,actor_id:currentUser.id,kind,ref_id:ref||null,message});
+  if(error)console.warn("Notification not created:",error.message);
+ }
+ async function reportPost(id){
+  if(!needLogin())return;const reason=prompt("Lý do báo cáo bài viết (tối đa 500 ký tự):");if(!reason?.trim())return;
+  const {error}=await db.from("reports").insert({post_id:id,reporter_id:currentUser.id,reason:reason.trim().slice(0,500)});
+  toast(error?"Gửi báo cáo lỗi: "+error.message:"Đã gửi báo cáo cho admin. Cảm ơn bạn.");
+ }
+ function badgesFor(posts,likes,isAdmin){
+  const out=[];if(isAdmin)out.push("🛡️ Admin");if(posts>=10)out.push("✍️ Chăm đăng");if(likes>=20)out.push("❤️ Được yêu thích");if(posts>=30)out.push("🏆 Huyền thoại");
+  return out.map(x=>'<span class="tool-badge">'+x+'</span>').join("");
+ }
+ async function init(){
+  document.querySelectorAll("[data-tool]").forEach(b=>b.addEventListener("click",()=>pane(b.dataset.tool)));
+  $("communitySearchBtn").addEventListener("click",searchAll);$("communitySearch").addEventListener("keydown",e=>{if(e.key==="Enter")searchAll()});
+  $("messageMember").addEventListener("change",loadMessages);$("sendMessage").addEventListener("click",sendMessage);
+  $("downloadBackup").addEventListener("click",backup);
+  const {data:{subscription}}=db.auth.onAuthStateChange(()=>setTimeout(updateState,0));
+  updateState();
+  window.addEventListener("beforeunload",()=>{subscription?.unsubscribe();if(toolChannel)db.removeChannel(toolChannel)});
+ }
+ async function updateState(){
+  const status=$("communityToolsStatus");if(!currentUser){status.textContent="Đăng nhập để sử dụng thông báo, tin nhắn, lưu bài và hoạt động.";return}
+  status.textContent="Đã đăng nhập · Tin nhắn và thông báo được đồng bộ với tài khoản của bạn.";
+  $("adminReportsButton").classList.toggle("hidden",!adminIds.has(currentUser.id));
+  loadNotifications();
+  if(toolChannel)db.removeChannel(toolChannel);
+  toolChannel=db.channel("10a2-user-tools-"+currentUser.id)
+   .on("postgres_changes",{event:"*",schema:"public",table:"notifications",filter:"recipient_id=eq."+currentUser.id},loadNotifications)
+   .on("postgres_changes",{event:"*",schema:"public",table:"direct_messages",filter:"recipient_id=eq."+currentUser.id},()=>{if(selectedChat)loadMessages()})
+   .subscribe();
+ }
+
+ const originalToggleLike=window.toggleLike;
+ window.toggleLike=async function(postId){
+  if(!currentUser)return;
+  const {data:existing}=await db.from("likes").select("post_id").eq("post_id",postId).eq("user_id",currentUser.id).maybeSingle();
+  await originalToggleLike(postId);
+  if(!existing){const {data:post}=await db.from("posts").select("user_id").eq("id",postId).maybeSingle();if(post)await notify(post.user_id,"like",postId,"đã thích bài viết của bạn")}
+ };
+ window.addComment=async function(postId){
+  if(!needLogin())return;
+  const input=$("c-"+postId),content=input?.value.trim();if(!content)return;
+  const {data:post}=await db.from("posts").select("user_id").eq("id",postId).maybeSingle();
+  const {error}=await db.from("comments").insert({post_id:postId,user_id:currentUser.id,content});
+  if(error){toast("Bình luận lỗi: "+error.message);return}
+  input.value="";if(post)await notify(post.user_id,"comment",postId,"đã bình luận bài viết của bạn");
+  await loadFeed();
+ };
+ window.toggleBookmark=async function(postId){
+  if(!needLogin())return;
+  const {data:exists}=await db.from("bookmarks").select("post_id").eq("post_id",postId).eq("user_id",currentUser.id).maybeSingle();
+  const result=exists?await db.from("bookmarks").delete().eq("post_id",postId).eq("user_id",currentUser.id):await db.from("bookmarks").insert({post_id:postId,user_id:currentUser.id});
+  if(result.error){toast("Không lưu được: "+result.error.message);return}
+  toast(exists?"Đã bỏ lưu bài viết.":"Đã lưu bài viết.");await loadFeed();
+ };
+
+
+ const baseRefresh=window.refresh;
+ if(baseRefresh&&!baseRefresh.__communityWrapped){
+  const wrappedRefresh=async function(){const result=await baseRefresh.apply(this,arguments);await updateState();return result};
+  wrappedRefresh.__communityWrapped=true;window.refresh=wrappedRefresh;
+ }
+ window.reportPost=reportPost;
+ window.__notifyPostLike=async(postId)=>{const {data}=await db.from("posts").select("user_id").eq("id",postId).maybeSingle();if(data)await notify(data.user_id,"like",postId,"đã thích bài viết của bạn")};
+ window.__notifyPostComment=async(postId)=>{const {data}=await db.from("posts").select("user_id").eq("id",postId).maybeSingle();if(data)await notify(data.user_id,"comment",postId,"đã bình luận bài viết của bạn")};
+ window.__10a2Badges=badgesFor;
+ window.addEventListener("DOMContentLoaded",init);if(document.readyState!=="loading")init();
+})();
+</script>
+
 </style></head>
 <body>
 <header><button class="secondary" id="themeToggle" type="button" aria-label="Chuyển giao diện">☀️ / 🌙</button><h1>10A2</h1><p>Không gian kết nối — chia sẻ — lưu giữ kỷ niệm</p><p>GVCN: Trần Thị Phương Thảo</p></header>
@@ -942,186 +1125,4 @@ document.addEventListener("pointerdown",function(event){
 
 <div class="color-flow" aria-hidden="true"><span class="color-blob blob-a"></span><span class="color-blob blob-b"></span><span class="color-blob blob-c"></span><span class="color-blob blob-d"></span></div>
 
-/* Ensure the decorative background keeps moving even when reduced-motion is enabled. */
-.color-flow .blob-a{animation:blobTravelA 26s ease-in-out infinite alternate!important}
-.color-flow .blob-b{animation:blobTravelB 32s ease-in-out infinite alternate!important}
-.color-flow .blob-c{animation:blobTravelC 29s ease-in-out infinite alternate!important}
-.color-flow .blob-d{animation:blobTravelD 37s ease-in-out infinite alternate!important}
-.color-flow .color-blob{opacity:.42!important}
-
-
-<script>
-(function(){
- const $=id=>document.getElementById(id);
- const escTool=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
- const stamp=v=>v?new Date(v).toLocaleString("vi-VN"):"";
- let selectedChat="",toolChannel=null,toastTimer=null;
- function toast(msg){const t=$("communityToast");if(!t)return;t.textContent=msg;t.classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove("show"),2600)}
- function needLogin(){if(!currentUser){toast("Bạn cần đăng nhập trước nhé.");return false}return true}
- function pane(name){document.querySelectorAll(".tool-pane").forEach(x=>x.classList.add("hidden"));$("tool-"+name)?.classList.remove("hidden");if(!needLogin())return;if(name==="notifications")loadNotifications();if(name==="messages")loadMessageMembers();if(name==="saved")loadSaved();if(name==="activity")loadActivity();if(name==="reports")loadReports()}
- async function searchAll(){
-  const q=$("communitySearch").value.trim();const box=$("communitySearchResults");if(!q){box.innerHTML="";return}if(!needLogin())return;
-  box.textContent="Đang tìm…";
-  const [ps,us]=await Promise.all([
-   db.from("posts").select("id,user_id,content,created_at").ilike("content","%"+q.replace(/[%_]/g,"") +"%").order("created_at",{ascending:false}).limit(12),
-   db.from("profiles").select("user_id,display_name,bio").ilike("display_name","%"+q.replace(/[%_]/g,"")+"%").limit(12)
-  ]);
-  if(ps.error||us.error){box.textContent="Tìm kiếm lỗi: "+(ps.error||us.error).message;return}
-  const out=[];
-  (us.data||[]).forEach(u=>out.push('<div class="tool-item">👤 <button class="profile-link" onclick="openProfile(\''+u.user_id+'\')">'+escTool(u.display_name||"Thành viên")+'</button><small>'+escTool(u.bio||"Thành viên 10A2")+'</small></div>'));
-  (ps.data||[]).forEach(p=>out.push('<div class="tool-item">📝 '+escTool(p.content.slice(0,180))+'<small>'+stamp(p.created_at)+'</small><button class="secondary" onclick="document.getElementById(\'post-'+p.id+'\')?.scrollIntoView({behavior:\'smooth\',block:\'center\'})">Đến bài viết</button></div>'));
-  box.innerHTML=out.join("")||"Không tìm thấy kết quả.";
- }
- async function loadNotifications(){
-  const box=$("notificationList");box.textContent="Đang tải…";
-  const {data,error}=await db.from("notifications").select("id,actor_id,kind,ref_id,message,created_at,is_read").eq("recipient_id",currentUser.id).order("created_at",{ascending:false}).limit(40);
-  if(error){box.textContent="Chưa tải được thông báo: "+error.message+" (hãy chạy enhancements.sql).";return}
-  $("notificationCount").textContent=(data||[]).filter(n=>!n.is_read).length?"("+data.filter(n=>!n.is_read).length+")":"";
-  if(!data?.length){box.textContent="Bạn chưa có thông báo mới.";return}
-  const actorIds=[...new Set(data.map(n=>n.actor_id))];
-  const {data:profiles}=await db.from("profiles").select("user_id,display_name").in("user_id",actorIds);
-  const names=new Map((profiles||[]).map(p=>[p.user_id,p.display_name]));
-  box.innerHTML=data.map(n=>'<div class="tool-item" style="'+(!n.is_read?'border-color:var(--cyan)':'')+'">'+(!n.is_read?'🔵 ':'')+escTool(names.get(n.actor_id)||"Thành viên")+': '+escTool(n.message)+'<small>'+stamp(n.created_at)+'</small>'+(n.ref_id?'<button class="secondary" onclick="document.getElementById(\'post-'+n.ref_id+'\')?.scrollIntoView({behavior:\'smooth\'})">Xem bài viết</button>':'')+'</div>').join("");
-  await db.from("notifications").update({is_read:true}).eq("recipient_id",currentUser.id).eq("is_read",false);
-  $("notificationCount").textContent="";
- }
- async function loadMessageMembers(){
-  const select=$("messageMember");if(select.options.length>1)return;
-  const {data,error}=await db.from("profiles").select("user_id,display_name").neq("user_id",currentUser.id).order("display_name");
-  if(error){$("messageList").textContent=error.message;return}
-  (data||[]).forEach(p=>{const o=document.createElement("option");o.value=p.user_id;o.textContent=p.display_name||"Thành viên";select.appendChild(o)});
- }
- async function loadMessages(){
-  const peer=$("messageMember").value;selectedChat=peer;
-  const box=$("messageList");if(!peer){box.textContent="Chọn một thành viên để xem cuộc trò chuyện.";return}
-  box.textContent="Đang tải tin nhắn…";
-  const filter="and(sender_id.eq."+currentUser.id+",recipient_id.eq."+peer+"),and(sender_id.eq."+peer+",recipient_id.eq."+currentUser.id+")";
-  const {data,error}=await db.from("direct_messages").select("id,sender_id,recipient_id,content,created_at").or(filter).order("created_at",{ascending:true}).limit(100);
-  if(error){box.textContent="Không tải được tin nhắn: "+error.message+" (hãy chạy enhancements.sql).";return}
-  box.innerHTML=(data||[]).map(m=>'<div class="tool-item" style="margin-left:'+(m.sender_id===currentUser.id?'12%':'0')+'">'+(m.sender_id===currentUser.id?'Bạn':'Thành viên')+': '+escTool(m.content)+'<small>'+stamp(m.created_at)+'</small></div>').join("")||"Chưa có tin nhắn. Hãy bắt đầu cuộc trò chuyện!";
-  box.scrollTop=box.scrollHeight;
-  const unread=(data||[]).filter(m=>m.recipient_id===currentUser.id);
-  if(unread.length)await db.from("direct_messages").update({read_at:new Date().toISOString()}).in("id",unread.map(m=>m.id));
- }
- async function sendMessage(){
-  if(!needLogin())return;const peer=$("messageMember").value,content=$("messageText").value.trim();
-  if(!peer){toast("Hãy chọn người nhận.");return}if(!content)return;
-  const btn=$("sendMessage");btn.disabled=true;
-  const {error}=await db.from("direct_messages").insert({sender_id:currentUser.id,recipient_id:peer,content});
-  btn.disabled=false;if(error){toast("Gửi tin nhắn lỗi: "+error.message);return}
-  $("messageText").value="";await db.from("notifications").insert({recipient_id:peer,actor_id:currentUser.id,kind:"message",message:"đã gửi cho bạn một tin nhắn"});await loadMessages();
- }
- async function loadSaved(){
-  const box=$("savedList");box.textContent="Đang tải…";
-  const {data,error}=await db.from("bookmarks").select("post_id,created_at").eq("user_id",currentUser.id).order("created_at",{ascending:false}).limit(50);
-  if(error){box.textContent="Không tải được bài đã lưu: "+error.message+" (hãy chạy enhancements.sql).";return}
-  if(!data?.length){box.textContent="Bạn chưa lưu bài viết nào.";return}
-  const ids=data.map(x=>x.post_id);const {data:posts,error:pe}=await db.from("posts").select("id,user_id,content,created_at").in("id",ids);
-  if(pe){box.textContent=pe.message;return}
-  box.innerHTML=(posts||[]).map(p=>'<div class="tool-item">'+escTool(p.content.slice(0,220))+'<small>'+stamp(p.created_at)+'</small><button class="secondary" onclick="document.getElementById(\'post-'+p.id+'\')?.scrollIntoView({behavior:\'smooth\'})">Tới bài viết</button></div>').join("")||"Các bài đã lưu có thể đã bị xóa.";
- }
- async function loadActivity(){
-  const box=$("activityList");box.textContent="Đang tải…";
-  const [p,c]=await Promise.all([db.from("posts").select("id,user_id,content,created_at").order("created_at",{ascending:false}).limit(12),db.from("comments").select("post_id,user_id,content,created_at").order("created_at",{ascending:false}).limit(12)]);
-  if(p.error||c.error){box.textContent=(p.error||c.error).message;return}
-  const rows=[...(p.data||[]).map(x=>({...x,type:"đã đăng bài"})),...(c.data||[]).map(x=>({...x,type:"đã bình luận"}))].sort((a,b)=>new Date(b.created_at)-new Date(a.created_at)).slice(0,20);
-  const ids=[...new Set(rows.map(x=>x.user_id))];const {data:profiles}=await db.from("profiles").select("user_id,display_name").in("user_id",ids);
-  const names=new Map((profiles||[]).map(x=>[x.user_id,x.display_name]));
-  box.innerHTML=rows.map(x=>'<div class="tool-item">✨ <b>'+escTool(names.get(x.user_id)||"Thành viên")+'</b> '+x.type+': '+escTool(x.content.slice(0,130))+'<small>'+stamp(x.created_at)+'</small></div>').join("")||"Chưa có hoạt động.";
- }
-
- async function loadReports(){
-  const box=$("reportList");if(!adminIds.has(currentUser.id)){box.textContent="Chỉ admin mới xem được báo cáo.";return}
-  box.textContent="Đang tải…";
-  const {data:reports,error}=await db.from("reports").select("id,post_id,reporter_id,reason,created_at").order("created_at",{ascending:false}).limit(100);
-  if(error){box.textContent="Không tải được báo cáo: "+error.message+" (hãy chạy enhancements.sql).";return}
-  if(!reports?.length){box.textContent="Hiện chưa có báo cáo nào.";return}
-  const ids=[...new Set(reports.map(r=>r.reporter_id))],postIds=[...new Set(reports.map(r=>r.post_id))];
-  const [profiles,posts]=await Promise.all([db.from("profiles").select("user_id,display_name").in("user_id",ids),db.from("posts").select("id,content").in("id",postIds)]);
-  const names=new Map((profiles.data||[]).map(x=>[x.user_id,x.display_name])),contents=new Map((posts.data||[]).map(x=>[x.id,x.content]));
-  box.innerHTML=reports.map(r=>'<div class="tool-item"><b>'+escTool(names.get(r.reporter_id)||"Thành viên")+'</b> báo cáo: '+escTool(r.reason)+'<small>Bài viết: '+escTool((contents.get(r.post_id)||"Bài viết đã bị xóa").slice(0,150))+' · '+stamp(r.created_at)+'</small><button class="danger" onclick="dismiss10A2Report(\''+r.id+'\')">Đánh dấu đã xử lý</button></div>').join("");
- }
- window.dismiss10A2Report=async id=>{if(!adminIds.has(currentUser?.id))return;const {error}=await db.from("reports").delete().eq("id",id);toast(error?"Không thể xử lý: "+error.message:"Đã xử lý báo cáo.");if(!error)loadReports()};
-
- async function backup(){
-  if(!needLogin())return;if(!adminIds.has(currentUser.id)){toast("Sao lưu toàn lớp chỉ dành cho admin.");return}
-  const status=$("backupStatus");status.textContent="Đang chuẩn bị bản sao lưu…";
-  const tables=["profiles","posts","comments","likes"];
-  const dump={created_at:new Date().toISOString(),project:"10A2",tables:{}};
-  for(const t of tables){const {data,error}=await db.from(t).select("*").limit(10000);if(error){status.textContent="Lỗi đọc "+t+": "+error.message;return}dump.tables[t]=data||[]}
-  const blob=new Blob([JSON.stringify(dump,null,2)],{type:"application/json"}),url=URL.createObjectURL(blob),a=document.createElement("a");
-  a.href=url;a.download="10A2-backup-"+new Date().toISOString().slice(0,10)+".json";a.click();URL.revokeObjectURL(url);status.textContent="Đã tải bản sao lưu. Hãy lưu ở nơi riêng tư.";
- }
- async function notify(recipient,kind,ref,message){
-  if(!recipient||recipient===currentUser.id)return;
-  const {error}=await db.from("notifications").insert({recipient_id:recipient,actor_id:currentUser.id,kind,ref_id:ref||null,message});
-  if(error)console.warn("Notification not created:",error.message);
- }
- async function reportPost(id){
-  if(!needLogin())return;const reason=prompt("Lý do báo cáo bài viết (tối đa 500 ký tự):");if(!reason?.trim())return;
-  const {error}=await db.from("reports").insert({post_id:id,reporter_id:currentUser.id,reason:reason.trim().slice(0,500)});
-  toast(error?"Gửi báo cáo lỗi: "+error.message:"Đã gửi báo cáo cho admin. Cảm ơn bạn.");
- }
- function badgesFor(posts,likes,isAdmin){
-  const out=[];if(isAdmin)out.push("🛡️ Admin");if(posts>=10)out.push("✍️ Chăm đăng");if(likes>=20)out.push("❤️ Được yêu thích");if(posts>=30)out.push("🏆 Huyền thoại");
-  return out.map(x=>'<span class="tool-badge">'+x+'</span>').join("");
- }
- async function init(){
-  document.querySelectorAll("[data-tool]").forEach(b=>b.addEventListener("click",()=>pane(b.dataset.tool)));
-  $("communitySearchBtn").addEventListener("click",searchAll);$("communitySearch").addEventListener("keydown",e=>{if(e.key==="Enter")searchAll()});
-  $("messageMember").addEventListener("change",loadMessages);$("sendMessage").addEventListener("click",sendMessage);
-  $("downloadBackup").addEventListener("click",backup);
-  const {data:{subscription}}=db.auth.onAuthStateChange(()=>setTimeout(updateState,0));
-  updateState();
-  window.addEventListener("beforeunload",()=>{subscription?.unsubscribe();if(toolChannel)db.removeChannel(toolChannel)});
- }
- async function updateState(){
-  const status=$("communityToolsStatus");if(!currentUser){status.textContent="Đăng nhập để sử dụng thông báo, tin nhắn, lưu bài và hoạt động.";return}
-  status.textContent="Đã đăng nhập · Tin nhắn và thông báo được đồng bộ với tài khoản của bạn.";
-  $("adminReportsButton").classList.toggle("hidden",!adminIds.has(currentUser.id));
-  loadNotifications();
-  if(toolChannel)db.removeChannel(toolChannel);
-  toolChannel=db.channel("10a2-user-tools-"+currentUser.id)
-   .on("postgres_changes",{event:"*",schema:"public",table:"notifications",filter:"recipient_id=eq."+currentUser.id},loadNotifications)
-   .on("postgres_changes",{event:"*",schema:"public",table:"direct_messages",filter:"recipient_id=eq."+currentUser.id},()=>{if(selectedChat)loadMessages()})
-   .subscribe();
- }
-
- const originalToggleLike=window.toggleLike;
- window.toggleLike=async function(postId){
-  if(!currentUser)return;
-  const {data:existing}=await db.from("likes").select("post_id").eq("post_id",postId).eq("user_id",currentUser.id).maybeSingle();
-  await originalToggleLike(postId);
-  if(!existing){const {data:post}=await db.from("posts").select("user_id").eq("id",postId).maybeSingle();if(post)await notify(post.user_id,"like",postId,"đã thích bài viết của bạn")}
- };
- window.addComment=async function(postId){
-  if(!needLogin())return;
-  const input=$("c-"+postId),content=input?.value.trim();if(!content)return;
-  const {data:post}=await db.from("posts").select("user_id").eq("id",postId).maybeSingle();
-  const {error}=await db.from("comments").insert({post_id:postId,user_id:currentUser.id,content});
-  if(error){toast("Bình luận lỗi: "+error.message);return}
-  input.value="";if(post)await notify(post.user_id,"comment",postId,"đã bình luận bài viết của bạn");
-  await loadFeed();
- };
- window.toggleBookmark=async function(postId){
-  if(!needLogin())return;
-  const {data:exists}=await db.from("bookmarks").select("post_id").eq("post_id",postId).eq("user_id",currentUser.id).maybeSingle();
-  const result=exists?await db.from("bookmarks").delete().eq("post_id",postId).eq("user_id",currentUser.id):await db.from("bookmarks").insert({post_id:postId,user_id:currentUser.id});
-  if(result.error){toast("Không lưu được: "+result.error.message);return}
-  toast(exists?"Đã bỏ lưu bài viết.":"Đã lưu bài viết.");await loadFeed();
- };
-
-
- const baseRefresh=window.refresh;
- if(baseRefresh&&!baseRefresh.__communityWrapped){
-  const wrappedRefresh=async function(){const result=await baseRefresh.apply(this,arguments);await updateState();return result};
-  wrappedRefresh.__communityWrapped=true;window.refresh=wrappedRefresh;
- }
- window.reportPost=reportPost;
- window.__notifyPostLike=async(postId)=>{const {data}=await db.from("posts").select("user_id").eq("id",postId).maybeSingle();if(data)await notify(data.user_id,"like",postId,"đã thích bài viết của bạn")};
- window.__notifyPostComment=async(postId)=>{const {data}=await db.from("posts").select("user_id").eq("id",postId).maybeSingle();if(data)await notify(data.user_id,"comment",postId,"đã bình luận bài viết của bạn")};
- window.__10a2Badges=badgesFor;
- window.addEventListener("DOMContentLoaded",init);if(document.readyState!=="loading")init();
-})();
-</script>
 </body></html>
