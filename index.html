@@ -187,6 +187,42 @@ body.light .dm-row.mine .dm-bubble{background:#e9e4ff;border-color:#cfc5ff}
 }
 body.light .post-head button.profile-link,body.light .post-head .profile-link{color:#6554bd!important}
 
+
+/* Restore the slow animated ambient background */
+body{
+ background-size:180% 180%;
+ animation:ambientBackground 22s ease-in-out infinite alternate;
+}
+@keyframes ambientBackground{
+ 0%{background-position:0% 0%}
+ 50%{background-position:100% 45%}
+ 100%{background-position:35% 100%}
+}
+.color-flow{
+ position:fixed;inset:0;overflow:hidden;pointer-events:none;
+ z-index:-1;isolation:isolate;opacity:.72;
+}
+.color-blob{
+ position:absolute;display:block;width:38vw;height:38vw;min-width:280px;min-height:280px;
+ border-radius:50%;filter:blur(85px);opacity:.16;
+ animation:blobDrift 24s ease-in-out infinite alternate;
+}
+.blob-a{left:-12vw;top:8vh;background:#6550c8}
+.blob-b{right:-14vw;top:18vh;background:#245b9b;animation-delay:-7s}
+.blob-c{left:28vw;bottom:-25vw;background:#7545a5;animation-delay:-13s}
+.blob-d{right:18vw;bottom:-28vw;background:#3156a0;animation-delay:-18s}
+@keyframes blobDrift{
+ 0%{transform:translate3d(-3vw,-2vh,0) scale(.92)}
+ 50%{transform:translate3d(4vw,3vh,0) scale(1.12)}
+ 100%{transform:translate3d(-2vw,5vh,0) scale(1)}
+}
+body.light{animation:none;background-size:100% 100%}
+body.light .color-flow{opacity:.2}
+@media(prefers-reduced-motion:reduce){
+ body{animation:none}
+ .color-blob{animation:none}
+}
+
 </style>
 <script>
 (function(){
