@@ -842,7 +842,7 @@ function startRealtime(){
  if(liveChannel)db.removeChannel(liveChannel);
  liveChannel=db.channel("class-10a2-live-feed")
   .on("postgres_changes",{event:"*",schema:"public",table:"posts"},queueFeedReload)
-  .on("postgres_changes",{event:"*",schema:"public",table:"likes"},queueFeedReload)
+  // Likes are updated locally; do not reload the entire feed on every like.
   .on("postgres_changes",{event:"*",schema:"public",table:"comments"},queueFeedReload)
   .on("postgres_changes",{event:"*",schema:"public",table:"profiles"},queueFeedReload)
   .subscribe(status=>{if(status==="CHANNEL_ERROR"||status==="TIMED_OUT")console.warn("Realtime connection:",status)});
