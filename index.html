@@ -454,6 +454,7 @@ async function loadSaved(){
     if(event.target?.id!=="messageMember")return;
     const peer=event.target.value;
     selectedChat=peer;
+    renderOnlinePresence();
     const name=event.target.selectedOptions[0]?.textContent||"thành viên";
     $("dmConversationTitle").textContent=peer?"Cuộc trò chuyện của bạn với "+name:"Tin nhắn riêng";
     $("dmConversationSubtitle").textContent=peer?"Tin nhắn riêng · Có thể nhắn kể cả khi người đó offline.":"Chọn một thành viên để bắt đầu trò chuyện.";
