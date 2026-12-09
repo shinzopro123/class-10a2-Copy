@@ -262,7 +262,13 @@ body.light .color-flow{opacity:.2}
 .comment-delete{position:absolute;right:6px;top:5px;padding:1px 7px!important;min-height:0!important;background:transparent!important;color:var(--muted)!important;border:0!important;font-size:18px!important}
 .comment-delete:hover{background:#d94b6822!important;color:#ff7189!important}
 
-.dm-panel{padding:18px!important;background:linear-gradient(155deg,#101728,#0b111d)!important;border-color:#303a55!important}.dm-panel-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:14px}.dm-panel-head h3{margin:0 0 4px;font-size:17px}.dm-panel-head p{margin:0;color:var(--muted)}.dm-panel .online-presence{display:inline-flex;align-items:center;white-space:nowrap;color:#7cddb4;font-size:11px;padding:7px 10px;border:1px solid #2d6654;border-radius:999px;background:#10251f}.dm-select-label{display:block;margin:0 0 6px;color:var(--muted);font-size:11px;font-weight:700}.dm-panel select{width:100%;margin:0 0 12px}.dm-history{display:flex;flex-direction:column;gap:5px;height:min(48vh,430px);min-height:220px;overflow-y:auto;overscroll-behavior:contain;padding:14px;border:1px solid #252f45;border-radius:14px;background:radial-gradient(ellipse at top,#182239,#0b111c 75%)}.dm-empty{margin:auto;display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center;color:var(--muted);padding:24px 12px}.dm-empty b{color:var(--text);font-size:14px}.dm-empty small{font-size:11px}.dm-compose{display:flex;gap:9px;margin-top:12px;align-items:center}.dm-compose input{min-width:0;flex:1;margin:0}.dm-compose button{min-width:76px}@media(max-width:520px){.dm-panel-head{flex-direction:column}.dm-panel .online-presence{align-self:flex-start}.dm-history{height:52vh;min-height:200px}.dm-compose button{min-width:64px}}
+.dm-panel{padding:18px!important;background:linear-gradient(155deg,#101728,#0b111d)!important;border-color:#303a55!important}.dm-panel-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:14px}.dm-panel-head h3{margin:0 0 4px;font-size:17px}.dm-panel-head p{margin:0;color:var(--muted)}.dm-panel .online-presence{display:inline-flex;align-items:center;white-space:nowrap;color:#7cddb4;font-size:11px;padding:7px 10px;border:1px solid #2d6654;border-radius:999px;background:#10251f}.dm-select-label{display:block;margin:0 0 6px;color:var(--muted);font-size:11px;font-weight:700}.dm-panel select{width:100%;margin:0 0 12px}.dm-history{display:flex;flex-direction:column;gap:5px;height:min(48vh,430px);min-height:220px;min-height:0;flex:0 0 min(48vh,430px);overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;touch-action:pan-y;overscroll-behavior-y:contain;padding:14px;border:1px solid #252f45;border-radius:14px;background:radial-gradient(ellipse at top,#182239,#0b111c 75%)}.dm-empty{margin:auto;display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center;color:var(--muted);padding:24px 12px}.dm-empty b{color:var(--text);font-size:14px}.dm-empty small{font-size:11px}.dm-compose{display:flex;gap:9px;margin-top:12px;align-items:center}.dm-compose input{min-width:0;flex:1;margin:0}.dm-compose button{min-width:76px}@media(max-width:520px){.dm-panel-head{flex-direction:column}.dm-panel .online-presence{align-self:flex-start}.dm-history{height:52vh;min-height:200px}.dm-compose button{min-width:64px}}
+
+/* Mobile chat scrolling and compact theme switch */
+#themeToggle{display:grid!important;place-items:center!important;width:42px!important;height:42px!important;min-width:42px!important;padding:0!important;line-height:1!important;font-size:19px!important;white-space:nowrap!important;overflow:hidden!important;border-radius:12px!important}
+.dm-history{touch-action:pan-y!important;-webkit-overflow-scrolling:touch!important;overscroll-behavior-y:contain!important;}
+.dm-compose{position:relative;z-index:1}
+.dm-compose input{font-size:16px}
 </style>
 <script>
 (function(){
@@ -272,7 +278,7 @@ body.light .color-flow{opacity:.2}
  let selectedChat="",toolChannel=null,toastTimer=null,toolsUserId="";
  function toast(msg){const t=$("communityToast");if(!t)return;t.textContent=msg;t.classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove("show"),2600)}
  function needLogin(){if(!currentUser){toast("Bạn cần đăng nhập trước nhé.");return false}return true}
- function pane(name){document.querySelectorAll(".tool-pane").forEach(x=>x.classList.add("hidden"));$("tool-"+name)?.classList.remove("hidden");if(!needLogin())return;if(name==="notifications")loadNotifications();if(name==="messages")loadMessageMembers();if(name==="saved")loadSaved();if(name==="activity")loadActivity();if(name==="reports")loadReports()}
+ async function pane(name){document.querySelectorAll(".tool-pane").forEach(x=>x.classList.add("hidden"));$("tool-"+name)?.classList.remove("hidden");if(!needLogin())return;if(name==="notifications")loadNotifications();if(name==="messages"){await loadMessageMembers();if($("messageMember").value)await loadMessages()}if(name==="saved")loadSaved();if(name==="activity")loadActivity();if(name==="reports")loadReports()}
  async function searchAll(){
   const q=$("communitySearch").value.trim();const box=$("communitySearchResults");if(!q){box.innerHTML="";return}if(!needLogin())return;
   box.textContent="Đang tìm…";
@@ -300,10 +306,14 @@ body.light .color-flow{opacity:.2}
   $("notificationCount").textContent="";
  }
  async function loadMessageMembers(){
-  const select=$("messageMember");if(select.options.length>1)return;
+  const select=$("messageMember");
+  if(select.dataset.loadedFor===currentUser.id&&select.options.length>1)return;
+  const previous=select.value;select.innerHTML='<option value="">Chọn thành viên…</option>';
   const {data,error}=await db.from("profiles").select("user_id,display_name").neq("user_id",currentUser.id).order("display_name");
-  if(error){$("messageList").textContent=error.message;return}
+  if(error){$("messageList").textContent="Không tải được danh sách thành viên: "+error.message;return}
   (data||[]).forEach(p=>{const o=document.createElement("option");o.value=p.user_id;o.textContent=p.display_name||"Thành viên";select.appendChild(o)});
+  select.dataset.loadedFor=currentUser.id;
+  if(previous&&[...select.options].some(o=>o.value===previous))select.value=previous;
  }
  async function loadUnreadMessageCount(){
  if(!currentUser)return;
@@ -316,8 +326,9 @@ async function loadMessages(){
  if(!currentUser)return;
  const peer=$("messageMember").value;selectedChat=peer;
  const box=$("messageList");
- if(!peer){box.innerHTML='<div class="dm-empty"><b>Chọn một thành viên</b><small>Cuộc trò chuyện riêng của bạn sẽ xuất hiện ở đây.</small></div>';return}
+ if(!peer){$("dmConversationTitle").textContent="Tin nhắn riêng";$("dmConversationSubtitle").textContent="Chọn một thành viên để bắt đầu trò chuyện.";box.innerHTML='<div class="dm-empty"><b>Chưa chọn cuộc trò chuyện</b><small>Tin nhắn sẽ được lưu để người nhận đọc khi online trở lại.</small></div>';return}
  const version=++messageRenderVersion;
+ const peerName=$("messageMember").selectedOptions[0]?.textContent||"thành viên";$("dmConversationTitle").textContent="Cuộc trò chuyện của bạn với "+peerName;$("dmConversationSubtitle").textContent="Tin nhắn riêng · Có thể nhắn kể cả khi người đó offline.";
  const filter="and(sender_id.eq."+currentUser.id+",recipient_id.eq."+peer+"),and(sender_id.eq."+peer+",recipient_id.eq."+currentUser.id+")";
  const {data,error}=await db.from("direct_messages").select("id,sender_id,recipient_id,content,created_at,read_at").or(filter).order("created_at",{ascending:true}).limit(150);
  if(version!==messageRenderVersion||peer!==$("messageMember").value)return;
@@ -343,15 +354,19 @@ async function loadMessages(){
 async function sendMessage(){
  if(!needLogin())return;
  const peer=$("messageMember").value,field=$("messageText"),content=field.value.trim(),btn=$("sendMessage");
- if(!peer){toast("Chọn người nhận trước nhé.");return}if(!content||btn.disabled)return;
- btn.disabled=true;
- const {error}=await db.from("direct_messages").insert({sender_id:currentUser.id,recipient_id:peer,content});
- btn.disabled=false;
- if(error){toast("Gửi tin nhắn lỗi: "+error.message);return}
- field.value="";
- const notice=await db.from("notifications").insert({recipient_id:peer,actor_id:currentUser.id,kind:"message",message:"đã gửi cho bạn một tin nhắn"});
- if(notice.error)console.warn("DM notification:",notice.error.message);
- await loadMessages();field.focus();
+ if(!peer){toast("Hãy chọn người nhận trước nhé.");$("messageMember").focus();return}
+ if(peer===currentUser.id){toast("Bạn hãy chọn một thành viên khác.");return}
+ if(!content||btn.disabled)return;
+ btn.disabled=true;btn.textContent="Đang gửi…";
+ try{
+  const {data,error}=await db.from("direct_messages").insert({sender_id:currentUser.id,recipient_id:peer,content}).select("id").single();
+  if(error)throw error;
+  field.value="";
+  const notice=await db.from("notifications").insert({recipient_id:peer,actor_id:currentUser.id,kind:"message",message:"đã gửi cho bạn một tin nhắn"});
+  if(notice.error)console.warn("DM notification:",notice.error.message);
+  await loadMessages();field.focus();
+ }catch(error){toast("Không gửi được: "+(error.message||"Lỗi kết nối"));console.error("Send direct message:",error)}
+ finally{btn.disabled=false;btn.textContent="Gửi"}
 }
 async function loadSaved(){
   const box=$("savedList");box.textContent="Đang tải…";
@@ -549,7 +564,7 @@ async function loadSaved(){
   <button class="secondary" data-tool="backup">⬇ Sao lưu dữ liệu</button>
  </div>
  <div class="tool-pane hidden" id="tool-notifications"><h3>Thông báo</h3><div id="notificationList" class="tool-list">Đang tải…</div></div>
- <div class="tool-pane hidden dm-panel" id="tool-messages"><div class="dm-panel-head"><div><h3>Tin nhắn riêng</h3><p class="small">Không gian trò chuyện của 10A2</p></div><span class="online-presence" id="onlinePresence" aria-live="polite">Tin nhắn vẫn gửi được khi người nhận offline.</span></div><label class="dm-select-label" for="messageMember">Trò chuyện với</label><select id="messageMember" aria-label="Chọn thành viên để nhắn tin"><option value="">Chọn thành viên…</option></select><div id="messageList" class="tool-list dm-history"><div class="dm-empty"><b>Chọn một thành viên</b><small>Cuộc trò chuyện riêng của bạn sẽ xuất hiện ở đây.</small></div></div><div class="dm-compose"><input id="messageText" maxlength="1500" placeholder="Viết tin nhắn…"><button id="sendMessage" style="flex:0 0 auto">Gửi</button></div></div>
+ <div class="tool-pane hidden dm-panel" id="tool-messages"><div class="dm-panel-head"><div><h3 id="dmConversationTitle">Tin nhắn riêng</h3><p class="small" id="dmConversationSubtitle">Không gian trò chuyện của 10A2</p></div><span class="online-presence" id="onlinePresence" aria-live="polite">Tin nhắn vẫn gửi được khi người nhận offline.</span></div><label class="dm-select-label" for="messageMember">Trò chuyện với</label><select id="messageMember" aria-label="Chọn thành viên để nhắn tin"><option value="">Chọn thành viên…</option></select><div id="messageList" class="tool-list dm-history"><div class="dm-empty"><b>Chọn một thành viên</b><small>Cuộc trò chuyện riêng của bạn sẽ xuất hiện ở đây.</small></div></div><div class="dm-compose"><input id="messageText" maxlength="1500" placeholder="Viết tin nhắn…"><button id="sendMessage" style="flex:0 0 auto">Gửi</button></div></div>
  <div class="tool-pane hidden" id="tool-saved"><h3>Bài viết đã lưu</h3><div id="savedList" class="tool-list">Đang tải…</div></div>
  <div class="tool-pane hidden" id="tool-activity"><h3>Hoạt động gần đây</h3><div id="activityList" class="tool-list">Đang tải…</div></div>
  <div class="tool-pane hidden" id="tool-reports"><h3>Báo cáo thành viên gửi</h3><div id="reportList" class="tool-list">Đang tải…</div></div>
@@ -650,8 +665,9 @@ function renderTimetable(day){
 }
 renderTimetable("Thứ 2");
 const savedTheme=localStorage.getItem("10a2-theme");if(savedTheme==="light")document.body.classList.add("light");
-el("themeToggle").textContent=document.body.classList.contains("light")?"🌙 Chế độ tối":"☀️ Chế độ sáng";
-el("themeToggle").onclick=()=>{document.body.classList.toggle("light");const light=document.body.classList.contains("light");localStorage.setItem("10a2-theme",light?"light":"dark");el("themeToggle").textContent=light?"🌙 Chế độ tối":"☀️ Chế độ sáng"};
+function syncThemeButton(){const light=document.body.classList.contains("light"),button=el("themeToggle");button.textContent=light?"🌙":"☀️";button.title=light?"Chuyển sang chế độ tối":"Chuyển sang chế độ sáng";button.setAttribute("aria-label",button.title)}
+syncThemeButton();
+el("themeToggle").onclick=()=>{document.body.classList.toggle("light");const light=document.body.classList.contains("light");try{localStorage.setItem("10a2-theme",light?"light":"dark")}catch(error){console.warn("Không lưu được giao diện:",error)}syncThemeButton()};
 const esc = s => String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 function message(id,text){el(id).textContent=text}
 function displayName(user){return user?.user_metadata?.display_name || user?.email || "Thành viên 10A2"}
