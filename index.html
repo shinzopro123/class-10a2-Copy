@@ -669,20 +669,59 @@ let currentUser = null, adminIds = new Set();
 let aiHistory = [], aiBusy = false, aiSelectedFile = null, aiPreviewUrl = null;
 function addAiMessage(role, content, imageUrl=null){
  const box=document.getElementById("aiMessages");
- const item=document.createElement("div");item.className="ai-msg "+(role==="user"?"user":"assistant");
- const label=document.createElement("span");label.className="ai-msg-label";label.textContent=role==="user"?"BẠN":"10A2 AI";
+ const item=document.createElement("div");
+ item.className="ai-msg "+(role==="user"?"user":"assistant");
+ const label=document.createElement("span");
+ label.className="ai-msg-label";
+ label.textContent=role==="user"?"BẠN":"10A2 AI";
  const body=document.createElement("div");
+
  if(role==="assistant" && window.marked && window.DOMPurify){
   body.className="ai-rich";
-  let clean=String(content??"").replace(/&#x20;|&#32;|&nbsp;/gi," ").replace(/\\(?=\s*#{1,6}\s)/g,"");
-  body.innerHTML=DOMPurify.sanitize(marked.parse(clean,{gfm:true,breaks:true}));
+
+  let clean=String(content??"")
+   .replace(/&amp;#x20;|&#x20;|&#32;|&nbsp;|&#160;/gi," ")
+   .replace(/&amp;#92;|&#92;/gi,"\\")
+   .replace(/\\(?=\s*#{1,6}\s)/g,"")
+   .trim();
+
+  // Tự nhận diện công thức LaTeX bị AI đặt nhầm trong ngoặc đơn.
+  clean=clean.replace(/\(([^()\n]*\\(?:[a-zA-Z]+|[,;])[^()\n]*)\)/g,
+   (match, formula)=>"\\("+formula+"\\)");
+
+  body.innerHTML=DOMPurify.sanitize(
+   marked.parse(clean,{gfm:true,breaks:true})
+  );
+
   if(window.renderMathInElement){
-   renderMathInElement(body,{delimiters:[{left:"$",right:"$",display:true},{left:"\\[",right:"\\]",display:true},{left:"$",right:"$",display:false},{left:"\\(",right:"\\)",display:false}],throwOnError:false});
+   renderMathInElement(body,{
+    delimiters:[
+     {left:"$$",right:"$$",display:true},
+     {left:"\\[",right:"\\]",display:true},
+     {left:"\\(",right:"\\)",display:false},
+     {left:"$",right:"$",display:false}
+    ],
+    throwOnError:false,
+    ignoredTags:["script","noscript","style","textarea","pre","code"]
+   });
   }
- }else{body.textContent=content;}
+ }else{
+  body.textContent=content;
+ }
+
  item.append(label,body);
- if(imageUrl){const img=document.createElement("img");img.className="ai-msg-image";img.src=imageUrl;img.alt="Ảnh bài tập đã gửi";item.appendChild(img);}
- box.appendChild(item);box.scrollTop=box.scrollHeight;return item;
+
+ if(imageUrl){
+  const img=document.createElement("img");
+  img.className="ai-msg-image";
+  img.src=imageUrl;
+  img.alt="Ảnh bài tập đã gửi";
+  item.appendChild(img);
+ }
+
+ box.appendChild(item);
+ box.scrollTop=box.scrollHeight;
+ return item;
 }
 function clearAiImage(){
  aiSelectedFile=null;
