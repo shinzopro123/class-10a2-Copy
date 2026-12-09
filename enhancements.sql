@@ -128,3 +128,13 @@ create trigger limit_10a2_reports before insert on public.reports for each row e
 drop policy if exists "admins delete processed reports" on public.reports;
 create policy "admins delete processed reports" on public.reports for delete to authenticated using(public.is_10a2_admin());
 grant delete on public.reports to authenticated;
+
+-- Enable live updates for inbox and private messages (if not already published).
+do $$ begin
+ alter publication supabase_realtime add table public.notifications;
+exception when duplicate_object then null; when undefined_object then null;
+end $$;
+do $$ begin
+ alter publication supabase_realtime add table public.direct_messages;
+exception when duplicate_object then null; when undefined_object then null;
+end $$;
