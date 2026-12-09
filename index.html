@@ -157,6 +157,21 @@ body.light .tool-badge{background:#f0edff;color:#6554bd}
 }
 @media(max-width:390px){.tools-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.tool-search-row{grid-template-columns:1fr}.tool-search-row button{width:100%}}
 
+
+/* Direct messages: real member identity */
+.dm-row{display:flex;align-items:flex-end;gap:10px;max-width:88%;margin:12px 0}
+.dm-row.mine{margin-left:auto;flex-direction:row-reverse}
+.dm-avatar{width:36px;height:36px;flex:0 0 36px;object-fit:cover;border-radius:50%;background:#242b43;border:1px solid #414968}
+.dm-content{min-width:0;display:flex;flex-direction:column;align-items:flex-start}
+.dm-row.mine .dm-content{align-items:flex-end}
+.dm-name{font-size:11px;font-weight:700;color:#bcb2ff;margin:0 3px 4px}
+.dm-bubble{max-width:100%;padding:10px 13px;border:1px solid #303a55;border-radius:14px 14px 14px 4px;background:#171f31;color:var(--text);overflow-wrap:anywhere;white-space:pre-wrap}
+.dm-row.mine .dm-bubble{border-color:#6257a5;background:linear-gradient(135deg,#3a3565,#292744);border-radius:14px 14px 4px 14px}
+.dm-content small{font-size:10px;color:var(--muted);margin:4px 3px 0}
+body.light .dm-bubble{background:#f0effa;border-color:#e1ddf5;color:#29263d}
+body.light .dm-row.mine .dm-bubble{background:#e9e4ff;border-color:#cfc5ff}
+@media(max-width:480px){.dm-row{max-width:96%}.dm-avatar{width:32px;height:32px;flex-basis:32px}}
+
 </style>
 <script>
 (function(){
@@ -206,7 +221,16 @@ body.light .tool-badge{background:#f0edff;color:#6554bd}
   const filter="and(sender_id.eq."+currentUser.id+",recipient_id.eq."+peer+"),and(sender_id.eq."+peer+",recipient_id.eq."+currentUser.id+")";
   const {data,error}=await db.from("direct_messages").select("id,sender_id,recipient_id,content,created_at").or(filter).order("created_at",{ascending:true}).limit(100);
   if(error){box.textContent="Không tải được tin nhắn: "+error.message+" (hãy chạy enhancements.sql).";return}
-  box.innerHTML=(data||[]).map(m=>'<div class="tool-item" style="margin-left:'+(m.sender_id===currentUser.id?'12%':'0')+'">'+(m.sender_id===currentUser.id?'Bạn':'Thành viên')+': '+escTool(m.content)+'<small>'+stamp(m.created_at)+'</small></div>').join("")||"Chưa có tin nhắn. Hãy bắt đầu cuộc trò chuyện!";
+  const senderIds=[...new Set((data||[]).map(m=>m.sender_id))];
+  const {data:people}=await db.from("profiles").select("user_id,display_name,avatar_url").in("user_id",senderIds);
+  const peopleById=new Map((people||[]).map(p=>[p.user_id,p]));
+  box.innerHTML=(data||[]).map(m=>{
+   const person=peopleById.get(m.sender_id)||{};
+   const name=person.display_name||(m.sender_id===currentUser.id?"Bạn":"Thành viên 10A2");
+   const avatar=person.avatar_url||"https://api.dicebear.com/9.x/initials/svg?seed="+encodeURIComponent(name);
+   const mine=m.sender_id===currentUser.id;
+   return '<div class="dm-row '+(mine?'mine':'')+'"><img class="dm-avatar" src="'+escTool(avatar)+'" alt="" loading="lazy"><div class="dm-content"><div class="dm-name">'+escTool(name)+(mine?' · Bạn':'')+'</div><div class="dm-bubble">'+escTool(m.content)+'</div><small>'+stamp(m.created_at)+'</small></div></div>';
+  }).join("")||"Chưa có tin nhắn. Hãy bắt đầu cuộc trò chuyện!";
   box.scrollTop=box.scrollHeight;
   const unread=(data||[]).filter(m=>m.recipient_id===currentUser.id);
   if(unread.length)await db.from("direct_messages").update({read_at:new Date().toISOString()}).in("id",unread.map(m=>m.id));
