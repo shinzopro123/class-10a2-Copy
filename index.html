@@ -562,6 +562,25 @@ body>header,body>main,body>footer{position:relative;z-index:1}
 @keyframes blobTravelD{0%{transform:translate3d(0,0,0) scale(.95)}50%{transform:translate3d(-52vw,-36vh,0) scale(1.2)}100%{transform:translate3d(-18vw,-68vh,0) scale(1.02)}}
 @media(max-width:600px){.color-flow .color-blob{width:115vw;height:115vw;filter:blur(75px)}}
 
+
+/* 10A2 community features */
+.community-tools{margin:18px 0}
+.tools-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:9px;margin:12px 0}
+.tools-grid button{min-height:44px}
+.tool-pane{margin-top:12px;padding:14px;border:1px solid var(--line);border-radius:15px;background:var(--field)}
+.tool-pane.hidden{display:none}
+.tool-list{display:grid;gap:9px;margin-top:10px}
+.tool-item{padding:11px 12px;border:1px solid var(--line);border-radius:12px;background:var(--panel);overflow-wrap:anywhere}
+.tool-item small{display:block;color:var(--muted);margin-top:4px}
+.tool-item button{margin-top:7px}
+.tool-badges{display:flex;gap:5px;flex-wrap:wrap;margin-top:5px}
+.tool-badge{display:inline-flex;align-items:center;padding:3px 8px;border-radius:99px;background:rgba(121,224,208,.13);border:1px solid rgba(121,224,208,.3);font-size:11px;color:var(--cyan)}
+.tool-toast{position:fixed;left:50%;bottom:22px;transform:translate(-50%,20px);opacity:0;pointer-events:none;z-index:9999;background:#142437;color:#fff;border:1px solid #ffffff30;padding:11px 16px;border-radius:12px;box-shadow:0 12px 35px #0005;transition:.22s}
+.tool-toast.show{opacity:1;transform:translate(-50%,0)}
+.tool-search-row{display:flex;gap:8px;align-items:center}
+.tool-search-row input{flex:1;min-width:0}
+@media(max-width:560px){.tool-search-row{display:block}.tool-search-row button{width:100%}}
+
 </style></head>
 <body>
 <header><button class="secondary" id="themeToggle" type="button" aria-label="Chuyển giao diện">☀️ / 🌙</button><h1>10A2</h1><p>Không gian kết nối — chia sẻ — lưu giữ kỷ niệm</p><p>GVCN: Trần Thị Phương Thảo</p></header>
@@ -591,6 +610,27 @@ body>header,body>main,body>footer{position:relative;z-index:1}
 </section>
 <section class="panel hidden" id="memberDirectory"><div class="row" style="align-items:center;justify-content:space-between"><h2>Thành viên lớp 10A2</h2><button class="secondary" id="closeDirectory">Đóng</button></div><p class="small">Chọn một thành viên để xem trang cá nhân và các bài viết của họ.</p><div id="memberList">Đang tải danh sách…</div></section>
 <section class="panel hidden" id="publicProfilePage"><button class="secondary" id="backToClass">← Về bảng tin lớp</button><div class="public-profile-cover" id="publicCover"></div><div class="profile-layout"><img id="publicAvatar" class="profile-avatar" alt="Ảnh đại diện"><div><div class="small">TRANG CÁ NHÂN · 10A2</div><h2 id="publicName" style="margin:3px 0"></h2></div></div><p class="profile-bio" id="publicBio"></p><h2>Bài viết của thành viên</h2><div id="publicPosts" class="small">Đang tải bài viết…</div></section>
+
+<section class="panel community-tools" id="communityTools">
+ <div class="row" style="align-items:center;justify-content:space-between"><div><div class="small">KẾT NỐI 10A2</div><h2 style="margin:2px 0">Trung tâm cộng đồng</h2></div><span class="tool-badge">10A2 SOCIAL</span></div>
+ <div class="tool-search-row"><input id="communitySearch" type="search" placeholder="Tìm thành viên hoặc bài viết…"><button id="communitySearchBtn">Tìm kiếm</button></div>
+ <div id="communitySearchResults" class="tool-list"></div>
+ <div class="tools-grid">
+  <button class="secondary" data-tool="notifications">🔔 Thông báo <span id="notificationCount"></span></button>
+  <button class="secondary" data-tool="messages">💬 Tin nhắn</button>
+  <button class="secondary" data-tool="saved">🔖 Bài đã lưu</button>
+  <button class="secondary" data-tool="activity">⚡ Hoạt động</button>
+  <button class="secondary" data-tool="backup">⬇ Sao lưu dữ liệu</button>
+ </div>
+ <div class="tool-pane hidden" id="tool-notifications"><h3>Thông báo</h3><div id="notificationList" class="tool-list">Đang tải…</div></div>
+ <div class="tool-pane hidden" id="tool-messages"><h3>Tin nhắn riêng</h3><select id="messageMember" aria-label="Chọn thành viên để nhắn tin"><option value="">Chọn thành viên…</option></select><div id="messageList" class="tool-list">Chọn một thành viên để xem cuộc trò chuyện.</div><div class="row"><input id="messageText" maxlength="1500" placeholder="Viết tin nhắn…"><button id="sendMessage" style="flex:0 0 auto">Gửi</button></div></div>
+ <div class="tool-pane hidden" id="tool-saved"><h3>Bài viết đã lưu</h3><div id="savedList" class="tool-list">Đang tải…</div></div>
+ <div class="tool-pane hidden" id="tool-activity"><h3>Hoạt động gần đây</h3><div id="activityList" class="tool-list">Đang tải…</div></div>
+ <div class="tool-pane hidden" id="tool-backup"><h3>Sao lưu dữ liệu</h3><p class="small">Tải bản JSON gồm bài viết, hồ sơ công khai, bình luận và lượt thích mà tài khoản hiện tại được phép đọc. Không bao gồm mật khẩu, email đăng nhập hoặc khóa bí mật.</p><button id="downloadBackup">Tải bản sao lưu JSON</button><p class="small" id="backupStatus"></p></div>
+ <p class="small" id="communityToolsStatus">Đăng nhập để sử dụng đầy đủ các chức năng cộng đồng.</p>
+</section>
+<div id="communityToast" class="tool-toast" role="status" aria-live="polite"></div>
+
 <section class="panel" id="timetable"><h2>Thời khóa biểu 10A2</h2><p class="small">Lịch học trong tuần · Chọn từng ngày để xem chi tiết</p><div class="schedule-tabs" id="scheduleTabs"></div><div id="scheduleContent"></div></section>
 <section><h2 style="padding:8px 3px">Nhật ký của lớp</h2><div id="feed" class="small">Đang tải bài viết…</div></section>
 </main>
@@ -905,4 +945,133 @@ document.addEventListener("pointerdown",function(event){
 .color-flow .blob-d{animation:blobTravelD 37s ease-in-out infinite alternate!important}
 .color-flow .color-blob{opacity:.42!important}
 
+
+<script>
+(function(){
+ const $=id=>document.getElementById(id);
+ const escTool=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+ const stamp=v=>v?new Date(v).toLocaleString("vi-VN"):"";
+ let selectedChat="",toolChannel=null,toastTimer=null;
+ function toast(msg){const t=$("communityToast");if(!t)return;t.textContent=msg;t.classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove("show"),2600)}
+ function needLogin(){if(!currentUser){toast("Bạn cần đăng nhập trước nhé.");return false}return true}
+ function pane(name){document.querySelectorAll(".tool-pane").forEach(x=>x.classList.add("hidden"));$("tool-"+name)?.classList.remove("hidden");if(!needLogin())return;if(name==="notifications")loadNotifications();if(name==="messages")loadMessageMembers();if(name==="saved")loadSaved();if(name==="activity")loadActivity()}
+ async function searchAll(){
+  const q=$("communitySearch").value.trim();const box=$("communitySearchResults");if(!q){box.innerHTML="";return}if(!needLogin())return;
+  box.textContent="Đang tìm…";
+  const [ps,us]=await Promise.all([
+   db.from("posts").select("id,user_id,content,created_at").ilike("content","%"+q.replace(/[%_]/g,"") +"%").order("created_at",{ascending:false}).limit(12),
+   db.from("profiles").select("user_id,display_name,bio").ilike("display_name","%"+q.replace(/[%_]/g,"")+"%").limit(12)
+  ]);
+  if(ps.error||us.error){box.textContent="Tìm kiếm lỗi: "+(ps.error||us.error).message;return}
+  const out=[];
+  (us.data||[]).forEach(u=>out.push('<div class="tool-item">👤 <button class="profile-link" onclick="openProfile(\''+u.user_id+'\')">'+escTool(u.display_name||"Thành viên")+'</button><small>'+escTool(u.bio||"Thành viên 10A2")+'</small></div>'));
+  (ps.data||[]).forEach(p=>out.push('<div class="tool-item">📝 '+escTool(p.content.slice(0,180))+'<small>'+stamp(p.created_at)+'</small><button class="secondary" onclick="document.getElementById(\'post-'+p.id+'\')?.scrollIntoView({behavior:\'smooth\',block:\'center\'})">Đến bài viết</button></div>'));
+  box.innerHTML=out.join("")||"Không tìm thấy kết quả.";
+ }
+ async function loadNotifications(){
+  const box=$("notificationList");box.textContent="Đang tải…";
+  const {data,error}=await db.from("notifications").select("id,actor_id,kind,ref_id,message,created_at,is_read").eq("recipient_id",currentUser.id).order("created_at",{ascending:false}).limit(40);
+  if(error){box.textContent="Chưa tải được thông báo: "+error.message+" (hãy chạy enhancements.sql).";return}
+  $("notificationCount").textContent=(data||[]).filter(n=>!n.is_read).length?"("+data.filter(n=>!n.is_read).length+")":"";
+  if(!data?.length){box.textContent="Bạn chưa có thông báo mới.";return}
+  const actorIds=[...new Set(data.map(n=>n.actor_id))];
+  const {data:profiles}=await db.from("profiles").select("user_id,display_name").in("user_id",actorIds);
+  const names=new Map((profiles||[]).map(p=>[p.user_id,p.display_name]));
+  box.innerHTML=data.map(n=>'<div class="tool-item" style="'+(!n.is_read?'border-color:var(--cyan)':'')+'">'+(!n.is_read?'🔵 ':'')+escTool(names.get(n.actor_id)||"Thành viên")+': '+escTool(n.message)+'<small>'+stamp(n.created_at)+'</small>'+(n.ref_id?'<button class="secondary" onclick="document.getElementById(\'post-'+n.ref_id+'\')?.scrollIntoView({behavior:\'smooth\'})">Xem bài viết</button>':'')+'</div>').join("");
+  await db.from("notifications").update({is_read:true}).eq("recipient_id",currentUser.id).eq("is_read",false);
+  $("notificationCount").textContent="";
+ }
+ async function loadMessageMembers(){
+  const select=$("messageMember");if(select.options.length>1)return;
+  const {data,error}=await db.from("profiles").select("user_id,display_name").neq("user_id",currentUser.id).order("display_name");
+  if(error){$("messageList").textContent=error.message;return}
+  (data||[]).forEach(p=>{const o=document.createElement("option");o.value=p.user_id;o.textContent=p.display_name||"Thành viên";select.appendChild(o)});
+ }
+ async function loadMessages(){
+  const peer=$("messageMember").value;selectedChat=peer;
+  const box=$("messageList");if(!peer){box.textContent="Chọn một thành viên để xem cuộc trò chuyện.";return}
+  box.textContent="Đang tải tin nhắn…";
+  const filter="and(sender_id.eq."+currentUser.id+",recipient_id.eq."+peer+"),and(sender_id.eq."+peer+",recipient_id.eq."+currentUser.id+")";
+  const {data,error}=await db.from("direct_messages").select("id,sender_id,recipient_id,content,created_at").or(filter).order("created_at",{ascending:true}).limit(100);
+  if(error){box.textContent="Không tải được tin nhắn: "+error.message+" (hãy chạy enhancements.sql).";return}
+  box.innerHTML=(data||[]).map(m=>'<div class="tool-item" style="margin-left:'+(m.sender_id===currentUser.id?'12%':'0')+'">'+(m.sender_id===currentUser.id?'Bạn':'Thành viên')+': '+escTool(m.content)+'<small>'+stamp(m.created_at)+'</small></div>').join("")||"Chưa có tin nhắn. Hãy bắt đầu cuộc trò chuyện!";
+  box.scrollTop=box.scrollHeight;
+  const unread=(data||[]).filter(m=>m.recipient_id===currentUser.id);
+  if(unread.length)await db.from("direct_messages").update({read_at:new Date().toISOString()}).in("id",unread.map(m=>m.id));
+ }
+ async function sendMessage(){
+  if(!needLogin())return;const peer=$("messageMember").value,content=$("messageText").value.trim();
+  if(!peer){toast("Hãy chọn người nhận.");return}if(!content)return;
+  const btn=$("sendMessage");btn.disabled=true;
+  const {error}=await db.from("direct_messages").insert({sender_id:currentUser.id,recipient_id:peer,content});
+  btn.disabled=false;if(error){toast("Gửi tin nhắn lỗi: "+error.message);return}
+  $("messageText").value="";await loadMessages();
+ }
+ async function loadSaved(){
+  const box=$("savedList");box.textContent="Đang tải…";
+  const {data,error}=await db.from("bookmarks").select("post_id,created_at").eq("user_id",currentUser.id).order("created_at",{ascending:false}).limit(50);
+  if(error){box.textContent="Không tải được bài đã lưu: "+error.message+" (hãy chạy enhancements.sql).";return}
+  if(!data?.length){box.textContent="Bạn chưa lưu bài viết nào.";return}
+  const ids=data.map(x=>x.post_id);const {data:posts,error:pe}=await db.from("posts").select("id,user_id,content,created_at").in("id",ids);
+  if(pe){box.textContent=pe.message;return}
+  box.innerHTML=(posts||[]).map(p=>'<div class="tool-item">'+escTool(p.content.slice(0,220))+'<small>'+stamp(p.created_at)+'</small><button class="secondary" onclick="document.getElementById(\'post-'+p.id+'\')?.scrollIntoView({behavior:\'smooth\'})">Tới bài viết</button></div>').join("")||"Các bài đã lưu có thể đã bị xóa.";
+ }
+ async function loadActivity(){
+  const box=$("activityList");box.textContent="Đang tải…";
+  const [p,c]=await Promise.all([db.from("posts").select("id,user_id,content,created_at").order("created_at",{ascending:false}).limit(12),db.from("comments").select("post_id,user_id,content,created_at").order("created_at",{ascending:false}).limit(12)]);
+  if(p.error||c.error){box.textContent=(p.error||c.error).message;return}
+  const rows=[...(p.data||[]).map(x=>({...x,type:"đã đăng bài"})),...(c.data||[]).map(x=>({...x,type:"đã bình luận"}))].sort((a,b)=>new Date(b.created_at)-new Date(a.created_at)).slice(0,20);
+  const ids=[...new Set(rows.map(x=>x.user_id))];const {data:profiles}=await db.from("profiles").select("user_id,display_name").in("user_id",ids);
+  const names=new Map((profiles||[]).map(x=>[x.user_id,x.display_name]));
+  box.innerHTML=rows.map(x=>'<div class="tool-item">✨ <b>'+escTool(names.get(x.user_id)||"Thành viên")+'</b> '+x.type+': '+escTool(x.content.slice(0,130))+'<small>'+stamp(x.created_at)+'</small></div>').join("")||"Chưa có hoạt động.";
+ }
+ async function backup(){
+  if(!needLogin())return;if(!adminIds.has(currentUser.id)){toast("Sao lưu toàn lớp chỉ dành cho admin.");return}
+  const status=$("backupStatus");status.textContent="Đang chuẩn bị bản sao lưu…";
+  const tables=["profiles","posts","comments","likes"];
+  const dump={created_at:new Date().toISOString(),project:"10A2",tables:{}};
+  for(const t of tables){const {data,error}=await db.from(t).select("*").limit(10000);if(error){status.textContent="Lỗi đọc "+t+": "+error.message;return}dump.tables[t]=data||[]}
+  const blob=new Blob([JSON.stringify(dump,null,2)],{type:"application/json"}),url=URL.createObjectURL(blob),a=document.createElement("a");
+  a.href=url;a.download="10A2-backup-"+new Date().toISOString().slice(0,10)+".json";a.click();URL.revokeObjectURL(url);status.textContent="Đã tải bản sao lưu. Hãy lưu ở nơi riêng tư.";
+ }
+ async function notify(recipient,kind,ref,message){
+  if(!recipient||recipient===currentUser.id)return;
+  const {error}=await db.from("notifications").insert({recipient_id:recipient,actor_id:currentUser.id,kind,ref_id:ref||null,message});
+  if(error)console.warn("Notification not created:",error.message);
+ }
+ async function reportPost(id){
+  if(!needLogin())return;const reason=prompt("Lý do báo cáo bài viết (tối đa 500 ký tự):");if(!reason?.trim())return;
+  const {error}=await db.from("reports").insert({post_id:id,reporter_id:currentUser.id,reason:reason.trim().slice(0,500)});
+  toast(error?"Gửi báo cáo lỗi: "+error.message:"Đã gửi báo cáo cho admin. Cảm ơn bạn.");
+ }
+ function badgesFor(posts,likes,isAdmin){
+  const out=[];if(isAdmin)out.push("🛡️ Admin");if(posts>=10)out.push("✍️ Chăm đăng");if(likes>=20)out.push("❤️ Được yêu thích");if(posts>=30)out.push("🏆 Huyền thoại");
+  return out.map(x=>'<span class="tool-badge">'+x+'</span>').join("");
+ }
+ async function init(){
+  document.querySelectorAll("[data-tool]").forEach(b=>b.addEventListener("click",()=>pane(b.dataset.tool)));
+  $("communitySearchBtn").addEventListener("click",searchAll);$("communitySearch").addEventListener("keydown",e=>{if(e.key==="Enter")searchAll()});
+  $("messageMember").addEventListener("change",loadMessages);$("sendMessage").addEventListener("click",sendMessage);
+  $("downloadBackup").addEventListener("click",backup);
+  const {data:{subscription}}=db.auth.onAuthStateChange(()=>setTimeout(updateState,0));
+  updateState();
+  window.addEventListener("beforeunload",()=>{subscription?.unsubscribe();if(toolChannel)db.removeChannel(toolChannel)});
+ }
+ async function updateState(){
+  const status=$("communityToolsStatus");if(!currentUser){status.textContent="Đăng nhập để sử dụng thông báo, tin nhắn, lưu bài và hoạt động.";return}
+  status.textContent="Đã đăng nhập · Tin nhắn và thông báo được đồng bộ với tài khoản của bạn.";
+  loadNotifications();
+  if(toolChannel)db.removeChannel(toolChannel);
+  toolChannel=db.channel("10a2-user-tools-"+currentUser.id)
+   .on("postgres_changes",{event:"*",schema:"public",table:"notifications",filter:"recipient_id=eq."+currentUser.id},loadNotifications)
+   .on("postgres_changes",{event:"*",schema:"public",table:"direct_messages",filter:"recipient_id=eq."+currentUser.id},()=>{if(selectedChat)loadMessages()})
+   .subscribe();
+ }
+ window.reportPost=reportPost;
+ window.__notifyPostLike=async(postId)=>{const {data}=await db.from("posts").select("user_id").eq("id",postId).maybeSingle();if(data)await notify(data.user_id,"like",postId,"đã thích bài viết của bạn")};
+ window.__notifyPostComment=async(postId)=>{const {data}=await db.from("posts").select("user_id").eq("id",postId).maybeSingle();if(data)await notify(data.user_id,"comment",postId,"đã bình luận bài viết của bạn")};
+ window.__10a2Badges=badgesFor;
+ window.addEventListener("DOMContentLoaded",init);if(document.readyState!=="loading")init();
+})();
+</script>
 </body></html>
