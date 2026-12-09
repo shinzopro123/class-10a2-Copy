@@ -840,9 +840,12 @@ window.deletePost=async id=>{
 };
 el("signup").onclick=async()=>{
  const name=el("displayName").value.trim();
- if(!name){message("authStatus","Bạn hãy nhập tên hiển thị trước nhé.");return}
- if(!captchaToken){message("authStatus","Hãy hoàn tất xác minh Cloudflare trước nhé.");return}
  const email=el("email").value.trim().toLowerCase();
+ const password=el("password").value;
+ if(!name){message("authStatus","Bạn hãy nhập tên hiển thị trước nhé.");return}
+ if(!email||!el("email").checkValidity()){message("authStatus","Bạn hãy nhập địa chỉ email hợp lệ.");return}
+ if(password.length<8){message("authStatus","Mật khẩu cần có ít nhất 8 ký tự.");return}
+ if(!captchaToken){message("authStatus","Hãy hoàn tất xác minh Cloudflare trước nhé.");return}
  const token=captchaToken,btn=el("signup");btn.disabled=true;el("login").disabled=true;
  try{
   const {error}=await db.auth.signUp({email,password:el("password").value,options:{data:{display_name:name},emailRedirectTo:window.location.origin+window.location.pathname,captchaToken:token}});
