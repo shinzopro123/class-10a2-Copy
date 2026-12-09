@@ -370,12 +370,12 @@ button .a10-ripple{
   to{transform:translate(-50%,-50%) scale(18);opacity:0}
 }
 .panel,.post,.member-card,.schedule-part,.profile-modal-card{
-  transition:opacity .28s ease,transform .32s cubic-bezier(.2,.75,.25,1),
+  transition:opacity .28s ease,transform .11s cubic-bezier(.2,.75,.25,1),
     border-color .25s ease,box-shadow .25s ease;
 }
 .profile-modal{animation:a10OverlayIn .22s ease both}
 @keyframes a10OverlayIn{from{opacity:0}to{opacity:1}}
-.profile-modal-card{animation:a10CardIn .32s cubic-bezier(.2,.8,.2,1) both}
+.profile-modal-card{animation:a10CardIn .11s cubic-bezier(.2,.8,.2,1) both}
 @keyframes a10CardIn{
   from{opacity:0;transform:translateY(14px) scale(.975)}
   to{opacity:1;transform:translateY(0) scale(1)}
@@ -550,10 +550,10 @@ body:before,body:after{display:none!important;content:none!important}
  position:absolute;display:block;width:75vw;height:75vw;max-width:900px;max-height:900px;
  border-radius:50%;filter:blur(95px);opacity:.28;will-change:transform;
 }
-.color-flow .blob-a{left:-22%;top:-22%;background:radial-gradient(circle,rgba(48,190,145,.95) 0%,rgba(48,190,145,0) 68%);animation:blobTravelA 26s ease-in-out infinite alternate}
-.color-flow .blob-b{right:-24%;top:4%;background:radial-gradient(circle,rgba(91,116,218,.9) 0%,rgba(91,116,218,0) 68%);animation:blobTravelB 32s ease-in-out infinite alternate}
-.color-flow .blob-c{left:18%;bottom:-38%;background:radial-gradient(circle,rgba(157,185,91,.78) 0%,rgba(157,185,91,0) 68%);animation:blobTravelC 29s ease-in-out infinite alternate}
-.color-flow .blob-d{right:5%;bottom:-42%;background:radial-gradient(circle,rgba(123,93,190,.75) 0%,rgba(123,93,190,0) 68%);animation:blobTravelD 37s ease-in-out infinite alternate}
+.color-flow .blob-a{left:-22%;top:-22%;background:radial-gradient(circle,rgba(48,190,145,.95) 0%,rgba(48,190,145,0) 68%);animation:blobTravelA 9s ease-in-out infinite alternate}
+.color-flow .blob-b{right:-24%;top:4%;background:radial-gradient(circle,rgba(91,116,218,.9) 0%,rgba(91,116,218,0) 68%);animation:blobTravelB 11s ease-in-out infinite alternate}
+.color-flow .blob-c{left:18%;bottom:-38%;background:radial-gradient(circle,rgba(157,185,91,.78) 0%,rgba(157,185,91,0) 68%);animation:blobTravelC 10s ease-in-out infinite alternate}
+.color-flow .blob-d{right:5%;bottom:-42%;background:radial-gradient(circle,rgba(123,93,190,.75) 0%,rgba(123,93,190,0) 68%);animation:blobTravelD 13s ease-in-out infinite alternate}
 body.light .color-flow .color-blob{opacity:.20;filter:blur(105px)}
 body>header,body>main,body>footer{position:relative;z-index:1}
 @keyframes blobTravelA{0%{transform:translate3d(0,0,0) scale(.9)}50%{transform:translate3d(42vw,28vh,0) scale(1.18)}100%{transform:translate3d(65vw,8vh,0) scale(1.02)}}
@@ -582,10 +582,10 @@ body>header,body>main,body>footer{position:relative;z-index:1}
 @media(max-width:560px){.tool-search-row{display:block}.tool-search-row button{width:100%}}
 
 /* Ensure the decorative background keeps moving even when reduced-motion is enabled. */
-.color-flow .blob-a{animation:blobTravelA 26s ease-in-out infinite alternate!important}
-.color-flow .blob-b{animation:blobTravelB 32s ease-in-out infinite alternate!important}
-.color-flow .blob-c{animation:blobTravelC 29s ease-in-out infinite alternate!important}
-.color-flow .blob-d{animation:blobTravelD 37s ease-in-out infinite alternate!important}
+.color-flow .blob-a{animation:blobTravelA 9s ease-in-out infinite alternate!important}
+.color-flow .blob-b{animation:blobTravelB 11s ease-in-out infinite alternate!important}
+.color-flow .blob-c{animation:blobTravelC 10s ease-in-out infinite alternate!important}
+.color-flow .blob-d{animation:blobTravelD 13s ease-in-out infinite alternate!important}
 .color-flow .color-blob{opacity:.42!important}
 
 
