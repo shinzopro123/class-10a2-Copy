@@ -674,7 +674,7 @@ function addAiMessage(role, content, imageUrl=null){
  const body=document.createElement("div");
  if(role==="assistant" && window.marked && window.DOMPurify){
   body.className="ai-rich";
-  let clean=String(content??"").replace(/&#x20;|&#32;|&nbsp;/gi," ").replace(/\\\\(?=\s*#{1,6}\s)/g,"");
+  let clean=String(content??"").replace(/&#x20;|&#32;|&nbsp;/gi," ").replace(/\\(?=\s*#{1,6}\s)/g,"");
   body.innerHTML=DOMPurify.sanitize(marked.parse(clean,{gfm:true,breaks:true}));
   if(window.renderMathInElement){
    renderMathInElement(body,{delimiters:[{left:"$",right:"$",display:true},{left:"\\[",right:"\\]",display:true},{left:"$",right:"$",display:false},{left:"\\(",right:"\\)",display:false}],throwOnError:false});
