@@ -426,19 +426,26 @@ async function loadMessages(){
   if(toolChannel)db.removeChannel(toolChannel);
   if(presenceChannel)db.removeChannel(presenceChannel);
   const presenceBox=$("onlinePresence");
-  presenceChannel=db.channel("10a2-online-presence",{config:{presence:{key:currentUser.id}}})
+  if(presenceBox)presenceBox.textContent="Đang kết nối trạng thái trực tuyến…";
+  const thisPresence=presenceChannel=db.channel("10a2-online-presence",{config:{presence:{key:currentUser.id}}})
    .on("presence",{event:"sync"},()=>{
-    const state=presenceChannel.presenceState();
+    const state=thisPresence.presenceState();
     const online=Object.keys(state).length;
     if(presenceBox)presenceBox.textContent="Đang trực tuyến: "+online+" thành viên";
    })
    .subscribe(async status=>{
     if(status==="SUBSCRIBED"){
-     await presenceChannel.track({user_id:currentUser.id,online_at:new Date().toISOString()});
-    }else if(status==="CHANNEL_ERROR"||status==="TIMED_OUT"){
-     if(presenceBox)presenceBox.textContent="Chưa kết nối được trạng thái trực tuyến.";
+     await thisPresence.track({user_id:currentUser.id,online_at:new Date().toISOString()});
+    }else if(status==="CHANNEL_ERROR"||status==="TIMED_OUT"||status==="CLOSED"){
+     if(presenceBox)presenceBox.textContent="Trạng thái trực tuyến tạm thời không khả dụng.";
+     console.warn("Presence channel:",status);
     }
    });
+  setTimeout(()=>{
+   if(presenceChannel===thisPresence&&presenceBox&&presenceBox.textContent==="Đang kết nối trạng thái trực tuyến…"){
+    presenceBox.textContent="Kết nối trạng thái trực tuyến bị chậm. Hãy tải lại trang.";
+   }
+  },10000);
   toolChannel=db.channel("10a2-user-tools-"+currentUser.id)
    .on("postgres_changes",{event:"*",schema:"public",table:"notifications",filter:"recipient_id=eq."+currentUser.id},loadNotifications)
    .on("postgres_changes",{event:"*",schema:"public",table:"direct_messages",filter:"recipient_id=eq."+currentUser.id},()=>{loadUnreadMessageCount();if(selectedChat)loadMessages()})
