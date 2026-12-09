@@ -349,19 +349,18 @@ body.light .color-flow{opacity:.2}
  const badge=el("dmUnreadCount");if(badge)badge.textContent=count?String(count):"";
 }
 let messageRenderVersion=0;
-async function loadMessages(){
+async function loadMessages(silent=false){
  if(!currentUser)return;
  const peer=$("messageMember").value;
  const box=$("messageList");
  const version=++messageRenderVersion;
  selectedChat=peer;
- box.dataset.initialized="";
- box.scrollTop=0;
+ if(!silent){box.dataset.initialized="";box.scrollTop=0;}
  if(!peer){$("dmConversationTitle").textContent="Tin nhắn riêng";$("dmConversationSubtitle").textContent="Chọn một thành viên để bắt đầu trò chuyện.";box.innerHTML='<div class="dm-empty"><b>Chưa chọn cuộc trò chuyện</b><small>Tin nhắn sẽ được lưu để người nhận đọc khi online trở lại.</small></div>';return}
  const peerName=$("messageMember").selectedOptions[0]?.textContent||"thành viên";
  $("dmConversationTitle").textContent="Cuộc trò chuyện của bạn với "+peerName;
  $("dmConversationSubtitle").textContent="Tin nhắn riêng · Có thể nhắn kể cả khi người đó offline.";
- box.innerHTML='<div class="dm-empty"><b>Đang mở cuộc trò chuyện…</b><small>Đang tải tin nhắn của '+escTool(peerName)+'.</small></div>';
+ if(!silent)box.innerHTML='<div class="dm-empty"><b>Đang mở cuộc trò chuyện…</b><small>Đang tải tin nhắn của '+escTool(peerName)+'.</small></div>';
  const filter="and(sender_id.eq."+currentUser.id+",recipient_id.eq."+peer+"),and(sender_id.eq."+peer+",recipient_id.eq."+currentUser.id+")";
  const {data,error}=await db.from("direct_messages").select("id,sender_id,recipient_id,content,created_at,read_at").or(filter).order("created_at",{ascending:true}).limit(150);
  if(version!==messageRenderVersion||peer!==$("messageMember").value)return;
@@ -492,6 +491,18 @@ async function loadSaved(){
   $("downloadBackup").addEventListener("click",backup);
   const {data:{subscription}}=db.auth.onAuthStateChange(()=>setTimeout(updateState,0));
   updateState();
+  // Polling dự phòng để nhận tin nhắn mới nếu Realtime không phát sự kiện.
+  if(!window.dmSyncTimer){
+   window.dmSyncTimer=setInterval(()=>{
+    if(document.visibilityState!=="visible"||!currentUser)return;
+    const chatPane=$("tool-messages");
+    const peer=$("messageMember")?.value;
+    if(chatPane&&!chatPane.classList.contains("hidden")&&peer){
+     loadMessages(true).catch(error=>console.warn("DM sync:",error));
+    }
+    loadUnreadMessageCount().catch(error=>console.warn("Unread sync:",error));
+   },3000);
+  }
   window.addEventListener("beforeunload",()=>{subscription?.unsubscribe();if(toolChannel)db.removeChannel(toolChannel);if(presenceChannel)db.removeChannel(presenceChannel)});
  }
  function renderOnlinePresence(){
@@ -544,7 +555,7 @@ async function loadSaved(){
   if(toolChannel)db.removeChannel(toolChannel);
   toolChannel=db.channel("10a2-user-tools-"+currentUser.id)
    .on("postgres_changes",{event:"*",schema:"public",table:"notifications",filter:"recipient_id=eq."+currentUser.id},loadNotifications)
-   .on("postgres_changes",{event:"INSERT",schema:"public",table:"direct_messages",filter:"recipient_id=eq."+currentUser.id},payload=>{loadUnreadMessageCount();if(selectedChat===payload.new?.sender_id&&$("tool-messages")&&!$("tool-messages").classList.contains("hidden"))loadMessages()})
+   .on("postgres_changes",{event:"INSERT",schema:"public",table:"direct_messages",filter:"recipient_id=eq."+currentUser.id},payload=>{loadUnreadMessageCount();if(selectedChat===payload.new?.sender_id&&$("tool-messages")&&!$("tool-messages").classList.contains("hidden"))loadMessages(true)})
    .subscribe();
  }
 
