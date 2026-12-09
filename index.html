@@ -470,6 +470,34 @@ async function loadSaved(){
   updateState();
   window.addEventListener("beforeunload",()=>{subscription?.unsubscribe();if(toolChannel)db.removeChannel(toolChannel);if(presenceChannel)db.removeChannel(presenceChannel)});
  }
+ function renderOnlinePresence(){
+  const box=$("onlinePresence");
+  if(!box)return;
+  if(!currentUser){box.textContent="Tin nhắn vẫn gửi được khi người nhận offline.";return}
+  const state=presenceChannel?.presenceState?.()||{};
+  const onlineIds=new Set(Object.values(state).flat().map(item=>item.user_id).filter(Boolean));
+  const peer=$("messageMember")?.value;
+  if(peer){
+   const name=$("messageMember").selectedOptions[0]?.textContent||"Thành viên";
+   box.textContent=onlineIds.has(peer)?name+" đang online":name+" đang offline";
+  }else{
+   const count=[...onlineIds].filter(id=>id!==currentUser.id).length;
+   box.textContent=count+" thành viên đang online";
+  }
+ }
+ function startPresence(){
+  if(!currentUser)return;
+  if(presenceChannel)db.removeChannel(presenceChannel);
+  presenceChannel=db.channel("10a2-class-presence",{config:{presence:{key:currentUser.id}}})
+   .on("presence",{event:"sync"},renderOnlinePresence)
+   .on("presence",{event:"join"},renderOnlinePresence)
+   .on("presence",{event:"leave"},renderOnlinePresence)
+   .subscribe(async state=>{
+    if(state!=="SUBSCRIBED")return;
+    const {data}=await db.from("profiles").select("display_name").eq("user_id",currentUser.id).maybeSingle();
+    await presenceChannel?.track({user_id:currentUser.id,display_name:data?.display_name||currentUser.user_metadata?.display_name||"Thành viên",online_at:new Date().toISOString()});
+   });
+ }
  async function updateState(){
   const status=$("communityToolsStatus"),presenceBox=$("onlinePresence");
   if(!currentUser){
@@ -483,8 +511,8 @@ async function loadSaved(){
   }
   status.textContent="Đã đăng nhập · Tin nhắn và thông báo được đồng bộ với tài khoản của bạn.";
   $("adminReportsButton").classList.toggle("hidden",!adminIds.has(currentUser.id));
-  if(presenceChannel){db.removeChannel(presenceChannel);presenceChannel=null}
-  if(presenceBox)presenceBox.textContent="Tin nhắn vẫn gửi được khi người nhận offline.";
+  if(!presenceChannel)startPresence();
+  renderOnlinePresence();
   loadNotifications();
   loadUnreadMessageCount().catch(error=>console.warn("Unread count:",error));
   if(toolsUserId===currentUser.id&&toolChannel)return;
