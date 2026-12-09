@@ -919,7 +919,7 @@ el("publish").onclick=async()=>{
 };
 async function initAdmin(){if(!currentUser)return;const {data,error}=await db.rpc("is_class_admin");if(!error&&data===true)adminIds.add(currentUser.id);else adminIds.delete(currentUser.id)}
 let authRefreshQueued=false;
-db.auth.onAuthStateChange(()=>{if(authRefreshQueued)return;authRefreshQueued=true;setTimeout(async()=>{authRefreshQueued=false;await refresh();await loadProfileRoute()},0)});
+db.auth.onAuthStateChange((event)=>{if(event==="INITIAL_SESSION"||authRefreshQueued)return;authRefreshQueued=true;setTimeout(async()=>{authRefreshQueued=false;await refresh();await loadProfileRoute()},0)});
 (async()=>{await refresh();await loadProfileRoute()})();
 </script>
 <script>
