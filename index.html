@@ -273,6 +273,19 @@ body.light .color-flow{opacity:.2}
 .dm-history{touch-action:pan-y!important;-webkit-overflow-scrolling:touch!important;overscroll-behavior-y:contain!important;}
 .dm-compose{position:relative;z-index:1}
 .dm-compose input{font-size:16px}
+
+/* 10A2 AI chat */
+.ai-chat{display:flex;flex-direction:column;gap:12px;min-height:340px}
+.ai-messages{display:flex;flex-direction:column;gap:10px;max-height:52vh;min-height:230px;overflow:auto;padding:14px;border:1px solid var(--line);border-radius:13px;background:#090f1b}
+.ai-msg{max-width:min(88%,720px);padding:11px 14px;border:1px solid #303a55;border-radius:14px;background:#172033;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.7}
+.ai-msg.user{align-self:flex-end;background:linear-gradient(135deg,#393568,#292b4d);border-color:#6257a5}
+.ai-msg.assistant{align-self:flex-start}
+.ai-msg-label{display:block;margin-bottom:4px;color:#b9adff;font-size:10px;font-weight:800;letter-spacing:.7px}
+.ai-compose{display:flex;gap:9px;align-items:flex-end}
+.ai-compose textarea{min-height:48px;max-height:130px;flex:1;margin:0;resize:vertical}
+.ai-compose button{flex:0 0 auto}
+.ai-thinking{color:var(--muted);font-size:12px;padding:4px 8px}
+@media(max-width:520px){.ai-msg{max-width:96%}.ai-compose{align-items:stretch}.ai-compose button{padding:9px 12px}}
 </style>
 <script>
 (function(){
@@ -610,12 +623,17 @@ async function loadSaved(){
  <div class="tool-search-row"><input id="communitySearch" type="search" placeholder="Tìm thành viên hoặc bài viết…"><button id="communitySearchBtn">Tìm kiếm</button></div>
  <div id="communitySearchResults" class="tool-list"></div>
  <div class="tools-grid">
+  <button class="secondary" data-tool="ai"><svg class="btn-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.8 14.4 9.6 21.2 12l-6.8 2.4L12 21.2l-2.4-6.8L2.8 12l6.8-2.4Z"/></svg> 10A2 AI</button>
   <button class="secondary" data-tool="notifications"><svg class="btn-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></svg> Thông báo <span id="notificationCount"></span></button>
   <button class="secondary" data-tool="messages"><svg class="btn-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11.5a7.5 7.5 0 0 1-8 7.5 8 8 0 0 1-4-.9L3 20l1.8-4.2A7 7 0 0 1 4 11.5 7.5 7.5 0 0 1 12 4a7.5 7.5 0 0 1 8 7.5Z"/></svg> Tin nhắn <span id="dmUnreadCount" class="unread-count" aria-live="polite"></span></button>
   <button class="secondary" data-tool="saved"><svg class="btn-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4.5A1.5 1.5 0 0 1 7.5 3h9A1.5 1.5 0 0 1 18 4.5V21l-6-4-6 4Z"/></svg> Bài đã lưu</button>
   <button class="secondary" data-tool="activity"><svg class="btn-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg> Hoạt động</button>
   <button class="secondary hidden" id="adminReportsButton" data-tool="reports"><svg class="btn-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21V4m0 1c6-4 8 4 14 0v10c-6 4-8-4-14 0"/></svg> Báo cáo lớp</button>
   <button class="secondary" data-tool="backup">⬇ Sao lưu dữ liệu</button>
+ </div>
+ <div class="tool-pane hidden" id="tool-ai">
+  <div class="dm-panel-head"><div><h3>✦ 10A2 AI Assistant</h3><p class="small">Trợ lý ảo dành riêng cho cộng đồng 10A2</p></div><button type="button" class="secondary" id="clearAiChat">Cuộc trò chuyện mới</button></div>
+  <div class="ai-chat"><div class="ai-messages" id="aiMessages" aria-live="polite"><div class="ai-msg assistant"><span class="ai-msg-label">10A2 AI</span>Chào bạn! Mình là trợ lý AI của 10A2. Hôm nay mình có thể giúp gì cho bạn? ✨</div></div><div class="ai-compose"><textarea id="aiInput" maxlength="1500" rows="2" placeholder="Nhắn tin với 10A2 AI…"></textarea><button type="button" id="aiSend">Gửi</button></div><div class="small" id="aiStatus">AI có thể mắc lỗi. Đừng gửi mật khẩu hoặc thông tin riêng tư.</div></div>
  </div>
  <div class="tool-pane hidden" id="tool-notifications"><h3>Thông báo</h3><div id="notificationList" class="tool-list">Đang tải…</div></div>
  <div class="tool-pane hidden dm-panel" id="tool-messages"><div class="dm-panel-head"><div><h3 id="dmConversationTitle">Tin nhắn riêng</h3><p class="small" id="dmConversationSubtitle">Không gian trò chuyện của 10A2</p></div><span class="online-presence" id="onlinePresence" aria-live="polite">Tin nhắn vẫn gửi được khi người nhận offline.</span></div><label class="dm-select-label" for="messageMember">Trò chuyện với</label><select id="messageMember" aria-label="Chọn thành viên để nhắn tin"><option value="">Chọn thành viên…</option></select><div id="messageList" class="tool-list dm-history"><div class="dm-empty"><b>Chọn một thành viên</b><small>Cuộc trò chuyện riêng của bạn sẽ xuất hiện ở đây.</small></div></div><div class="dm-compose"><input id="messageText" maxlength="1500" placeholder="Viết tin nhắn…"><button id="sendMessage" type="button" style="flex:0 0 auto">Gửi</button></div></div>
@@ -638,6 +656,44 @@ const SUPABASE_URL = "https://jblvxgkfxsyxudtkhbce.supabase.co";
 const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_tRznRHqQpFi-r4DhQmAIEw_G5niMnLl";
 const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
 let currentUser = null, adminIds = new Set();
+let aiHistory = [], aiBusy = false;
+function addAiMessage(role, content){
+ const box=document.getElementById("aiMessages");
+ const item=document.createElement("div");item.className="ai-msg "+(role==="user"?"user":"assistant");
+ const label=document.createElement("span");label.className="ai-msg-label";label.textContent=role==="user"?"BẠN":"10A2 AI";
+ const body=document.createElement("div");body.textContent=content;
+ item.append(label,body);box.appendChild(item);box.scrollTop=box.scrollHeight;return item;
+}
+async function sendAiMessage(){
+ const input=document.getElementById("aiInput"),button=document.getElementById("aiSend"),status=document.getElementById("aiStatus");
+ const message=input.value.trim();
+ if(!message||aiBusy)return;
+ if(!currentUser){status.textContent="Bạn cần đăng nhập để sử dụng 10A2 AI.";return;}
+ aiBusy=true;button.disabled=true;input.disabled=true;status.textContent="10A2 AI đang suy nghĩ…";
+ addAiMessage("user",message);input.value="";
+ const prior=aiHistory.slice(-8);
+ try{
+  const {data,error}=await db.functions.invoke("class-ai",{body:{message,history:prior}});
+  if(error)throw error;
+  const reply=String(data?.reply||"").trim();
+  if(!reply)throw new Error(data?.error||"AI chưa trả về câu trả lời.");
+  aiHistory.push({role:"user",content:message},{role:"model",content:reply});
+  addAiMessage("assistant",reply);status.textContent="Đã trả lời. Hãy tiếp tục trò chuyện nhé!";
+ }catch(err){
+  console.error("10A2 AI:",err);
+  const detail=err?.context?.error||err?.message||"Lỗi kết nối";
+  addAiMessage("assistant","Mình chưa trả lời được lúc này. Bạn thử lại nhé. ("+detail+")");
+  status.textContent="Có lỗi khi kết nối AI.";
+ }finally{aiBusy=false;button.disabled=false;input.disabled=false;input.focus();}
+}
+document.getElementById("aiSend").addEventListener("click",sendAiMessage);
+document.getElementById("aiInput").addEventListener("keydown",event=>{if(event.key==="Enter"&&!event.shiftKey){event.preventDefault();sendAiMessage();}});
+document.getElementById("clearAiChat").addEventListener("click",()=>{
+ aiHistory=[];const box=document.getElementById("aiMessages");box.innerHTML="";
+ addAiMessage("assistant","Chào bạn! Mình là trợ lý AI của 10A2. Hôm nay mình có thể giúp gì cho bạn? ✨");
+ document.getElementById("aiStatus").textContent="Đã bắt đầu cuộc trò chuyện mới.";
+});
+
 let liveChannel = null, feedReloadQueued = false, presenceChannel = null, feedRenderVersion = 0;
 function queueFeedReload(){
  if(feedReloadQueued)return;
