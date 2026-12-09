@@ -735,10 +735,11 @@ async function loadFeed(){
  el("feed").innerHTML=posts.map(p=>{
   const mine=likes?.some(x=>x.post_id===p.id&&x.user_id===currentUser?.id);
   const count=likes?.filter(x=>x.post_id===p.id).length||0;
+  const saved=bookmarks?.some(x=>x.post_id===p.id);
   const cs=(comments||[]).filter(c=>c.post_id===p.id);
   const owner=currentUser&&p.user_id===currentUser.id;
   const canManage=owner||(currentUser&&adminIds.has(currentUser.id));
-  return '<article class="post" id="post-'+p.id+'"><div class="post-head"><span><button class="profile-link" onclick="openProfile(\''+p.user_id+'\')">'+esc(owner?'Bạn':(names.get(p.user_id)||'Thành viên'))+'</button></span><span>'+new Date(p.created_at).toLocaleString('vi-VN')+'</span></div><p>'+esc(p.content)+'</p>'+(p.image_url?mediaMarkup(p.image_url):'')+'<div class="actions"><button class="secondary" onclick="toggleLike(\''+p.id+'\')">'+(mine?'♥':'♡')+' '+count+'</button>'+(owner?'<button class="secondary" onclick="editPost(\''+p.id+'\')">Sửa bài</button>':'')+(canManage?'<button class="danger" onclick="deletePost(\''+p.id+'\')">Xóa bài</button>':'')+'</div><div id="edit-'+p.id+'" class="edit-box hidden"><textarea id="edit-text-'+p.id+'" maxlength="3000">'+esc(p.content)+'</textarea><label>Thay ảnh (không bắt buộc): <input id="edit-image-'+p.id+'" type="file" accept="image/jpeg,image/png,image/webp,image/gif"></label>'+(p.image_url?'<label><input id="remove-image-'+p.id+'" type="checkbox" style="width:auto;margin-right:6px">Xóa ảnh hiện tại</label>':'')+'<div class="actions"><button onclick="saveEditPost(\''+p.id+'\')">Lưu thay đổi</button><button class="secondary" onclick="cancelEdit(\''+p.id+'\')">Hủy</button></div></div><div style="margin-top:12px">'+cs.map(c=>'<div class="comment"><b>'+esc(c.user_id===currentUser?.id?'Bạn':(names.get(c.user_id)||'Thành viên'))+':</b> '+esc(c.content)+'</div>').join('')+'</div>'+(currentUser?'<div class="row" style="margin-top:8px"><input id="c-'+p.id+'" placeholder="Viết bình luận…"><button class="secondary" style="flex:0 0 auto" onclick="addComment(\''+p.id+'\')">Gửi</button></div>':'')+'</article>';
+  return '<article class="post" id="post-'+p.id+'"><div class="post-head"><span><button class="profile-link" onclick="openProfile(\''+p.user_id+'\')">'+esc(owner?'Bạn':(names.get(p.user_id)||'Thành viên'))+'</button></span><span>'+new Date(p.created_at).toLocaleString('vi-VN')+'</span></div><p>'+esc(p.content)+'</p>'+(p.image_url?mediaMarkup(p.image_url):'')+'<div class="actions"><button class="secondary" onclick="toggleLike(\''+p.id+'\')">'+(mine?'♥':'♡')+' '+count+'</button><button class="secondary" onclick="toggleBookmark(\\''+p.id+'\\')">'+(saved?'🔖 Đã lưu':'🔖 Lưu')+'</button><button class="secondary" onclick="reportPost(\\''+p.id+'\\')">⚑ Báo cáo</button>'+(owner?'<button class="secondary" onclick="editPost(\''+p.id+'\')">Sửa bài</button>':'')+(canManage?'<button class="danger" onclick="deletePost(\''+p.id+'\')">Xóa bài</button>':'')+'</div><div id="edit-'+p.id+'" class="edit-box hidden"><textarea id="edit-text-'+p.id+'" maxlength="3000">'+esc(p.content)+'</textarea><label>Thay ảnh (không bắt buộc): <input id="edit-image-'+p.id+'" type="file" accept="image/jpeg,image/png,image/webp,image/gif"></label>'+(p.image_url?'<label><input id="remove-image-'+p.id+'" type="checkbox" style="width:auto;margin-right:6px">Xóa ảnh hiện tại</label>':'')+'<div class="actions"><button onclick="saveEditPost(\''+p.id+'\')">Lưu thay đổi</button><button class="secondary" onclick="cancelEdit(\''+p.id+'\')">Hủy</button></div></div><div style="margin-top:12px">'+cs.map(c=>'<div class="comment"><b>'+esc(c.user_id===currentUser?.id?'Bạn':(names.get(c.user_id)||'Thành viên'))+':</b> '+esc(c.content)+'</div>').join('')+'</div>'+(currentUser?'<div class="row" style="margin-top:8px"><input id="c-'+p.id+'" placeholder="Viết bình luận…"><button class="secondary" style="flex:0 0 auto" onclick="addComment(\''+p.id+'\')">Gửi</button></div>':'')+'</article>';
  }).join("");
  observeReveal();
 }
@@ -1005,7 +1006,7 @@ document.addEventListener("pointerdown",function(event){
   const btn=$("sendMessage");btn.disabled=true;
   const {error}=await db.from("direct_messages").insert({sender_id:currentUser.id,recipient_id:peer,content});
   btn.disabled=false;if(error){toast("Gửi tin nhắn lỗi: "+error.message);return}
-  $("messageText").value="";await loadMessages();
+  $("messageText").value="";await db.from("notifications").insert({recipient_id:peer,actor_id:currentUser.id,kind:"message",message:"đã gửi cho bạn một tin nhắn"});await loadMessages();
  }
  async function loadSaved(){
   const box=$("savedList");box.textContent="Đang tải…";
@@ -1067,6 +1068,31 @@ document.addEventListener("pointerdown",function(event){
    .on("postgres_changes",{event:"*",schema:"public",table:"direct_messages",filter:"recipient_id=eq."+currentUser.id},()=>{if(selectedChat)loadMessages()})
    .subscribe();
  }
+
+ const originalToggleLike=window.toggleLike;
+ window.toggleLike=async function(postId){
+  if(!currentUser)return;
+  const {data:existing}=await db.from("likes").select("post_id").eq("post_id",postId).eq("user_id",currentUser.id).maybeSingle();
+  await originalToggleLike(postId);
+  if(!existing){const {data:post}=await db.from("posts").select("user_id").eq("id",postId).maybeSingle();if(post)await notify(post.user_id,"like",postId,"đã thích bài viết của bạn")}
+ };
+ window.addComment=async function(postId){
+  if(!needLogin())return;
+  const input=$("c-"+postId),content=input?.value.trim();if(!content)return;
+  const {data:post}=await db.from("posts").select("user_id").eq("id",postId).maybeSingle();
+  const {error}=await db.from("comments").insert({post_id:postId,user_id:currentUser.id,content});
+  if(error){toast("Bình luận lỗi: "+error.message);return}
+  input.value="";if(post)await notify(post.user_id,"comment",postId,"đã bình luận bài viết của bạn");
+  await loadFeed();
+ };
+ window.toggleBookmark=async function(postId){
+  if(!needLogin())return;
+  const {data:exists}=await db.from("bookmarks").select("post_id").eq("post_id",postId).eq("user_id",currentUser.id).maybeSingle();
+  const result=exists?await db.from("bookmarks").delete().eq("post_id",postId).eq("user_id",currentUser.id):await db.from("bookmarks").insert({post_id:postId,user_id:currentUser.id});
+  if(result.error){toast("Không lưu được: "+result.error.message);return}
+  toast(exists?"Đã bỏ lưu bài viết.":"Đã lưu bài viết.");await loadFeed();
+ };
+
  window.reportPost=reportPost;
  window.__notifyPostLike=async(postId)=>{const {data}=await db.from("posts").select("user_id").eq("id",postId).maybeSingle();if(data)await notify(data.user_id,"like",postId,"đã thích bài viết của bạn")};
  window.__notifyPostComment=async(postId)=>{const {data}=await db.from("posts").select("user_id").eq("id",postId).maybeSingle();if(data)await notify(data.user_id,"comment",postId,"đã bình luận bài viết của bạn")};
