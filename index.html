@@ -406,14 +406,14 @@ async function loadMessages(){
   document.querySelectorAll("[data-tool]").forEach(b=>b.addEventListener("click",()=>pane(b.dataset.tool)));
   $("navForum").addEventListener("click",goToForum);$("navChat").addEventListener("click",goToChat);$("navGallery").addEventListener("click",goToGallery);$("closeGallery").addEventListener("click",()=>$("photoGallery").classList.add("hidden"));
   $("communitySearchBtn").addEventListener("click",searchAll);$("communitySearch").addEventListener("keydown",e=>{if(e.key==="Enter")searchAll()});
-  $("messageMember").addEventListener("change",loadMessages);$("sendMessage").addEventListener("click",sendMessage);
+  $("messageMember").addEventListener("change",loadMessages);$("sendMessage").addEventListener("click",sendMessage);$("messageText").addEventListener("keydown",event=>{if(event.key==="Enter"&&!event.shiftKey){event.preventDefault();sendMessage()}});
   $("downloadBackup").addEventListener("click",backup);
   const {data:{subscription}}=db.auth.onAuthStateChange(()=>setTimeout(updateState,0));
   updateState();
-  window.addEventListener("beforeunload",()=>{subscription?.unsubscribe();if(toolChannel)db.removeChannel(toolChannel)});
+  window.addEventListener("beforeunload",()=>{subscription?.unsubscribe();if(toolChannel)db.removeChannel(toolChannel);if(presenceChannel)db.removeChannel(presenceChannel)});
  }
  async function updateState(){
-  const status=$("communityToolsStatus");if(!currentUser){status.textContent="Đăng nhập để sử dụng thông báo, tin nhắn, lưu bài và hoạt động.";return}
+  const status=$("communityToolsStatus");if(!currentUser){status.textContent="Đăng nhập để sử dụng thông báo, tin nhắn, lưu bài và hoạt động.";if(toolChannel){db.removeChannel(toolChannel);toolChannel=null}if(presenceChannel){db.removeChannel(presenceChannel);presenceChannel=null}$("dmUnreadCount").textContent="";$("onlinePresence").textContent="Đăng nhập để xem thành viên trực tuyến.";return}
   status.textContent="Đã đăng nhập · Tin nhắn và thông báo được đồng bộ với tài khoản của bạn.";
   $("adminReportsButton").classList.toggle("hidden",!adminIds.has(currentUser.id));
   loadNotifications();
