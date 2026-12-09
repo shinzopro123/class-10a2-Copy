@@ -435,7 +435,8 @@ async function loadSaved(){
   status.textContent="Đã đăng nhập · Tin nhắn và thông báo được đồng bộ với tài khoản của bạn.";
   $("adminReportsButton").classList.toggle("hidden",!adminIds.has(currentUser.id));
   loadNotifications();
-  await loadUnreadMessageCount();
+  // Do not let the unread-count request block Presence initialization.
+  loadUnreadMessageCount().catch(error=>console.warn("Unread count:",error));
   if(toolsUserId===currentUser.id&&toolChannel&&presenceChannel)return;
   toolsUserId=currentUser.id;
   if(toolChannel)db.removeChannel(toolChannel);
@@ -450,7 +451,14 @@ async function loadSaved(){
    })
    .subscribe(async status=>{
     if(status==="SUBSCRIBED"){
-     await thisPresence.track({user_id:currentUser.id,online_at:new Date().toISOString()});
+     try{
+      await thisPresence.track({user_id:currentUser.id,online_at:new Date().toISOString()});
+      const online=Object.keys(thisPresence.presenceState()).length;
+      if(presenceBox)presenceBox.textContent="Đang trực tuyến: "+Math.max(1,online)+" thành viên";
+     }catch(error){
+      if(presenceBox)presenceBox.textContent="Trạng thái trực tuyến tạm thời không khả dụng.";
+      console.warn("Presence track:",error);
+     }
     }else if(status==="CHANNEL_ERROR"||status==="TIMED_OUT"||status==="CLOSED"){
      if(presenceBox)presenceBox.textContent="Trạng thái trực tuyến tạm thời không khả dụng.";
      console.warn("Presence channel:",status);
