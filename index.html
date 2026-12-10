@@ -909,7 +909,7 @@ async function sendAiMessage(){
  if((!message&&!file)||aiBusy)return;
  if(!currentUser){status.textContent="Bạn cần đăng nhập để sử dụng 10A2 AI.";return;}
  const startsImageCommand=/^(?:\/img\b|\/anh\b|\/ve\b|(?:hãy\s+)?(?:tạo|tao|vẽ|ve)\s+)/i.test(message);
- const isImageEdit=!!lastImagePrompt&&!!lastGeneratedImage&&!file&&!startsImageCommand&&( /^(?:hãy\s+)?(?:đổi|chỉnh|sửa|thay|biến|bien|xóa|xoá|thêm|làm|make|turn)\s+/i.test(message) || /^(?:cho|làm\s+cho)\s+.+?\s+(?:màu|mau)\s+/i.test(message) );
+ const isImageEdit=!!lastImagePrompt&&!!lastGeneratedImage&&!file&&!startsImageCommand&&( /^(?:hãy\s+)?(?:đổi|chỉnh|sửa|thay|biến|bien|xóa|xoá|thêm|làm|make|turn)\s+/i.test(message) || /^(?:cho|làm\s+cho)\s+.+?\s+(?:màu|mau)\s+/i.test(message) || /^(?:hãy\s+|hay\s+)?cho\s+(?:nó|no|con\s+\S+|nhân\s+vật|nhan\s+vat)\s+(?:đeo|deo|mặc|mac|đội|doi|cầm|cam|thêm|them|có|co)\s+/i.test(message) );
  const wantsImage=startsImageCommand||isImageEdit;
  const imagePromptForThisTurn=startsImageCommand?getImagePromptFromMessage(message):(isImageEdit?mergeImageEditPrompt(lastImagePrompt,message):"");
  // Giữ nguyên câu lệnh chỉnh sửa; backend sẽ phân biệt với lệnh tạo ảnh.
