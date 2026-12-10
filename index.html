@@ -96,6 +96,8 @@ main>.panel,main>section:not(#feed),main>#feed{min-width:0;margin:0}
 
 #auth,#member,#composer,#feedSection,#feed{grid-column:1}
 #communityTools,#timetable,#photoGallery,#memberDirectory,#publicProfilePage{grid-column:2}
+/* Lift the class feed so it sits closer to the composer instead of being pushed down by the tall right column. */
+#feedSection{margin-top:-160px!important;position:relative;z-index:1}
 
 .panel,.post{
  background:var(--panel);
