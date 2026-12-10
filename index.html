@@ -96,8 +96,8 @@ main>.panel,main>section:not(#feed),main>#feed{min-width:0;margin:0}
 
 #auth,#member,#composer,#feedSection,#feed{grid-column:1}
 #communityTools,#timetable,#photoGallery,#memberDirectory,#publicProfilePage{grid-column:2}
-/* Lift the class feed so it sits closer to the composer instead of being pushed down by the tall right column. */
-#feedSection{margin-top:-160px!important;position:relative;z-index:1}
+/* Pull the class feed closer to the composer on desktop. */
+#feedSection{margin-top:-320px!important;position:relative;z-index:1}
 
 .panel,.post{
  background:var(--panel);
@@ -654,6 +654,7 @@ footer{
  main>*{grid-column:1 / -1!important}
  .topbar{width:calc(100% - 20px);padding:10px 12px}
  .tools-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+ #feedSection{margin-top:0!important}
  .mini-player-inner{grid-template-columns:minmax(0,1fr) auto;gap:8px}
  .mp-progress-wrap{grid-column:1 / -1}
  .mp-right{grid-column:1 / -1;justify-content:space-between}
@@ -677,7 +678,7 @@ footer{
 .spotify-player-copy .mp-sub{font-size:12px;color:var(--muted)}
 .spotify-note{font-size:11px;color:var(--muted);margin-top:14px}
 .youtube-frame-wrap{position:relative;width:200px;height:200px;flex:0 0 200px;background:#000;border:1px solid var(--line-hi);border-radius:10px;overflow:hidden}
-.youtube-frame-wrap iframe{display:none;width:100%;height:100%;border:0}
+.youtube-frame-wrap iframe{display:block;width:100%;height:100%;border:0}
 .youtube-empty{height:100%;display:grid;place-items:center;padding:10px;text-align:center;color:var(--muted);font-size:11px}
 @media(max-width:600px){.spotify-player-card{align-items:stretch;flex-direction:column}.youtube-frame-wrap{width:200px;height:200px;flex-basis:200px;align-self:center}.spotify-player-copy{text-align:center}}
 </style>
@@ -755,7 +756,18 @@ footer{
   <div class="music-search-box"><input id="musicQuery" type="search" placeholder="Nhập tên bài hát hoặc nghệ sĩ…"><button type="button" id="musicSearchBtn">Tìm nhạc</button></div>
   <div class="status" id="musicStatus">Nhập tên bài hát hoặc nghệ sĩ để tìm.</div>
   <div id="musicResults" class="tool-list" aria-live="polite"></div>
-
+  <div class="spotify-player-card" id="musicPlayerCard">
+   <div class="spotify-player-copy">
+    <div class="spotify-eyebrow">10A2 MUSIC PLAYER</div>
+    <div class="mp-title" id="mpTitle">Chưa chọn bài hát</div>
+    <div class="mp-sub" id="mpArtist">Chọn một bài ở kết quả tìm kiếm để phát ngay tại đây.</div>
+    <div class="spotify-note">Nhạc phát trực tiếp trong website. Trình phát YouTube được giữ hiển thị bên cạnh.</div>
+   </div>
+   <div class="youtube-frame-wrap">
+    <div class="youtube-empty" id="youtubeEmpty">Chọn một bài hát để bắt đầu phát.</div>
+    <iframe id="youtubeFrame" title="Trình phát nhạc YouTube 10A2" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+   </div>
+  </div>
  </div>
 
  <div class="tool-pane hidden" id="tool-ai">
@@ -813,15 +825,6 @@ footer{
 <div id="profileModal" class="profile-modal hidden" role="dialog" aria-modal="true" aria-label="Hồ sơ thành viên" onclick="if(event.target===this)this.classList.add('hidden')"><div class="profile-modal-card"><div class="row" style="justify-content:space-between;align-items:center"><span class="small mono">10A2 // PROFILE</span><button class="secondary" type="button" onclick="document.getElementById('profileModal').classList.add('hidden')">Đóng</button></div><div id="profileModalContent"></div></div></div>
 
 
-<div class="mini-player hidden" id="miniPlayer" aria-label="Thanh nhạc 10A2">
- <div class="mini-player-inner">
-  <div class="mp-track">
-   <img class="mp-cover" id="mpCover" src="" alt="">
-   <div class="mp-meta"><div class="spotify-eyebrow">ĐANG CHỌN</div><div class="mp-title" id="mpTitle">Chưa chọn bài nhạc</div><div class="mp-sub" id="mpArtist">YouTube Music · 10A2</div></div>
-  </div>
-  <div class="mp-right"><span class="small">Phát bằng YouTube</span><button type="button" class="mp-open" id="mpOpenYoutube">▶ Mở YouTube</button></div>
- </div>
-</div>
 <script>
 const SUPABASE_URL = "https://jblvxgkfxsyxudtkhbce.supabase.co";
 const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_tRznRHqQpFi-r4DhQmAIEw_G5niMnLl";
@@ -1272,23 +1275,21 @@ el("soundToggle")?.addEventListener("click",()=>{
  if(sfxEnabled)playClickSfx("toggle");
 });
 
-/* YouTube Data API search; playback opens the selected video on YouTube. */
+/* YouTube Data API search; playback stays embedded in the 10A2 website. */
 (function(){
   const API_KEY="AIzaSyAFsS9ZCQrZLi-Tqx9jNpn8ao2axYhH52w";
   const query=el("musicQuery"),status=el("musicStatus"),results=el("musicResults");
-  const title=el("mpTitle"),artist=el("mpArtist"),cover=el("mpCover");
-  const player=el("miniPlayer"),openButton=el("mpOpenYoutube"),searchBtn=el("musicSearchBtn");
-  let busy=false,selectedVideoUrl="";
-  function selectVideo(item,openNow){
+  const title=el("mpTitle"),artist=el("mpArtist"),frame=el("youtubeFrame"),empty=el("youtubeEmpty"),searchBtn=el("musicSearchBtn");
+  let busy=false;
+  function selectVideo(item){
     const id=item?.id?.videoId;if(!id)return;
-    const videoUrl="https://www.youtube.com/watch?v="+encodeURIComponent(id);
-    selectedVideoUrl=videoUrl;
-    title.textContent=item.snippet?.title||"Video YouTube";
-    artist.textContent=(item.snippet?.channelTitle||"YouTube")+" · YouTube";
-    cover.src=item.snippet?.thumbnails?.medium?.url||item.snippet?.thumbnails?.default?.url||"";
-    player.classList.remove("hidden");
-    status.textContent=openNow?"Đã mở bài hát trên YouTube trong tab mới.":"Đã chọn bài. Bấm Mở YouTube ở thanh nhạc để nghe.";
-    if(openNow)window.open(videoUrl,"_blank","noopener,noreferrer");
+    const sn=item.snippet||{};
+    title.textContent=sn.title||"Video YouTube";
+    artist.textContent=(sn.channelTitle||"YouTube")+" · Đang phát trong website 10A2";
+    empty?.classList.add("hidden");
+    frame.src="https://www.youtube-nocookie.com/embed/"+encodeURIComponent(id)+"?autoplay=1&rel=0&playsinline=1";
+    status.textContent="Đang phát trong website 10A2. Bạn không cần rời khỏi trang.";
+    frame.scrollIntoView({behavior:"smooth",block:"nearest"});
   }
   function showResults(items){
     results.replaceChildren();
@@ -1304,8 +1305,8 @@ el("soundToggle")?.addEventListener("click",()=>{
       const info=document.createElement("div");info.style.cssText="min-width:0;flex:1";
       const name=document.createElement("div");name.textContent=sn.title||"Video YouTube";name.style.cssText="font-weight:600;overflow-wrap:anywhere";
       const channel=document.createElement("div");channel.textContent=sn.channelTitle||"";channel.className="small";
-      const btn=document.createElement("button");btn.type="button";btn.textContent="▶ Chọn bài";
-      btn.addEventListener("click",()=>selectVideo(item,true));
+      const btn=document.createElement("button");btn.type="button";btn.textContent="▶ Phát tại đây";
+      btn.addEventListener("click",()=>selectVideo(item));
       info.append(name,channel,btn);card.append(img,info);results.append(card);
     });
   }
@@ -1326,15 +1327,13 @@ el("soundToggle")?.addEventListener("click",()=>{
         throw new Error(data.error?.message||"Không thể tìm nhạc lúc này.");
       }
       showResults(data.items||[]);
-      status.textContent=(data.items||[]).length?"Chọn bài hát để mở trên YouTube.":"Không có kết quả.";
+      status.textContent=(data.items||[]).length?"Chọn Phát tại đây để nghe ngay trong website.":"Không có kết quả.";
     }catch(err){status.textContent=err.message||"Lỗi kết nối YouTube API.";}
     finally{busy=false;searchBtn.disabled=false;}
   }
-  openButton?.addEventListener("click",()=>{if(selectedVideoUrl)window.open(selectedVideoUrl,"_blank","noopener,noreferrer");});
   searchBtn?.addEventListener("click",searchMusic);
   query?.addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();searchMusic();}});
 })();
-
 el("editProfileToggle").addEventListener("click",()=>{
  const editor=el("profileEditor");
  el("editorAvatarPreview").src=el("myAvatar").src;
