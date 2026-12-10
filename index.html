@@ -2,7 +2,7 @@
 <html lang="vi">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>10A2 — Sổ tay & Bảng tin lớp</title>
+<title>10A2 // PANEL</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
@@ -10,176 +10,165 @@
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/dompurify@3.2.6/dist/purify.min.js"></script>
 <style>
-@import url('https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=Space+Mono:wght@400;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap');
 
 :root{
- color-scheme:dark;
- --bg:#121316;
- --paper:#181a1f;
- --paper-2:#1f2229;
- --field:#111317;
- --line:#2a2e38;
- --line-strong:#3c4250;
- --text:#eceef2;
- --muted:#979ea9;
- --accent:#e07a38;
- --accent-hover:#eb8846;
- --accent-soft:rgba(224,122,56,.14);
- --ok:#35b37e;
- --danger-bg:#2f171c;
- --danger-line:#632934;
- --danger-text:#f3a3b2;
- --shadow:0 1px 0 rgba(255,255,255,.03),0 10px 28px rgba(0,0,0,.32);
-}
-
-body.light{
- color-scheme:light;
- --bg:#f4f2ed;
- --paper:#fcfbf8;
- --paper-2:#f2efe8;
- --field:#ffffff;
- --line:#ded9ce;
- --line-strong:#c2bab0;
- --text:#18191c;
- --muted:#5f646d;
- --accent:#c45a19;
- --accent-hover:#ad4d12;
- --accent-soft:rgba(196,90,25,.1);
- --ok:#1c7c54;
- --danger-bg:#fdecef;
- --danger-line:#eab8c2;
- --danger-text:#9c1e37;
- --shadow:0 1px 0 rgba(255,255,255,.8),0 8px 22px rgba(24,25,28,.06);
+ --bg:#0d0f12;
+ --panel:#13161b;
+ --panel-2:#181c22;
+ --field:#0a0c0e;
+ --line:#252a34;
+ --line-hi:#384152;
+ --text:#e6ebf2;
+ --muted:#7f8a9c;
+ --accent:#4ea8de;
+ --accent-2:#38bdf8;
+ --accent-soft:rgba(78,168,222,.14);
+ --ok:#34d399;
+ --warn:#fbbf24;
+ --danger-bg:#2a1217;
+ --danger-line:#632430;
+ --danger-text:#fda4af;
 }
 
 *{box-sizing:border-box}
-html{scroll-behavior:smooth;scroll-padding-top:24px}
+html{scroll-behavior:smooth;scroll-padding-top:20px}
 
 body{
  margin:0;
  min-height:100vh;
+ padding-bottom:84px;
  background:var(--bg);
  color:var(--text);
- font:14px/1.62 'Be Vietnam Pro',sans-serif;
+ font:13.5px/1.55 'Inter',sans-serif;
  overflow-x:hidden;
 }
 
 .hidden{display:none!important}
-.mono{font-family:'Space Mono',monospace}
+.mono{font-family:'JetBrains Mono',monospace}
 
-.site-header,header{
- width:min(1080px,calc(100% - 32px));
- margin:0 auto 20px;
- padding:28px 0 18px;
- border-bottom:1.5px solid var(--line-strong);
- display:grid;
- grid-template-columns:1fr auto;
- gap:8px 16px;
- align-items:end;
-}
-.site-header h1,header h1{
- margin:0;
- font-size:clamp(38px,6vw,58px);
- line-height:.98;
- letter-spacing:-2.5px;
- font-weight:800;
- color:var(--text);
-}
-.header-meta{
- grid-column:1 / -1;
+.topbar{
+ width:min(1160px,calc(100% - 24px));
+ margin:12px auto 12px;
+ padding:10px 14px;
+ background:var(--panel);
+ border:1px solid var(--line);
+ border-radius:6px;
  display:flex;
- flex-wrap:wrap;
- justify-content:space-between;
  align-items:center;
- gap:8px 16px;
- padding-top:8px;
- border-top:1px solid var(--line);
- font-size:12px;
- color:var(--muted);
+ justify-content:space-between;
+ gap:10px;
+ flex-wrap:wrap;
 }
-.header-meta strong{color:var(--text);font-weight:600}
+.topbar-left{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.brand-mark{
+ font-family:'JetBrains Mono',monospace;
+ font-size:15px;
+ font-weight:700;
+ letter-spacing:.5px;
+ color:var(--text);
+ display:inline-flex;
+ align-items:center;
+ gap:8px;
+}
+.brand-dot{width:8px;height:8px;border-radius:2px;background:var(--accent)}
+.meta-pill{
+ font-family:'JetBrains Mono',monospace;
+ font-size:11px;
+ color:var(--muted);
+ background:var(--field);
+ border:1px solid var(--line);
+ padding:4px 8px;
+ border-radius:4px;
+}
+.meta-pill strong{color:var(--text);font-weight:500}
+.topbar-right{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
 
 main{
- width:min(1080px,calc(100% - 32px));
- margin:0 auto 56px;
+ width:min(1160px,calc(100% - 24px));
+ margin:0 auto 28px;
  display:grid;
- grid-template-columns:repeat(12,minmax(0,1fr));
- gap:16px;
+ grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);
+ gap:12px;
  align-items:start;
 }
 main>.panel,main>section:not(#feed),main>#feed{min-width:0;margin:0}
-#auth,#member,#composer,#memberDirectory,#publicProfilePage,#communityTools,#photoGallery,#timetable,#feedSection,#feed{grid-column:1 / -1}
+
+#auth,#member,#composer,#feedSection,#feed{grid-column:1}
+#communityTools,#timetable,#photoGallery,#memberDirectory,#publicProfilePage{grid-column:2}
 
 .panel,.post{
- background:var(--paper);
+ background:var(--panel);
  border:1px solid var(--line);
- border-radius:10px;
- padding:20px;
- box-shadow:var(--shadow);
+ border-radius:6px;
+ padding:14px 16px;
 }
 
 h2{
- font-size:16px;
- line-height:1.35;
+ font-family:'JetBrains Mono',monospace;
+ font-size:13px;
  font-weight:700;
- letter-spacing:-.2px;
- margin:0 0 12px;
+ text-transform:uppercase;
+ letter-spacing:.6px;
+ margin:0 0 10px;
  color:var(--text);
+ display:flex;
+ align-items:center;
+ justify-content:space-between;
 }
-h3{color:var(--text);font-weight:700}
-.small{font-size:12px;color:var(--muted)}
-.status{margin:8px 0;color:var(--accent);min-height:20px;font-size:12px;font-weight:600}
+h3{font-family:'JetBrains Mono',monospace;font-size:12.5px;color:var(--text);font-weight:700;text-transform:uppercase;letter-spacing:.4px}
+.small{font-size:11.5px;color:var(--muted)}
+.status{margin:6px 0;color:var(--accent-2);min-height:18px;font-size:11.5px;font-family:'JetBrains Mono',monospace}
 
-.row{display:flex;gap:10px;flex-wrap:wrap}
+.row{display:flex;gap:8px;flex-wrap:wrap}
 .row>*{flex:1;min-width:0}
 
 input,textarea,select{
  width:100%;
  background:var(--field);
  border:1px solid var(--line);
- border-radius:7px;
- padding:10px 12px;
+ border-radius:4px;
+ padding:8px 10px;
  color:var(--text);
  font:inherit;
- margin:4px 0 10px;
+ margin:3px 0 8px;
  outline:none;
- transition:border-color .15s ease,background-color .15s ease;
 }
-textarea{min-height:96px;resize:vertical}
+textarea{min-height:84px;resize:vertical}
 input:focus,textarea:focus,select:focus{border-color:var(--accent)}
-input::placeholder,textarea::placeholder{color:var(--muted);opacity:.78}
+input::placeholder,textarea::placeholder{color:var(--muted);opacity:.72}
 
 button{
  display:inline-flex;
  align-items:center;
  justify-content:center;
- gap:6px;
- min-height:38px;
+ gap:5px;
+ min-height:32px;
  border:1px solid var(--accent);
- border-radius:7px;
- padding:8px 14px;
- background:var(--accent);
- color:#fff;
- font:600 13px/1.2 'Be Vietnam Pro',sans-serif;
+ border-radius:4px;
+ padding:6px 11px;
+ background:var(--accent-soft);
+ color:var(--accent-2);
+ font:600 12px/1.1 'JetBrains Mono',monospace;
  cursor:pointer;
- transition:background-color .15s ease,border-color .15s ease,transform .08s ease;
  user-select:none;
+ transition:background-color .1s ease,border-color .1s ease,color .1s ease;
 }
-button:hover{background:var(--accent-hover);border-color:var(--accent-hover)}
+button:hover{background:var(--accent);color:#091017;border-color:var(--accent-2)}
 button:active{transform:translateY(1px)}
-button:disabled{opacity:.48;cursor:not-allowed;transform:none}
-button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+button:disabled{opacity:.42;cursor:not-allowed;transform:none}
+button:focus-visible{outline:1px solid var(--accent-2);outline-offset:2px}
 
 button.secondary{
- background:var(--paper-2);
+ background:var(--panel-2);
  border-color:var(--line);
  color:var(--text);
 }
-button.secondary:hover{border-color:var(--line-strong);background:var(--field)}
+button.secondary:hover{border-color:var(--line-hi);background:var(--field);color:var(--accent-2)}
 button.secondary.active,button.secondary.liked{
  background:var(--accent);
- border-color:var(--accent);
- color:#fff;
+ border-color:var(--accent-2);
+ color:#091017;
 }
 
 button.danger{
@@ -187,205 +176,250 @@ button.danger{
  border-color:var(--danger-line);
  color:var(--danger-text);
 }
-button.danger:hover{filter:brightness(1.06)}
+button.danger:hover{background:#471922;color:#fecdd3}
 
-#themeToggle{
- width:38px;
- height:38px;
- min-width:38px;
- padding:0;
- border-radius:7px;
- font-size:15px;
- background:var(--paper-2);
- border:1px solid var(--line);
- color:var(--text);
-}
-#themeToggle:hover{border-color:var(--accent);background:var(--field)}
+.sound-toggle.muted{opacity:.65;border-style:dashed}
 
 .tool-toast{
  position:fixed;
- right:18px;
- bottom:18px;
- z-index:150;
- max-width:330px;
- padding:10px 14px;
- border-radius:7px;
- background:var(--paper-2);
- border:1px solid var(--line-strong);
+ right:14px;
+ bottom:82px;
+ z-index:160;
+ max-width:320px;
+ padding:9px 12px;
+ border-radius:4px;
+ background:var(--panel-2);
+ border:1px solid var(--line-hi);
  border-left:3px solid var(--accent);
  color:var(--text);
- font-size:12px;
- box-shadow:var(--shadow);
+ font-size:11.5px;
+ font-family:'JetBrains Mono',monospace;
  opacity:0;
- transform:translateY(8px);
+ transform:translateY(6px);
  pointer-events:none;
- transition:opacity .18s ease,transform .18s ease;
+ transition:opacity .15s ease,transform .15s ease;
 }
 .tool-toast.show{opacity:1;transform:none}
 
-.btn-icon{width:16px;height:16px;display:inline-block;vertical-align:middle;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:0 0 auto}
+.btn-icon{width:14px;height:14px;display:inline-block;vertical-align:middle;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:0 0 auto}
 
 .tool-badge{
  display:inline-flex;
  align-items:center;
- gap:4px;
- padding:4px 8px;
- border:1px solid var(--line);
- border-radius:5px;
- background:var(--paper-2);
- color:var(--muted);
+ padding:2px 6px;
+ border:1px solid var(--line-hi);
+ border-radius:3px;
+ background:var(--field);
+ color:var(--accent-2);
+ font-family:'JetBrains Mono',monospace;
  font-size:10px;
- font-weight:700;
- letter-spacing:.6px;
  text-transform:uppercase;
 }
-.tool-search-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;margin-top:6px}
+.tool-search-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px;align-items:center;margin-top:4px}
 .tool-search-row input{margin:0}
-.tool-list{display:grid;gap:8px;margin:10px 0}
+.tool-list{display:grid;gap:6px;margin:8px 0}
 .tool-item{
- padding:11px 13px;
+ padding:9px 11px;
  border:1px solid var(--line);
- border-radius:7px;
+ border-radius:4px;
  background:var(--field);
  color:var(--text);
  overflow-wrap:anywhere;
 }
-.tool-item small{display:block;color:var(--muted);margin-top:4px}
+.tool-item small{display:block;color:var(--muted);margin-top:3px}
 .tool-pane{
- margin-top:14px;
- padding:15px;
- border:1px solid var(--line);
- border-radius:8px;
+ margin-top:10px;
+ padding:12px;
+ border:1px solid var(--line-hi);
+ border-radius:4px;
  background:var(--field);
  min-height:0;
 }
-.tool-pane h3{margin:0 0 10px;font-size:15px}
+.tool-pane h3{margin:0 0 8px}
 
 .tools-grid{
  display:grid;
- grid-template-columns:repeat(auto-fit,minmax(126px,1fr));
- gap:8px;
- margin:12px 0;
+ grid-template-columns:repeat(4,minmax(0,1fr));
+ gap:6px;
+ margin:10px 0;
 }
 .tools-grid button{
  flex-direction:column;
- min-height:70px;
- padding:10px 8px;
- font-size:12px;
- background:var(--paper-2);
+ min-height:54px;
+ padding:7px 5px;
+ font-size:11px;
+ background:var(--panel-2);
  border:1px solid var(--line);
  color:var(--text);
 }
-.tools-grid button:hover{border-color:var(--accent);background:var(--field)}
-.tools-grid .btn-icon{width:19px;height:19px;color:var(--accent)}
+.tools-grid button:hover{border-color:var(--accent);color:var(--accent-2)}
+.tools-grid .btn-icon{width:16px;height:16px;color:var(--accent)}
+
+/* Music module styles */
+.music-search-box{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:6px;align-items:center}
+.music-search-box input{margin:0}
+.music-results{
+ display:grid;
+ gap:5px;
+ max-height:240px;
+ overflow-y:auto;
+ margin-top:8px;
+}
+.music-track{
+ display:grid;
+ grid-template-columns:40px minmax(0,1fr) auto;
+ gap:8px;
+ align-items:center;
+ padding:6px 8px;
+ border:1px solid var(--line);
+ border-radius:4px;
+ background:var(--panel);
+}
+.music-track:hover{border-color:var(--line-hi)}
+.music-track.playing{border-color:var(--accent);background:var(--accent-soft)}
+.music-track img{width:40px;height:40px;object-fit:cover;border-radius:3px;background:var(--field)}
+.music-track-info{min-width:0}
+.music-track-title{font-size:12px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.music-track-artist{font-size:11px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* Sticky bottom mini player so user can listen while doing anything */
+.mini-player{
+ position:fixed;
+ left:0;
+ right:0;
+ bottom:0;
+ z-index:140;
+ background:var(--panel);
+ border-top:1px solid var(--line-hi);
+ padding:8px 14px;
+}
+.mini-player-inner{
+ width:min(1160px,calc(100% - 24px));
+ margin:0 auto;
+ display:grid;
+ grid-template-columns:minmax(160px,1.2fr) auto minmax(140px,1fr) auto;
+ gap:12px;
+ align-items:center;
+}
+.mp-track{display:flex;align-items:center;gap:10px;min-width:0}
+.mp-cover{width:38px;height:38px;border-radius:4px;object-fit:cover;background:var(--field);border:1px solid var(--line);flex:0 0 auto}
+.mp-meta{min-width:0}
+.mp-title{font-size:12px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mp-sub{font-size:10.5px;color:var(--muted);font-family:'JetBrains Mono',monospace;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mp-controls{display:flex;align-items:center;gap:6px}
+.mp-progress-wrap{display:flex;align-items:center;gap:8px;font-family:'JetBrains Mono',monospace;font-size:10.5px;color:var(--muted)}
+.mp-range{width:100%;margin:0;accent-color:var(--accent);cursor:pointer;padding:0;background:transparent;border:0}
+.mp-right{display:flex;align-items:center;gap:6px}
 
 .profile-cover,.public-profile-cover{
- height:124px;
- border-radius:8px;
- background:var(--paper-2);
+ height:96px;
+ border-radius:4px;
+ background:var(--panel-2);
  background-position:center;
  background-size:cover;
- margin-bottom:14px;
+ margin-bottom:10px;
  border:1px solid var(--line);
 }
-.profile-layout{display:grid;grid-template-columns:76px minmax(0,1fr);gap:14px;align-items:center}
+.profile-layout{display:grid;grid-template-columns:60px minmax(0,1fr);gap:12px;align-items:center}
 .profile-avatar{
- width:72px;
- height:72px;
- border-radius:8px;
+ width:56px;
+ height:56px;
+ border-radius:4px;
  object-fit:cover;
- border:1px solid var(--line-strong);
- background:var(--paper-2);
+ border:1px solid var(--line-hi);
+ background:var(--panel-2);
 }
-.profile-bio{color:var(--muted);white-space:pre-wrap;margin:6px 0}
+.profile-bio{color:var(--muted);white-space:pre-wrap;margin:4px 0}
 .profile-link{
  border:0!important;
  background:none!important;
  color:var(--text)!important;
  padding:0!important;
  min-height:0!important;
- font:700 13px/1.4 'Be Vietnam Pro',sans-serif!important;
+ font:600 12.5px/1.35 'Inter',sans-serif!important;
+ text-transform:none!important;
+ letter-spacing:0!important;
 }
-.profile-link:hover{color:var(--accent)!important;text-decoration:underline;background:none!important}
+.profile-link:hover{color:var(--accent-2)!important;text-decoration:underline;background:none!important}
 
 .member-card{
  display:flex;
- gap:12px;
+ gap:10px;
  align-items:center;
- padding:11px;
+ padding:8px 10px;
  border:1px solid var(--line);
- border-radius:8px;
+ border-radius:4px;
  background:var(--field);
  cursor:pointer;
  text-align:left;
  color:var(--text);
  width:100%;
- margin:6px 0;
+ margin:5px 0;
  justify-content:flex-start;
 }
 .member-card:hover{border-color:var(--accent)}
-.member-card img{width:42px;height:42px;border-radius:6px;object-fit:cover;background:var(--paper-2);flex:0 0 auto}
-.public-profile-post{padding:12px 0;border-top:1px solid var(--line)}
-.public-profile-post img{display:block;max-width:100%;max-height:440px;object-fit:contain;border-radius:7px;margin-top:8px}
-#publicProfilePage{min-height:55vh}
+.member-card img{width:36px;height:36px;border-radius:4px;object-fit:cover;background:var(--panel-2);flex:0 0 auto}
+.public-profile-post{padding:10px 0;border-top:1px solid var(--line)}
+.public-profile-post img{display:block;max-width:100%;max-height:400px;object-fit:contain;border-radius:4px;margin-top:6px}
+#publicProfilePage{min-height:40vh}
 
-.edit-box{margin-top:12px;padding:13px;border:1px solid var(--line);border-radius:8px;background:var(--field)}
-.edit-box textarea{min-height:80px}
-.edit-box label{display:block;margin:8px 0;color:var(--muted)}
+.edit-box{margin-top:10px;padding:10px;border:1px solid var(--line);border-radius:4px;background:var(--field)}
+.edit-box textarea{min-height:72px}
+.edit-box label{display:block;margin:6px 0;color:var(--muted)}
 
-.profile-modal{position:fixed;inset:0;z-index:80;background:rgba(0,0,0,.72);display:grid;place-items:center;padding:16px}
-.profile-modal-card{width:min(520px,100%);max-height:88vh;overflow:auto;background:var(--paper);border:1px solid var(--line-strong);border-radius:10px;padding:18px;box-shadow:var(--shadow)}
+.profile-modal{position:fixed;inset:0;z-index:80;background:rgba(0,0,0,.78);display:grid;place-items:center;padding:14px}
+.profile-modal-card{width:min(520px,100%);max-height:88vh;overflow:auto;background:var(--panel);border:1px solid var(--line-hi);border-radius:6px;padding:16px;color:var(--text)}
 
-.profile-editor-modal{position:fixed;inset:0;z-index:120;background:rgba(0,0,0,.76);display:grid;place-items:center;padding:16px}
+.profile-editor-modal{position:fixed;inset:0;z-index:120;background:rgba(0,0,0,.82);display:grid;place-items:center;padding:14px}
 .profile-editor-modal.hidden{display:none!important}
-.profile-editor-card{width:min(600px,100%);max-height:min(92vh,840px);overflow:auto;background:var(--paper);border:1px solid var(--line-strong);border-radius:10px;padding:20px;box-shadow:var(--shadow);color:var(--text)}
-.profile-editor-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
-.profile-editor-top h2{margin:2px 0 0;font-size:18px}
-.profile-close{font-size:20px!important;line-height:1!important;padding:4px 10px!important}
-.profile-editor-preview{position:relative;background:var(--field);border:1px solid var(--line);border-radius:8px;overflow:hidden;padding:0 16px 14px;margin-bottom:16px;min-height:172px}
-.profile-editor-banner{height:98px;margin:0 -16px 0;background:var(--paper-2);background-position:center;background-size:cover}
-.profile-editor-avatar{width:76px;height:76px;border-radius:8px;object-fit:cover;border:3px solid var(--field);background:var(--paper-2);margin-top:-36px;position:relative;display:block}
-.profile-preview-text{display:flex;flex-direction:column;gap:3px;margin-top:6px}
-.profile-preview-text strong{font-size:15px;color:var(--text)}
-.profile-preview-text span{font-size:12px;color:var(--muted);white-space:pre-wrap;overflow-wrap:anywhere}
-.profile-editor-fields{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.profile-upload-control{position:relative;display:flex;flex-direction:column;gap:4px;padding:11px;border:1px dashed var(--line-strong);border-radius:7px;background:var(--field);cursor:pointer}
+.profile-editor-card{width:min(580px,100%);max-height:min(92vh,820px);overflow:auto;background:var(--panel);border:1px solid var(--line-hi);border-radius:6px;padding:16px;color:var(--text)}
+.profile-editor-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.profile-editor-top h2{margin:0}
+.profile-close{font-size:18px!important;line-height:1!important;padding:2px 8px!important}
+.profile-editor-preview{position:relative;background:var(--field);border:1px solid var(--line);border-radius:4px;overflow:hidden;padding:0 12px 12px;margin-bottom:12px}
+.profile-editor-banner{height:82px;margin:0 -12px 0;background:var(--panel-2);background-position:center;background-size:cover}
+.profile-editor-avatar{width:64px;height:64px;border-radius:4px;object-fit:cover;border:2px solid var(--field);background:var(--panel-2);margin-top:-28px;position:relative;display:block}
+.profile-preview-text{display:flex;flex-direction:column;gap:2px;margin-top:6px}
+.profile-preview-text strong{font-size:14px;color:var(--text)}
+.profile-preview-text span{font-size:11.5px;color:var(--muted);white-space:pre-wrap;overflow-wrap:anywhere}
+.profile-editor-fields{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.profile-upload-control{position:relative;display:flex;flex-direction:column;gap:3px;padding:9px;border:1px dashed var(--line-hi);border-radius:4px;background:var(--field);cursor:pointer}
 .profile-upload-control:hover{border-color:var(--accent)}
-.profile-upload-control span{font-size:11px;color:var(--muted)}
+.profile-upload-control span{font-size:10.5px;color:var(--muted)}
 .profile-upload-control strong{font-size:12px;color:var(--text)}
 .profile-upload-control input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;margin:0}
-.profile-field-wide{grid-column:1/-1;color:var(--muted);font-size:12px}
+.profile-field-wide{grid-column:1/-1;color:var(--muted);font-size:11.5px}
 .profile-counter{display:block;text-align:right;margin-top:-4px}
-.profile-editor-actions{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:10px}
+.profile-editor-actions{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:8px}
 .profile-editor-actions .status{flex:1;margin:0}
 
-.post{margin:0 0 12px}
-.post-head{display:flex;justify-content:space-between;gap:10px;color:var(--muted);font-size:12px;align-items:center;flex-wrap:wrap;padding-bottom:8px;border-bottom:1px solid var(--line)}
+.post{margin:0 0 10px}
+.post-head{display:flex;justify-content:space-between;gap:8px;color:var(--muted);font-size:11.5px;align-items:center;flex-wrap:wrap;padding-bottom:6px;border-bottom:1px solid var(--line)}
 .tool-badges{display:inline-flex;gap:4px;flex-wrap:wrap;margin-left:6px;vertical-align:middle}
-.post p{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.7;margin:10px 0}
-.post-image,.post-video{display:block;width:100%;max-height:540px;object-fit:contain;border-radius:7px;margin:10px 0;background:var(--field);border:1px solid var(--line)}
-.preview{max-width:100%;max-height:240px;border-radius:7px;display:block;margin:8px 0}
-.actions{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-top:10px}
+.post p{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.62;margin:8px 0}
+.post-image,.post-video{display:block;width:100%;max-height:500px;object-fit:contain;border-radius:4px;margin:8px 0;background:var(--field);border:1px solid var(--line)}
+.preview{max-width:100%;max-height:220px;border-radius:4px;display:block;margin:6px 0}
+.actions{display:flex;gap:5px;align-items:center;flex-wrap:wrap;margin-top:8px}
 
 .comment{
  position:relative;
- border-left:2px solid var(--line-strong);
- padding:7px 32px 7px 11px;
- margin:6px 0;
+ border-left:2px solid var(--line-hi);
+ padding:6px 28px 6px 9px;
+ margin:5px 0;
  background:var(--field);
- border-radius:0 6px 6px 0;
+ border-radius:0 4px 4px 0;
  overflow-wrap:anywhere;
 }
 .comment-delete{
  position:absolute;
- right:4px;
- top:3px;
- padding:1px 6px!important;
+ right:3px;
+ top:2px;
+ padding:1px 5px!important;
  min-height:0!important;
  background:transparent!important;
  border:0!important;
  color:var(--muted)!important;
- font-size:16px!important;
+ font-size:15px!important;
 }
 .comment-delete:hover{background:var(--danger-bg)!important;color:var(--danger-text)!important}
 
@@ -393,12 +427,12 @@ button.danger:hover{filter:brightness(1.06)}
  display:inline-flex;
  align-items:center;
  justify-content:center;
- min-width:18px;
- height:18px;
- padding:0 5px;
- border-radius:999px;
+ min-width:16px;
+ height:16px;
+ padding:0 4px;
+ border-radius:3px;
  background:var(--accent);
- color:#fff;
+ color:#091017;
  font-size:10px;
  font-weight:700;
 }
@@ -407,262 +441,221 @@ button.danger:hover{filter:brightness(1.06)}
 .online-presence{
  display:inline-flex;
  align-items:center;
- gap:6px;
+ gap:5px;
  white-space:nowrap;
  color:var(--ok);
+ font-family:'JetBrains Mono',monospace;
  font-size:11px;
- font-weight:600;
- padding:6px 10px;
+ padding:4px 8px;
  border:1px solid var(--line);
- border-radius:999px;
- background:var(--paper-2);
+ border-radius:4px;
+ background:var(--field);
 }
-.online-presence:before{
- content:"";
- width:7px;
- height:7px;
- border-radius:50%;
- background:var(--ok);
-}
+.online-presence:before{content:"";width:6px;height:6px;border-radius:50%;background:var(--ok)}
 
 .dm-panel{min-width:0;min-height:0}
-.dm-panel-head{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;margin-bottom:12px}
-.dm-panel-head h3{margin:0 0 3px;font-size:15px}
+.dm-panel-head{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;margin-bottom:8px}
+.dm-panel-head h3{margin:0 0 2px}
 .dm-panel-head p{margin:0;color:var(--muted)}
-.dm-select-label{display:block;margin:0 0 5px;color:var(--muted);font-size:11px;font-weight:700}
-.dm-panel select{width:100%;margin:0 0 10px}
+.dm-select-label{display:block;margin:0 0 4px;color:var(--muted);font-family:'JetBrains Mono',monospace;font-size:10.5px;text-transform:uppercase}
+.dm-panel select{width:100%;margin:0 0 8px}
 
 .dm-incoming-banner{
  display:flex;
  align-items:center;
  justify-content:space-between;
- gap:10px;
- padding:9px 12px;
- margin-bottom:10px;
- border-radius:7px;
- border:1px solid var(--line-strong);
+ gap:8px;
+ padding:7px 10px;
+ margin-bottom:8px;
+ border-radius:4px;
+ border:1px solid var(--line-hi);
  border-left:3px solid var(--accent);
- background:var(--paper-2);
+ background:var(--panel-2);
 }
-.dm-incoming-info{min-width:0;display:flex;flex-direction:column;gap:2px}
-.dm-incoming-info strong{font-size:12px;color:var(--text)}
-.dm-incoming-info span{font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:520px}
-.dm-incoming-actions{display:flex;gap:6px;flex:0 0 auto}
-.dm-incoming-actions button{min-height:30px;padding:5px 10px;font-size:11px}
+.dm-incoming-info{min-width:0;display:flex;flex-direction:column;gap:1px}
+.dm-incoming-info strong{font-size:11.5px;color:var(--text)}
+.dm-incoming-info span{font-size:11.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:420px}
+.dm-incoming-actions{display:flex;gap:5px;flex:0 0 auto}
+.dm-incoming-actions button{min-height:26px;padding:3px 8px;font-size:11px}
 
 .dm-recipient-bar{
  display:flex;
- gap:6px;
+ gap:5px;
  overflow-x:auto;
- padding:2px 0 8px;
- margin-bottom:6px;
+ padding:2px 0 6px;
+ margin-bottom:4px;
  scrollbar-width:thin;
 }
 .dm-peer-chip{
  display:inline-flex;
  align-items:center;
- gap:8px;
- min-height:42px;
- padding:5px 10px 5px 6px;
- border-radius:7px;
+ gap:6px;
+ min-height:38px;
+ padding:4px 8px 4px 5px;
+ border-radius:4px;
  border:1px solid var(--line);
- background:var(--paper-2);
+ background:var(--panel-2);
  color:var(--text);
  flex:0 0 auto;
- max-width:225px;
+ max-width:205px;
  text-align:left;
+ font-family:'Inter',sans-serif;
 }
-.dm-peer-chip:hover{border-color:var(--line-strong);background:var(--paper)}
-.dm-peer-chip.active{
- border-color:var(--accent);
- background:var(--accent-soft);
-}
-.dm-peer-chip.has-unread{
- border-color:var(--accent);
-}
-.dm-peer-avatar-wrap{position:relative;width:28px;height:28px;flex:0 0 28px}
-.dm-peer-avatar-wrap img{width:28px;height:28px;border-radius:6px;object-fit:cover;background:var(--field);border:1px solid var(--line)}
-.dm-peer-dot{
- position:absolute;
- right:-2px;
- bottom:-2px;
- width:8px;
- height:8px;
- border-radius:50%;
- background:var(--muted);
- border:1.5px solid var(--paper-2);
-}
+.dm-peer-chip:hover{border-color:var(--line-hi)}
+.dm-peer-chip.active{border-color:var(--accent);background:var(--accent-soft);color:var(--text)}
+.dm-peer-chip.has-unread{border-color:var(--accent)}
+.dm-peer-avatar-wrap{position:relative;width:24px;height:24px;flex:0 0 24px}
+.dm-peer-avatar-wrap img{width:24px;height:24px;border-radius:3px;object-fit:cover;background:var(--field);border:1px solid var(--line)}
+.dm-peer-dot{position:absolute;right:-2px;bottom:-2px;width:7px;height:7px;border-radius:50%;background:var(--muted);border:1px solid var(--panel-2)}
 .dm-peer-dot.online{background:var(--ok)}
-.dm-peer-meta{display:flex;flex-direction:column;min-width:0;line-height:1.22}
-.dm-peer-name{font-size:12px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dm-peer-meta{display:flex;flex-direction:column;min-width:0;line-height:1.18}
+.dm-peer-name{font-size:11.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .dm-peer-sub{font-size:10px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.dm-peer-badge{
- display:inline-flex;
- align-items:center;
- justify-content:center;
- min-width:18px;
- height:18px;
- padding:0 5px;
- border-radius:999px;
- background:var(--accent);
- color:#fff;
- font-size:10px;
- font-weight:700;
- flex:0 0 auto;
-}
+.dm-peer-badge{display:inline-flex;align-items:center;justify-content:center;min-width:16px;height:16px;padding:0 4px;border-radius:3px;background:var(--accent);color:#091017;font-size:10px;font-weight:700;flex:0 0 auto}
 
 .dm-history{
  display:flex!important;
  flex-direction:column;
- gap:6px;
+ gap:5px;
  position:relative;
  width:100%;
- height:min(46vh,410px)!important;
- max-height:410px;
- min-height:190px!important;
+ height:min(42vh,360px)!important;
+ max-height:360px;
+ min-height:170px!important;
  flex:0 0 auto!important;
  overflow-y:auto!important;
  overflow-x:hidden!important;
  overscroll-behavior:contain!important;
- padding:12px;
+ padding:10px;
  border:1px solid var(--line);
- border-radius:8px;
- background:var(--paper);
+ border-radius:4px;
+ background:var(--panel);
 }
-.dm-empty{margin:auto;display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center;color:var(--muted);padding:20px 10px}
-.dm-empty b{color:var(--text);font-size:13px}
+.dm-empty{margin:auto;display:flex;flex-direction:column;align-items:center;gap:3px;text-align:center;color:var(--muted);padding:16px 8px}
+.dm-empty b{color:var(--text);font-size:12.5px}
 .dm-empty small{font-size:11px}
 
-.dm-row{display:flex;align-items:flex-end;gap:8px;max-width:86%;margin:6px 0}
+.dm-row{display:flex;align-items:flex-end;gap:7px;max-width:88%;margin:4px 0}
 .dm-row.mine{margin-left:auto;flex-direction:row-reverse}
-.dm-avatar{width:32px;height:32px;flex:0 0 32px;object-fit:cover;border-radius:6px;background:var(--paper-2);border:1px solid var(--line)}
+.dm-avatar{width:28px;height:28px;flex:0 0 28px;object-fit:cover;border-radius:3px;background:var(--panel-2);border:1px solid var(--line)}
 .dm-content{min-width:0;display:flex;flex-direction:column;align-items:flex-start}
 .dm-row.mine .dm-content{align-items:flex-end}
-.dm-name{font-size:11px;font-weight:700;color:var(--muted);margin:0 2px 3px;overflow-wrap:anywhere}
+.dm-name{font-size:10.5px;font-weight:600;color:var(--muted);margin:0 2px 2px;overflow-wrap:anywhere}
 .dm-bubble{
  max-width:100%;
- padding:9px 12px;
+ padding:7px 10px;
  border:1px solid var(--line);
- border-radius:8px;
- background:var(--paper-2);
+ border-radius:4px;
+ background:var(--panel-2);
  color:var(--text);
  overflow-wrap:anywhere;
  white-space:pre-wrap;
 }
-.dm-row.mine .dm-bubble{
- border-color:var(--accent);
- background:var(--accent);
- color:#fff;
-}
-.dm-content small{font-size:10px;color:var(--muted);margin:3px 2px 0}
-.dm-compose{display:flex;gap:8px;margin-top:10px;align-items:center}
-.dm-compose input{min-width:0;flex:1;margin:0;font-size:15px}
-.dm-compose button{min-width:72px;flex:0 0 auto}
+.dm-row.mine .dm-bubble{border-color:var(--accent);background:var(--accent-soft);color:var(--text)}
+.dm-content small{font-size:10px;color:var(--muted);margin:2px 2px 0}
+.dm-compose{display:flex;gap:6px;margin-top:8px;align-items:center}
+.dm-compose input{min-width:0;flex:1;margin:0;font-size:14px}
+.dm-compose button{min-width:64px;flex:0 0 auto}
 
-.schedule-tabs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin:10px 0}
-.schedule-tabs button{min-width:0}
-.schedule-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.schedule-part{border:1px solid var(--line);border-radius:8px;padding:13px;background:var(--field)}
-.schedule-part h3{margin:0 0 6px;font-size:13px}
-.period{display:flex;gap:10px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}
+.schedule-tabs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;margin:8px 0}
+.schedule-tabs button{min-width:0;padding:6px 4px;font-size:11px}
+.schedule-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.schedule-part{border:1px solid var(--line);border-radius:4px;padding:10px;background:var(--field)}
+.schedule-part h3{margin:0 0 5px;font-size:11.5px}
+.period{display:flex;gap:8px;align-items:center;padding:6px 0;border-top:1px solid var(--line)}
 .period:first-of-type{border-top:0}
-.period-num{font-size:11px;color:var(--muted);min-width:46px}
-.period-subject{font-weight:600}
+.period-num{font-size:10.5px;color:var(--muted);min-width:44px}
+.period-subject{font-weight:600;font-size:12.5px}
 .period.empty .period-subject{font-weight:400;color:var(--muted)}
 
-.gallery-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px;margin-top:10px}
-.gallery-item{border:1px solid var(--line);border-radius:8px;padding:7px;background:var(--field)}
-.gallery-grid img,.gallery-grid video{width:100%;height:146px;object-fit:cover;border-radius:6px;background:var(--paper-2)}
-.gallery-item p{margin:6px 2px 2px;font-size:12px;color:var(--muted);overflow-wrap:anywhere}
+.gallery-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(145px,1fr));gap:8px;margin-top:8px}
+.gallery-item{border:1px solid var(--line);border-radius:4px;padding:6px;background:var(--field)}
+.gallery-grid img,.gallery-grid video{width:100%;height:132px;object-fit:cover;border-radius:3px;background:var(--panel-2)}
+.gallery-item p{margin:5px 2px 1px;font-size:11.5px;color:var(--muted);overflow-wrap:anywhere}
 
-.ai-chat{display:flex;flex-direction:column;gap:10px;min-height:320px}
+.ai-chat{display:flex;flex-direction:column;gap:8px;min-height:280px}
 .ai-messages{
  display:flex;
  flex-direction:column;
- gap:8px;
- max-height:50vh;
- min-height:220px;
+ gap:7px;
+ max-height:46vh;
+ min-height:200px;
  overflow:auto;
- padding:12px;
+ padding:10px;
  border:1px solid var(--line);
- border-radius:8px;
- background:var(--paper);
+ border-radius:4px;
+ background:var(--panel);
 }
 .ai-msg{
- max-width:min(88%,700px);
- padding:10px 13px;
+ max-width:min(90%,680px);
+ padding:8px 11px;
  border:1px solid var(--line);
- border-radius:8px;
- background:var(--paper-2);
+ border-radius:4px;
+ background:var(--panel-2);
  color:var(--text);
  white-space:pre-wrap;
  overflow-wrap:anywhere;
- line-height:1.65;
+ line-height:1.58;
 }
-.ai-msg.user{
- align-self:flex-end;
- background:var(--accent-soft);
- border-color:var(--accent);
-}
+.ai-msg.user{align-self:flex-end;background:var(--accent-soft);border-color:var(--accent)}
 .ai-msg.assistant{align-self:flex-start}
 .ai-msg.assistant .ai-rich{white-space:normal;overflow-wrap:anywhere}
-.ai-rich p{margin:6px 0}
-.ai-rich h1,.ai-rich h2,.ai-rich h3,.ai-rich h4{margin:11px 0 6px;color:var(--text);font-size:1.03em}
-.ai-rich ul,.ai-rich ol{padding-left:20px;margin:6px 0}
-.ai-rich li{margin:3px 0}
-.ai-rich pre{white-space:pre-wrap;overflow-x:auto;padding:9px;border-radius:6px;background:var(--field);border:1px solid var(--line)}
-.ai-rich code{font-family:'Space Mono',monospace;font-size:.9em;background:var(--field);padding:2px 5px;border-radius:4px}
-.ai-rich blockquote{border-left:2px solid var(--accent);margin:7px 0;padding:2px 10px;color:var(--muted)}
-.ai-rich .katex-display{overflow-x:auto;overflow-y:hidden;padding:4px 0;margin:8px 0}
+.ai-rich p{margin:5px 0}
+.ai-rich h1,.ai-rich h2,.ai-rich h3,.ai-rich h4{margin:9px 0 4px;color:var(--text);font-size:1.02em}
+.ai-rich ul,.ai-rich ol{padding-left:18px;margin:5px 0}
+.ai-rich li{margin:2px 0}
+.ai-rich pre{white-space:pre-wrap;overflow-x:auto;padding:8px;border-radius:4px;background:var(--field);border:1px solid var(--line)}
+.ai-rich code{font-family:'JetBrains Mono',monospace;font-size:.88em;background:var(--field);padding:1px 4px;border-radius:3px}
+.ai-rich blockquote{border-left:2px solid var(--accent);margin:6px 0;padding:2px 8px;color:var(--muted)}
+.ai-rich .katex-display{overflow-x:auto;overflow-y:hidden;padding:4px 0;margin:6px 0}
 .ai-rich table{border-collapse:collapse;max-width:100%;display:block;overflow-x:auto}
-.ai-rich th,.ai-rich td{border:1px solid var(--line);padding:5px 8px}
-.ai-msg-label{display:block;margin-bottom:3px;color:var(--accent);font-size:10px;font-weight:700;letter-spacing:.6px;text-transform:uppercase}
+.ai-rich th,.ai-rich td{border:1px solid var(--line);padding:4px 7px}
+.ai-msg-label{display:block;margin-bottom:2px;color:var(--accent-2);font-family:'JetBrains Mono',monospace;font-size:10px;font-weight:700;text-transform:uppercase}
 
-.ai-compose{display:flex;gap:8px;align-items:flex-end}
-.ai-compose textarea{min-height:44px;max-height:120px;flex:1;margin:0;resize:vertical}
+.ai-compose{display:flex;gap:6px;align-items:flex-end}
+.ai-compose textarea{min-height:38px;max-height:110px;flex:1;margin:0;resize:vertical}
 .ai-compose button,.ai-attach{flex:0 0 auto}
 .ai-attach{
  display:inline-flex;
  align-items:center;
  justify-content:center;
- min-height:38px;
- padding:8px 12px;
+ min-height:32px;
+ padding:6px 10px;
  border:1px solid var(--line);
- border-radius:7px;
+ border-radius:4px;
  cursor:pointer;
  color:var(--text);
- background:var(--paper-2);
- font-size:12px;
- font-weight:600;
+ background:var(--panel-2);
+ font-family:'JetBrains Mono',monospace;
+ font-size:11.5px;
 }
-.ai-attach:hover{border-color:var(--accent)}
+.ai-attach:hover{border-color:var(--accent);color:var(--accent-2)}
 
-.ai-image-preview{display:flex;align-items:center;gap:10px;padding:8px;border:1px solid var(--line);border-radius:7px;background:var(--field)}
-.ai-image-preview img{width:auto;max-width:160px;max-height:110px;object-fit:contain;border-radius:6px}
-.ai-msg-image{display:block;max-width:min(100%,340px);max-height:260px;object-fit:contain;border-radius:7px;margin-top:8px}
-.ai-gen-image{display:block;max-width:min(100%,360px);max-height:280px;object-fit:contain;border-radius:7px;margin-top:8px;cursor:zoom-in;border:1px solid var(--line)}
+.ai-image-preview{display:flex;align-items:center;gap:8px;padding:6px;border:1px solid var(--line);border-radius:4px;background:var(--field)}
+.ai-image-preview img{width:auto;max-width:150px;max-height:100px;object-fit:contain;border-radius:3px}
+.ai-msg-image{display:block;max-width:min(100%,320px);max-height:240px;object-fit:contain;border-radius:4px;margin-top:6px}
+.ai-gen-image{display:block;max-width:min(100%,340px);max-height:260px;object-fit:contain;border-radius:4px;margin-top:6px;cursor:zoom-in;border:1px solid var(--line)}
 .ai-download-btn{
  display:inline-flex;
  align-items:center;
- gap:5px;
- margin-top:6px;
- padding:6px 10px;
- border-radius:6px;
+ gap:4px;
+ margin-top:5px;
+ padding:5px 9px;
+ border-radius:4px;
  border:1px solid var(--line);
  background:var(--field);
  color:var(--text);
  text-decoration:none;
+ font-family:'JetBrains Mono',monospace;
  font-size:11px;
- font-weight:600;
 }
-.ai-download-btn:hover{border-color:var(--accent)}
+.ai-download-btn:hover{border-color:var(--accent);color:var(--accent-2)}
 
 footer{
- width:min(1080px,calc(100% - 32px));
- margin:0 auto 24px;
- text-align:left;
+ width:min(1160px,calc(100% - 24px));
+ margin:0 auto 14px;
  color:var(--muted);
- padding:16px 0;
+ padding:10px 4px;
  font-size:11px;
  border-top:1px solid var(--line);
  display:flex;
@@ -671,71 +664,59 @@ footer{
  gap:8px;
 }
 
-@media(max-width:760px){
- .site-header,header{width:calc(100% - 24px);padding:22px 0 14px;margin-bottom:12px}
- .site-header h1,header h1{font-size:42px;letter-spacing:-2px}
- main{width:calc(100% - 24px);grid-template-columns:minmax(0,1fr);gap:12px;margin-bottom:36px}
+@media(max-width:860px){
+ main{width:calc(100% - 20px);grid-template-columns:minmax(0,1fr);gap:10px}
  main>*{grid-column:1 / -1!important}
- .panel,.post{padding:15px;border-radius:8px}
- .tools-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
- .tools-grid button{min-height:62px;font-size:11px;padding:8px 4px}
- .schedule-grid{grid-template-columns:1fr}
- .schedule-tabs{gap:4px}
- .schedule-tabs button{padding:8px 3px;font-size:11px}
- .profile-cover,.public-profile-cover{height:100px}
- .profile-layout{grid-template-columns:64px minmax(0,1fr);gap:10px}
- .profile-avatar{width:60px;height:60px}
- .dm-panel-head{flex-direction:column}
- .dm-panel .online-presence{align-self:flex-start}
- .dm-incoming-banner{flex-direction:column;align-items:flex-start}
- .dm-incoming-info span{max-width:100%}
- .dm-history{height:50vh!important;max-height:50vh;min-height:180px!important}
- .dm-row{max-width:95%}
- .dm-avatar{width:30px;height:30px;flex-basis:30px}
- .ai-msg{max-width:95%}
- .profile-editor-card{padding:15px}
- .profile-editor-fields{grid-template-columns:1fr}
- .profile-field-wide{grid-column:1}
- .profile-editor-actions{align-items:stretch;flex-direction:column}
- .profile-editor-actions button{width:100%}
+ .topbar{width:calc(100% - 20px);padding:10px 12px}
+ .tools-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+ .mini-player-inner{grid-template-columns:minmax(0,1fr) auto;gap:8px}
+ .mp-progress-wrap{grid-column:1 / -1}
+ .mp-right{grid-column:1 / -1;justify-content:space-between}
 }
 
-@media(max-width:420px){
+@media(max-width:560px){
+ .panel,.post{padding:12px}
  .tools-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
- .tool-search-row{grid-template-columns:1fr}
- .tool-search-row button{width:100%}
+ .music-search-box{grid-template-columns:1fr}
+ .schedule-grid{grid-template-columns:1fr}
+ .dm-history{height:46vh!important;max-height:46vh;min-height:170px!important}
+ .profile-editor-fields{grid-template-columns:1fr}
+ .profile-field-wide{grid-column:1}
 }
 </style>
 </head>
 <body>
-<header class="site-header">
- <div>
-  <div class="small mono">LỚP 10A2 · BẢNG TIN &amp; TÀI LIỆU</div>
-  <h1>10A2</h1>
+<header class="topbar">
+ <div class="topbar-left">
+  <div class="brand-mark"><span class="brand-dot"></span>10A2 // PANEL</div>
+  <span class="meta-pill">GVCN: <strong>Trần Thị Phương Thảo</strong></span>
+  <span class="meta-pill">2026–2027</span>
  </div>
- <button class="secondary" id="themeToggle" type="button" aria-label="Chuyển giao diện" aria-pressed="false" title="Đổi giao diện">◐</button>
- <div class="header-meta">
-  <span>GVCN: <strong>Trần Thị Phương Thảo</strong></span>
-  <span class="mono">NĂM HỌC 2026–2027</span>
+ <div class="topbar-right">
+  <button type="button" class="secondary sound-toggle" id="soundToggle" title="Bật/tắt âm thanh nút bấm">SFX: ON</button>
+  <button type="button" class="secondary" data-tool="music">NHẠC</button>
+  <button type="button" class="secondary" data-tool="ai">10A2 AI</button>
  </div>
 </header>
+
 <main>
 <section class="panel" id="auth">
 <h2>Đăng nhập vào lớp 10A2</h2>
 <input id="displayName" type="text" maxlength="40" placeholder="Tên hiển thị (dùng khi tạo tài khoản)" autocomplete="nickname">
 <div class="row"><input id="email" type="email" placeholder="Email" autocomplete="email"><input id="password" type="password" placeholder="Mật khẩu" autocomplete="current-password"></div>
 <div class="row"><button id="login" type="button">Đăng nhập</button><button class="secondary" id="signup" type="button">Tạo tài khoản</button></div>
-<div id="turnstileWidget" style="margin:10px 0;min-height:65px"></div><p class="small">Xác minh Cloudflare trước khi đăng nhập hoặc đăng ký.</p>
+<div id="turnstileWidget" style="margin:8px 0;min-height:65px"></div><p class="small">Xác minh Cloudflare trước khi đăng nhập hoặc đăng ký.</p>
 <div class="status" id="authStatus"></div><p class="small">Quên mật khẩu: báo quản trị viên lớp để cấp lại mật khẩu tạm thời. Mỗi email chỉ tạo một tài khoản.</p>
 </section>
+
 <section class="panel hidden" id="member">
 <div class="profile-cover" id="myCover"></div>
-<div class="profile-layout"><img id="myAvatar" class="profile-avatar" alt="Ảnh đại diện"><div><div class="small mono">HỒ SƠ CÁ NHÂN</div><h2 id="who" style="margin:2px 0"></h2><div class="small" id="role"></div><p class="profile-bio" id="myBio">Chưa có giới thiệu.</p></div></div>
-<div class="row" style="margin-top:14px"><button class="secondary" id="editProfileToggle" type="button">Sửa hồ sơ</button><button class="secondary" id="openDirectory" type="button"><svg class="btn-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3"/><path d="M3 20v-1a6 6 0 0 1 12 0v1Zm12-9a3 3 0 1 0 0-6m2 9a5 5 0 0 1 4 5"/></svg> Danh sách lớp</button><button class="secondary" id="logout" type="button" style="flex:0 0 auto">Đăng xuất</button></div>
+<div class="profile-layout"><img id="myAvatar" class="profile-avatar" alt="Ảnh đại diện"><div><div class="small mono">PROFILE</div><h2 id="who" style="margin:2px 0;text-transform:none"></h2><div class="small" id="role"></div><p class="profile-bio" id="myBio">Chưa có giới thiệu.</p></div></div>
+<div class="row" style="margin-top:10px"><button class="secondary" id="editProfileToggle" type="button">Sửa hồ sơ</button><button class="secondary" id="openDirectory" type="button"><svg class="btn-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3"/><path d="M3 20v-1a6 6 0 0 1 12 0v1Zm12-9a3 3 0 1 0 0-6m2 9a5 5 0 0 1 4 5"/></svg> Danh sách lớp</button><button class="secondary" id="logout" type="button" style="flex:0 0 auto">Đăng xuất</button></div>
 <div id="adminResetPanel" class="edit-box hidden"><h2>Cấp lại mật khẩu thành viên</h2><p class="small">Chỉ quản trị viên mới thấy mục này. Nhớ gửi riêng mật khẩu tạm thời cho đúng người.</p><label>Thành viên<select id="adminTargetUser"><option value="">Đang tải danh sách…</option></select></label><label>Mật khẩu tạm thời<input id="adminNewPassword" type="password" minlength="8" autocomplete="new-password" placeholder="Ít nhất 8 ký tự"></label><button type="button" id="adminResetButton">Đặt lại mật khẩu</button><div class="status" id="adminResetStatus"></div></div>
 <div id="profileEditor" class="profile-editor-modal hidden">
  <div class="profile-editor-card">
-  <div class="profile-editor-top"><div><span class="small mono">10A2</span><h2>Sửa hồ sơ</h2></div><button type="button" class="secondary profile-close" id="cancelProfileEdit" aria-label="Đóng">×</button></div>
+  <div class="profile-editor-top"><h2>Sửa hồ sơ</h2><button type="button" class="secondary profile-close" id="cancelProfileEdit" aria-label="Đóng">×</button></div>
   <div class="profile-editor-preview">
    <div class="profile-editor-banner" id="editorCoverPreview"></div>
    <img class="profile-editor-avatar" id="editorAvatarPreview" alt="Xem trước ảnh đại diện">
@@ -752,38 +733,65 @@ footer{
  </div>
 </div>
 </section>
+
 <section class="panel hidden" id="composer">
 <h2>Viết bài mới</h2><textarea id="postText" maxlength="3000" placeholder="Thông báo, tài liệu, bài tập hoặc chuyện trong lớp..."></textarea><label class="small" for="postImage">Ảnh (tối đa 5 MB) hoặc video MP4/WebM (tối đa 15 MB)</label><input id="postImage" type="file" accept="image/jpeg,image/png,image/webp,image/gif,video/mp4,video/webm"><div id="imagePreview" class="preview hidden"></div><button id="publish" type="button">Đăng bài</button><div class="status" id="postStatus"></div>
 </section>
-<section class="panel hidden" id="memberDirectory"><div class="row" style="align-items:center;justify-content:space-between"><h2>Danh sách thành viên 10A2</h2><button class="secondary" id="closeDirectory" type="button">Đóng</button></div><p class="small">Bấm vào từng bạn để xem hồ sơ và các bài đã đăng.</p><div id="memberList">Đang tải danh sách…</div></section>
-<section class="panel hidden" id="publicProfilePage"><button class="secondary" id="backToClass" type="button">← Quay lại bảng tin</button><div class="public-profile-cover" id="publicCover"></div><div class="profile-layout"><img id="publicAvatar" class="profile-avatar" alt="Ảnh đại diện"><div><div class="small mono">THÀNH VIÊN 10A2</div><h2 id="publicName" style="margin:2px 0"></h2></div></div><p class="profile-bio" id="publicBio"></p><h2>Bài đã đăng</h2><div id="publicPosts" class="small">Đang tải bài viết…</div></section>
 
 <section class="panel community-tools" id="communityTools">
- <div class="row" style="align-items:center;justify-content:space-between"><div><div class="small mono">TIỆN ÍCH LỚP</div><h2 style="margin:2px 0">Tra cứu &amp; trò chuyện</h2></div><div class="row" style="gap:6px;align-items:center;flex:0 0 auto"><button type="button" class="secondary" data-tool="ai" style="white-space:nowrap">10A2 AI</button></div></div>
+ <h2>Tra cứu &amp; mô-đun</h2>
  <div class="tool-search-row"><input id="communitySearch" type="search" placeholder="Tìm tên bạn học hoặc nội dung bài đăng…"><button id="communitySearchBtn" type="button">Tìm</button></div>
  <div id="communitySearchResults" class="tool-list"></div>
  <div class="tools-grid">
+  <button class="secondary" type="button" data-tool="music"><svg class="btn-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V5l12-2v13M9 18a3 3 0 1 1-3-3 3 3 0 0 1 3 3Zm12-2a3 3 0 1 1-3-3 3 3 0 0 1 3 3Z"/></svg> Nghe nhạc</button>
   <button class="secondary" type="button" data-tool="ai"><svg class="btn-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.2 6.3L21 12l-6.8 2.7L12 21l-2.2-6.3L3 12l6.8-2.7Z"/></svg> 10A2 AI</button>
   <button class="secondary" type="button" data-tool="notifications"><svg class="btn-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></svg> Thông báo <span id="notificationCount"></span></button>
   <button class="secondary" type="button" data-tool="messages"><svg class="btn-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11.5a7.5 7.5 0 0 1-8 7.5 8 8 0 0 1-4-.9L3 20l1.8-4.2A7 7 0 0 1 4 11.5 7.5 7.5 0 0 1 12 4a7.5 7.5 0 0 1 8 7.5Z"/></svg> Tin nhắn <span id="dmUnreadCount" class="unread-count" aria-live="polite"></span></button>
   <button class="secondary" type="button" data-tool="saved"><svg class="btn-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4.5A1.5 1.5 0 0 1 7.5 3h9A1.5 1.5 0 0 1 18 4.5V21l-6-4-6 4Z"/></svg> Đã lưu</button>
   <button class="secondary" type="button" data-tool="activity"><svg class="btn-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg> Hoạt động</button>
   <button class="secondary hidden" type="button" id="adminReportsButton" data-tool="reports"><svg class="btn-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21V4m0 1c6-4 8 4 14 0v10c-6 4-8-4-14 0"/></svg> Báo cáo</button>
-  <button class="secondary" type="button" data-tool="backup">Sao lưu JSON</button>
+  <button class="secondary" type="button" data-tool="backup">Sao lưu</button>
  </div>
+
+ <div class="tool-pane" id="tool-music">
+  <div class="dm-panel-head">
+   <div>
+    <h3>Tìm &amp; phát nhạc</h3>
+    <p class="small">Search bài hát/nghệ sĩ rồi bấm phát. Nhạc vẫn chạy khi bạn đổi tab hoặc làm việc khác.</p>
+   </div>
+  </div>
+  <div class="music-search-box">
+   <input id="musicQuery" type="search" placeholder="Tìm tên bài hát, nghệ sĩ, lofi, phonk, chill…">
+   <button type="button" id="musicSearchBtn">Search</button>
+   <button type="button" class="secondary" id="musicCustomToggle">+ Link MP3</button>
+  </div>
+  <div id="musicCustomBox" class="edit-box hidden">
+   <label class="small">Dán link file âm thanh trực tiếp (.mp3 / .ogg / .wav)</label>
+   <div class="row">
+    <input id="customAudioTitle" type="text" placeholder="Tên bài nhạc">
+    <input id="customAudioUrl" type="url" placeholder="https://.../track.mp3">
+    <button type="button" id="customAudioAdd" style="flex:0 0 auto">Phát link</button>
+   </div>
+  </div>
+  <div class="status" id="musicStatus">Gõ từ khóa và bấm Search để tìm nhạc.</div>
+  <div id="musicResults" class="music-results"></div>
+ </div>
+
  <div class="tool-pane hidden" id="tool-ai">
   <div class="dm-panel-head"><div><h3>10A2 AI</h3><p class="small">Hỏi bài, gửi ảnh đề bài hoặc gõ "tạo ảnh ..." / "/img ..." để vẽ ảnh</p></div><button type="button" class="secondary" id="clearAiChat">Đoạn chat mới</button></div>
   <div class="ai-chat"><div class="ai-messages" id="aiMessages" aria-live="polite"><div class="ai-msg assistant"><span class="ai-msg-label">10A2 AI</span>Chào bạn, cần giải bài, tóm tắt hay vẽ minh họa gì thì nhắn ở đây.</div></div><div id="aiImagePreview" class="ai-image-preview hidden"><img id="aiPreviewImg" alt="Ảnh xem trước"><button type="button" id="aiRemoveImage" class="secondary">Bỏ ảnh</button></div><div class="ai-compose"><label class="ai-attach secondary" for="aiFileInput" title="Gửi ảnh">+ Ảnh</label><input id="aiFileInput" type="file" accept="image/png,image/jpeg,image/webp" hidden><textarea id="aiInput" maxlength="1500" rows="2" placeholder="Nhập câu hỏi, gửi ảnh bài tập hoặc gõ 'tạo ảnh ...'"></textarea><button type="button" id="aiSend">Gửi</button></div><div class="small" id="aiStatus">Không gửi mật khẩu hoặc thông tin cá nhân nhạy cảm lên chat.</div></div>
  </div>
+
  <div class="tool-pane hidden" id="tool-notifications"><h3>Thông báo</h3><div id="notificationList" class="tool-list">Đang tải…</div></div>
+
  <div class="tool-pane hidden dm-panel" id="tool-messages">
   <div class="dm-panel-head">
    <div>
     <h3 id="dmConversationTitle">Tin nhắn riêng</h3>
     <p class="small" id="dmConversationSubtitle">Nhắn tin trực tiếp với bạn trong lớp</p>
    </div>
-   <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">
-    <button type="button" class="secondary" id="dmSortUnreadBtn" style="min-height:32px;padding:5px 10px;font-size:11px">Tin mới lên đầu</button>
+   <div style="display:flex;gap:5px;align-items:center;flex-wrap:wrap">
+    <button type="button" class="secondary" id="dmSortUnreadBtn" style="min-height:28px;padding:4px 8px;font-size:11px">Tin mới lên đầu</button>
     <span class="online-presence" id="onlinePresence" aria-live="polite">Gửi được cả khi người nhận offline.</span>
    </div>
   </div>
@@ -797,23 +805,56 @@ footer{
   <div id="messageList" class="tool-list dm-history"><div class="dm-empty"><b>Chưa chọn người nhận</b><small>Bấm vào tên một bạn ở phía trên để bắt đầu.</small></div></div>
   <div class="dm-compose"><input id="messageText" maxlength="1500" placeholder="Viết tin nhắn…"><button id="sendMessage" type="button">Gửi</button></div>
  </div>
+
  <div class="tool-pane hidden" id="tool-saved"><h3>Bài đã lưu</h3><div id="savedList" class="tool-list">Đang tải…</div></div>
  <div class="tool-pane hidden" id="tool-activity"><h3>Hoạt động gần đây</h3><div id="activityList" class="tool-list">Đang tải…</div></div>
  <div class="tool-pane hidden" id="tool-reports"><h3>Báo cáo từ thành viên</h3><div id="reportList" class="tool-list">Đang tải…</div></div>
  <div class="tool-pane hidden" id="tool-backup"><h3>Sao lưu dữ liệu</h3><p class="small">Xuất file JSON gồm bài đăng, hồ sơ công khai, bình luận và lượt thích mà tài khoản hiện tại được phép xem.</p><button id="downloadBackup" type="button">Tải file JSON</button><p class="small" id="backupStatus"></p></div>
  <p class="small" id="communityToolsStatus">Đăng nhập để mở tin nhắn, thông báo và bài đã lưu.</p>
 </section>
+
+<section class="panel hidden" id="memberDirectory"><div class="row" style="align-items:center;justify-content:space-between"><h2>Danh sách thành viên 10A2</h2><button class="secondary" id="closeDirectory" type="button">Đóng</button></div><p class="small">Bấm vào từng bạn để xem hồ sơ và các bài đã đăng.</p><div id="memberList">Đang tải danh sách…</div></section>
+<section class="panel hidden" id="publicProfilePage"><button class="secondary" id="backToClass" type="button">← Quay lại</button><div class="public-profile-cover" id="publicCover"></div><div class="profile-layout"><img id="publicAvatar" class="profile-avatar" alt="Ảnh đại diện"><div><div class="small mono">MEMBER</div><h2 id="publicName" style="margin:2px 0;text-transform:none"></h2></div></div><p class="profile-bio" id="publicBio"></p><h2>Bài đã đăng</h2><div id="publicPosts" class="small">Đang tải bài viết…</div></section>
+<section class="panel hidden" id="photoGallery"><div class="row" style="align-items:center;justify-content:space-between"><h2>Kho ảnh 10A2</h2><button type="button" class="secondary" id="closeGallery">Đóng</button></div><p class="small">Tất cả ảnh và video đã đính kèm trong các bài của lớp.</p><div id="galleryGrid" class="gallery-grid">Đang tải kho ảnh…</div></section>
+<section class="panel" id="timetable"><h2>Thời khóa biểu 10A2</h2><p class="small">Chọn thứ để xem lịch sáng và chiều.</p><div class="schedule-tabs" id="scheduleTabs"></div><div id="scheduleContent"></div></section>
+<section id="feedSection"><h2 style="padding:2px 4px">Bảng tin lớp</h2><div id="feed" class="small">Đang tải bài viết…</div></section>
+</main>
+
 <div id="communityToast" class="tool-toast" role="status" aria-live="polite"></div>
 
-<section class="panel hidden" id="photoGallery"><div class="row" style="align-items:center;justify-content:space-between"><div><div class="small mono">ẢNH &amp; VIDEO</div><h2>Kho ảnh 10A2</h2></div><button type="button" class="secondary" id="closeGallery">Đóng</button></div><p class="small">Tất cả ảnh và video đã đính kèm trong các bài của lớp.</p><div id="galleryGrid" class="gallery-grid">Đang tải kho ảnh…</div></section>
-<section class="panel" id="timetable"><h2>Thời khóa biểu 10A2</h2><p class="small">Chọn thứ để xem lịch sáng và chiều.</p><div class="schedule-tabs" id="scheduleTabs"></div><div id="scheduleContent"></div></section>
-<section id="feedSection"><h2 style="padding:4px 2px">Bảng tin lớp</h2><div id="feed" class="small">Đang tải bài viết…</div></section>
-</main>
+<div class="mini-player" id="miniPlayer" aria-label="Trình phát nhạc">
+ <div class="mini-player-inner">
+  <div class="mp-track">
+   <img id="mpCover" class="mp-cover" src="https://api.dicebear.com/9.x/shapes/svg?seed=10a2-audio" alt="Bìa nhạc">
+   <div class="mp-meta">
+    <div id="mpTitle" class="mp-title">Chưa chọn bài nhạc</div>
+    <div id="mpArtist" class="mp-sub">Mở tab Nhạc để search và phát</div>
+   </div>
+  </div>
+  <div class="mp-controls">
+   <button type="button" class="secondary" id="mpPrev" title="Bài trước">⏮</button>
+   <button type="button" id="mpPlayPause" title="Phát / Tạm dừng">▶</button>
+   <button type="button" class="secondary" id="mpNext" title="Bài tiếp">⏭</button>
+  </div>
+  <div class="mp-progress-wrap">
+   <span id="mpCurTime">0:00</span>
+   <input type="range" id="mpSeek" class="mp-range" min="0" max="100" value="0" aria-label="Tua nhạc">
+   <span id="mpDurTime">0:00</span>
+  </div>
+  <div class="mp-right">
+   <span class="small mono">VOL</span>
+   <input type="range" id="mpVol" class="mp-range" style="width:76px" min="0" max="1" step="0.02" value="0.7" aria-label="Âm lượng nhạc">
+  </div>
+ </div>
+ <audio id="bgAudioPlayer" preload="metadata"></audio>
+</div>
+
 <footer>
- <span class="mono">10A2 · TRẦN THỊ PHƯƠNG THẢO</span>
+ <span class="mono">10A2 // GVCN: TRẦN THỊ PHƯƠNG THẢO</span>
  <span class="mono">BUILT BY ZZENITH</span>
 </footer>
-<div id="profileModal" class="profile-modal hidden" role="dialog" aria-modal="true" aria-label="Hồ sơ thành viên" onclick="if(event.target===this)this.classList.add('hidden')"><div class="profile-modal-card"><div class="row" style="justify-content:space-between;align-items:center"><span class="small mono">HỒ SƠ 10A2</span><button class="secondary" type="button" onclick="document.getElementById('profileModal').classList.add('hidden')">Đóng</button></div><div id="profileModalContent"></div></div></div>
+
+<div id="profileModal" class="profile-modal hidden" role="dialog" aria-modal="true" aria-label="Hồ sơ thành viên" onclick="if(event.target===this)this.classList.add('hidden')"><div class="profile-modal-card"><div class="row" style="justify-content:space-between;align-items:center"><span class="small mono">10A2 // PROFILE</span><button class="secondary" type="button" onclick="document.getElementById('profileModal').classList.add('hidden')">Đóng</button></div><div id="profileModalContent"></div></div></div>
 
 <script>
 const SUPABASE_URL = "https://jblvxgkfxsyxudtkhbce.supabase.co";
@@ -823,6 +864,54 @@ let currentUser = null, adminIds = new Set();
 let aiHistory = [], aiBusy = false, aiSelectedFile = null, aiPreviewUrl = null;
 let lastImagePrompt = "", lastGeneratedImage = null, appliedImageEdits = [], pendingImageEdit = null;
 let liveChannel = null, feedReloadQueued = false, presenceChannel = null, dmBroadcastChannel = null;
+
+/* UI click sound via Web Audio API */
+let sfxEnabled = localStorage.getItem("10a2-sfx") !== "off";
+let audioCtx = null;
+function playClickSfx(kind="click"){
+ if(!sfxEnabled)return;
+ try{
+  const Ctx = window.AudioContext || window.webkitAudioContext;
+  if(!Ctx)return;
+  if(!audioCtx)audioCtx = new Ctx();
+  if(audioCtx.state === "suspended")audioCtx.resume();
+  const now = audioCtx.currentTime;
+  const osc = audioCtx.createOscillator();
+  const gain = audioCtx.createGain();
+  if(kind === "send"){
+   osc.type = "triangle";
+   osc.frequency.setValueAtTime(520, now);
+   osc.frequency.exponentialRampToValueAtTime(780, now + 0.065);
+   gain.gain.setValueAtTime(0.05, now);
+   gain.gain.exponentialRampToValueAtTime(0.001, now + 0.07);
+   osc.connect(gain).connect(audioCtx.destination);
+   osc.start(now); osc.stop(now + 0.075);
+  }else if(kind === "toggle"){
+   osc.type = "sine";
+   osc.frequency.setValueAtTime(420, now);
+   osc.frequency.exponentialRampToValueAtTime(560, now + 0.045);
+   gain.gain.setValueAtTime(0.04, now);
+   gain.gain.exponentialRampToValueAtTime(0.001, now + 0.05);
+   osc.connect(gain).connect(audioCtx.destination);
+   osc.start(now); osc.stop(now + 0.055);
+  }else{
+   osc.type = "sine";
+   osc.frequency.setValueAtTime(640, now);
+   osc.frequency.exponentialRampToValueAtTime(240, now + 0.032);
+   gain.gain.setValueAtTime(0.045, now);
+   gain.gain.exponentialRampToValueAtTime(0.001, now + 0.036);
+   osc.connect(gain).connect(audioCtx.destination);
+   osc.start(now); osc.stop(now + 0.04);
+  }
+ }catch(_){}
+}
+document.addEventListener("click",e=>{
+ const btn=e.target.closest("button");
+ if(!btn||btn.disabled)return;
+ if(btn.id==="sendMessage"||btn.id==="aiSend"||btn.id==="publish")playClickSfx("send");
+ else if(btn.classList.contains("liked")||btn.classList.contains("active"))playClickSfx("toggle");
+ else playClickSfx("click");
+});
 
 const el = id => document.getElementById(id);
 const esc = s => String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -841,7 +930,7 @@ function ensureAiLightbox(){
  modal.innerHTML=`
   <div style="position:relative;max-width:min(92vw,960px);max-height:88vh;display:flex;flex-direction:column;gap:10px;align-items:center">
    <button type="button" id="aiLightboxClose" class="secondary" style="align-self:flex-end">Đóng ×</button>
-   <img id="aiLightboxImg" alt="Ảnh phóng to" style="max-width:100%;max-height:78vh;object-fit:contain;border-radius:8px">
+   <img id="aiLightboxImg" alt="Ảnh phóng to" style="max-width:100%;max-height:78vh;object-fit:contain;border-radius:6px">
   </div>`;
  modal.addEventListener("click",(e)=>{
   if(e.target===modal || e.target.id==="aiLightboxClose"){
@@ -865,13 +954,10 @@ document.addEventListener("keydown",e=>{
 function appendGeneratedImage(targetEl, generatedImage){
  if(!generatedImage?.base64 || !generatedImage?.mimeType)return;
  ensureAiLightbox();
-
  const ext=String(generatedImage.mimeType).split("/")[1]?.split("+")[0]||"png";
  const dataUrl=`data:${generatedImage.mimeType};base64,${generatedImage.base64}`;
-
  const box=document.createElement("div");
- box.style.marginTop="8px";
-
+ box.style.marginTop="6px";
  const img=document.createElement("img");
  img.className="ai-gen-image";
  img.src=dataUrl;
@@ -885,13 +971,11 @@ function appendGeneratedImage(targetEl, generatedImage){
    lb.style.display="grid";
   }
  });
-
  const downloadBtn=document.createElement("a");
  downloadBtn.className="ai-download-btn";
  downloadBtn.href=dataUrl;
  downloadBtn.download=`10a2-ai-${Date.now()}.${ext}`;
  downloadBtn.textContent="Tải ảnh xuống";
-
  box.append(img,downloadBtn);
  targetEl.appendChild(box);
 }
@@ -904,16 +988,13 @@ function addAiMessage(role, content, imageUrl=null, generatedImage=null){
  label.className="ai-msg-label";
  label.textContent=role==="user"?"BẠN":"10A2 AI";
  const body=document.createElement("div");
-
  if(role==="assistant" && window.marked && window.DOMPurify){
   body.className="ai-rich";
-
   let clean=String(content??"")
    .replace(/&amp;#x20;|&#x20;|&#32;|&nbsp;|&#160;/gi," ")
    .replace(/&amp;#92;|&#92;/gi,"\\")
    .replace(/\\(?=\s*#{1,6}\s)/g,"")
    .trim();
-
   function normalizeMathParentheses(source){
    let out="";
    for(let i=0;i<source.length;i++){
@@ -937,7 +1018,6 @@ function addAiMessage(role, content, imageUrl=null, generatedImage=null){
    return out;
   }
   clean=normalizeMathParentheses(clean);
-
   const lines=clean.split(/\r?\n/);
   const normalized=[];
   for(let i=0;i<lines.length;i++){
@@ -957,11 +1037,7 @@ function addAiMessage(role, content, imageUrl=null, generatedImage=null){
    normalized.push(lines[i]);
   }
   clean=normalized.join("\n");
-
-  body.innerHTML=DOMPurify.sanitize(
-   marked.parse(clean,{gfm:true,breaks:true})
-  );
-
+  body.innerHTML=DOMPurify.sanitize(marked.parse(clean,{gfm:true,breaks:true}));
   if(window.renderMathInElement){
    renderMathInElement(body,{
     delimiters:[
@@ -977,9 +1053,7 @@ function addAiMessage(role, content, imageUrl=null, generatedImage=null){
  }else{
   body.textContent=content;
  }
-
  item.append(label,body);
-
  if(imageUrl){
   const img=document.createElement("img");
   img.className="ai-msg-image";
@@ -987,11 +1061,9 @@ function addAiMessage(role, content, imageUrl=null, generatedImage=null){
   img.alt="Ảnh bài tập đã gửi";
   item.appendChild(img);
  }
-
  if(generatedImage){
   appendGeneratedImage(item,generatedImage);
  }
-
  box.appendChild(item);
  box.scrollTop=box.scrollHeight;
  return item;
@@ -1220,6 +1292,168 @@ turnstileScript.src="https://challenges.cloudflare.com/turnstile/v0/api.js?rende
 turnstileScript.async=true;turnstileScript.defer=true;turnstileScript.onload=loadTurnstile;
 document.head.appendChild(turnstileScript);
 
+function syncSfxBtn(){
+ const b=el("soundToggle");
+ if(!b)return;
+ b.textContent=sfxEnabled?"SFX: ON":"SFX: OFF";
+ b.classList.toggle("muted",!sfxEnabled);
+}
+syncSfxBtn();
+el("soundToggle")?.addEventListener("click",()=>{
+ sfxEnabled=!sfxEnabled;
+ try{localStorage.setItem("10a2-sfx",sfxEnabled?"on":"off")}catch(_){}
+ syncSfxBtn();
+ if(sfxEnabled)playClickSfx("toggle");
+});
+
+/* Music player state & search (iTunes Search API + direct audio URL) */
+(function(){
+ const audio=el("bgAudioPlayer");
+ let playlist=[];
+ let currentIdx=-1;
+
+ function fmtTime(sec){
+  if(!Number.isFinite(sec)||sec<0)return "0:00";
+  const m=Math.floor(sec/60);
+  const s=Math.floor(sec%60);
+  return m+":"+(s<10?"0":"")+s;
+ }
+
+ function syncPlayerUi(){
+  const item=playlist[currentIdx]||null;
+  el("mpTitle").textContent=item?item.title:"Chưa chọn bài nhạc";
+  el("mpArtist").textContent=item?(item.artist+(item.isPreview?" · Bản nghe thử":"")):"Search nhạc ở tab Nhạc rồi bấm phát";
+  el("mpCover").src=item?.cover||"https://api.dicebear.com/9.x/shapes/svg?seed=10a2-audio";
+  el("mpPlayPause").textContent=audio.paused?"▶":"❚❚";
+  document.querySelectorAll(".music-track").forEach(row=>{
+   const idx=Number(row.dataset.idx);
+   row.classList.toggle("playing",idx===currentIdx);
+   const playBtn=row.querySelector(".track-play-btn");
+   if(playBtn)playBtn.textContent=(idx===currentIdx&&!audio.paused)?"❚❚":"▶";
+  });
+ }
+
+ async function playTrackAt(idx){
+  if(idx<0||idx>=playlist.length)return;
+  currentIdx=idx;
+  const track=playlist[idx];
+  if(!track?.url){notifyToast("Bài này không có link phát trực tiếp.");return;}
+  if(audio.src!==track.url){
+   audio.src=track.url;
+  }
+  try{
+   await audio.play();
+   syncPlayerUi();
+  }catch(err){
+   notifyToast("Không phát được: "+(err.message||"Lỗi trình duyệt"));
+   syncPlayerUi();
+  }
+ }
+
+ function renderSearchResults(){
+  const box=el("musicResults");
+  if(!playlist.length){
+   box.innerHTML='<div class="small">Chưa có kết quả. Thử tìm tên bài hoặc ca sĩ bất kỳ.</div>';
+   return;
+  }
+  box.innerHTML=playlist.map((t,i)=>{
+   const active=i===currentIdx&&!audio.paused;
+   return '<div class="music-track '+(i===currentIdx?'playing':'')+'" data-idx="'+i+'">'+
+    '<img src="'+esc(t.cover||"https://api.dicebear.com/9.x/shapes/svg?seed="+encodeURIComponent(t.title))+'" alt="">'+
+    '<div class="music-track-info"><div class="music-track-title">'+esc(t.title)+'</div><div class="music-track-artist">'+esc(t.artist)+'</div></div>'+
+    '<button type="button" class="secondary track-play-btn" style="min-height:28px;padding:4px 9px">'+(active?'❚❚':'▶')+'</button>'+
+   '</div>';
+  }).join("");
+ }
+
+ async function searchMusic(){
+  const q=el("musicQuery").value.trim();
+  if(!q){el("musicStatus").textContent="Nhập tên bài hát hoặc nghệ sĩ trước.";return;}
+  el("musicStatus").textContent="Đang tìm nhạc…";
+  try{
+   const url="https://itunes.apple.com/search?media=music&entity=song&limit=15&term="+encodeURIComponent(q);
+   const res=await fetch(url);
+   if(!res.ok)throw new Error("HTTP "+res.status);
+   const json=await res.json();
+   const tracks=(json.results||[]).filter(x=>x.previewUrl).map(x=>({
+    title:x.trackName||"Không rõ tên",
+    artist:x.artistName||"Nghệ sĩ",
+    url:x.previewUrl,
+    cover:x.artworkUrl100||"",
+    isPreview:true
+   }));
+   playlist=tracks;
+   currentIdx=-1;
+   renderSearchResults();
+   el("musicStatus").textContent=tracks.length?("Tìm thấy "+tracks.length+" bản nhạc."):"Không tìm thấy bài nào có link phát.";
+  }catch(err){
+   el("musicStatus").textContent="Lỗi tìm nhạc: "+(err.message||"Không kết nối được");
+  }
+ }
+
+ el("musicSearchBtn")?.addEventListener("click",searchMusic);
+ el("musicQuery")?.addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();searchMusic();}});
+ el("musicCustomToggle")?.addEventListener("click",()=>el("musicCustomBox")?.classList.toggle("hidden"));
+ el("customAudioAdd")?.addEventListener("click",()=>{
+  const title=(el("customAudioTitle")?.value||"").trim()||"Custom Track";
+  const url=(el("customAudioUrl")?.value||"").trim();
+  if(!url){notifyToast("Dán link file nhạc trước.");return;}
+  playlist.unshift({title,artist:"Link trực tiếp",url,cover:"",isPreview:false});
+  renderSearchResults();
+  playTrackAt(0);
+ });
+ el("musicResults")?.addEventListener("click",e=>{
+  const btn=e.target.closest(".track-play-btn");
+  const row=e.target.closest(".music-track");
+  if(!btn||!row)return;
+  const idx=Number(row.dataset.idx);
+  if(idx===currentIdx && !audio.paused){
+   audio.pause();
+   syncPlayerUi();
+  }else{
+   playTrackAt(idx);
+  }
+ });
+
+ el("mpPlayPause")?.addEventListener("click",()=>{
+  if(!audio.src){
+   if(playlist.length)playTrackAt(0);
+   else notifyToast("Hãy search nhạc trước nhé.");
+   return;
+  }
+  if(audio.paused)audio.play().catch(()=>{});
+  else audio.pause();
+ });
+ el("mpPrev")?.addEventListener("click",()=>{
+  if(!playlist.length)return;
+  playTrackAt(currentIdx<=0?playlist.length-1:currentIdx-1);
+ });
+ el("mpNext")?.addEventListener("click",()=>{
+  if(!playlist.length)return;
+  playTrackAt((currentIdx+1)%playlist.length);
+ });
+ el("mpVol")?.addEventListener("input",e=>{audio.volume=Number(e.target.value);});
+ el("mpSeek")?.addEventListener("input",e=>{
+  if(Number.isFinite(audio.duration)&&audio.duration>0){
+   audio.currentTime=(Number(e.target.value)/100)*audio.duration;
+  }
+ });
+ audio.volume=0.7;
+ audio.addEventListener("play",syncPlayerUi);
+ audio.addEventListener("pause",syncPlayerUi);
+ audio.addEventListener("ended",()=>{
+  if(playlist.length>1)playTrackAt((currentIdx+1)%playlist.length);
+  else syncPlayerUi();
+ });
+ audio.addEventListener("timeupdate",()=>{
+  el("mpCurTime").textContent=fmtTime(audio.currentTime);
+  el("mpDurTime").textContent=fmtTime(audio.duration);
+  if(Number.isFinite(audio.duration)&&audio.duration>0){
+   el("mpSeek").value=String((audio.currentTime/audio.duration)*100);
+  }
+ });
+})();
+
 el("editProfileToggle").addEventListener("click",()=>{
  const editor=el("profileEditor");
  el("editorAvatarPreview").src=el("myAvatar").src;
@@ -1262,22 +1496,6 @@ function renderTimetable(day){
  el("scheduleContent").innerHTML='<div class="schedule-grid">'+part("Buổi sáng",data.morning)+part("Buổi chiều",data.afternoon)+'</div>';
 }
 renderTimetable("Thứ 2");
-
-const savedTheme=localStorage.getItem("10a2-theme");if(savedTheme==="light")document.body.classList.add("light");
-function syncThemeButton(){
- const light=document.body.classList.contains("light"),button=el("themeToggle");
- button.textContent=light?"🌙":"☀️";
- button.setAttribute("aria-pressed",String(light));
- button.title=light?"Chế độ tối":"Chế độ sáng";
- button.setAttribute("aria-label",button.title);
-}
-syncThemeButton();
-el("themeToggle").onclick=()=>{
- document.body.classList.toggle("light");
- const light=document.body.classList.contains("light");
- try{localStorage.setItem("10a2-theme",light?"light":"dark")}catch(error){console.warn("Không lưu được giao diện:",error)}
- syncThemeButton();
-};
 
 async function ensureProfile(user){
  if(!user)return;
@@ -1342,7 +1560,7 @@ async function loadFeed(){
   const owner=currentUser&&p.user_id===currentUser.id;
   const canManage=owner||(currentUser&&adminIds.has(currentUser.id));
   const badgeLabels=[];if(adminIds.has(p.user_id))badgeLabels.push("Admin");if((badgePostCounts.get(p.user_id)||0)>=10)badgeLabels.push("Đăng nhiều");if((badgeLikeCounts.get(p.user_id)||0)>=20)badgeLabels.push("Nhiều tim");
-  return '<article class="post" id="post-'+p.id+'"><div class="post-head"><span><button class="profile-link" type="button" onclick="openProfile(\''+p.user_id+'\')">'+esc(owner?'Bạn':(names.get(p.user_id)||'Thành viên'))+'</button>'+(badgeLabels.length?'<span class="tool-badges">'+badgeLabels.map(x=>'<span class="tool-badge">'+x+'</span>').join('')+'</span>':'')+'</span><span class="mono">'+new Date(p.created_at).toLocaleString('vi-VN')+'</span></div><p>'+esc(p.content)+'</p>'+(p.image_url?mediaMarkup(p.image_url):'')+'<div class="actions"><button class="secondary '+(mine?'liked':'')+'" type="button" onclick="toggleLike(\''+p.id+'\')">'+(mine?'♥':'♡')+' '+count+'</button><button class="secondary" type="button" onclick="toggleBookmark(\''+p.id+'\')">'+(saved?'Đã lưu':'Lưu')+'</button><button class="secondary" type="button" onclick="reportPost(\''+p.id+'\')">Báo cáo</button>'+(owner?'<button class="secondary" type="button" onclick="editPost(\''+p.id+'\')">Sửa</button>':'')+(canManage?'<button class="danger" type="button" onclick="deletePost(\''+p.id+'\')">Xóa</button>':'')+'</div><div id="edit-'+p.id+'" class="edit-box hidden"><textarea id="edit-text-'+p.id+'" maxlength="3000">'+esc(p.content)+'</textarea><label>Đổi ảnh (tùy chọn): <input id="edit-image-'+p.id+'" type="file" accept="image/jpeg,image/png,image/webp,image/gif"></label>'+(p.image_url?'<label><input id="remove-image-'+p.id+'" type="checkbox" style="width:auto;margin-right:6px">Xóa ảnh hiện tại</label>':'')+'<div class="actions"><button type="button" onclick="saveEditPost(\''+p.id+'\')">Lưu</button><button class="secondary" type="button" onclick="cancelEdit(\''+p.id+'\')">Hủy</button></div></div><div style="margin-top:10px">'+cs.map(c=>'<div class="comment"><b><button class="profile-link" type="button" onclick="openProfile(\''+c.user_id+'\')">'+esc(c.user_id===currentUser?.id?'Bạn':(names.get(c.user_id)||'Thành viên'))+'</button>:</b> '+esc(c.content)+(currentUser&&(c.user_id===currentUser.id||adminIds.has(currentUser.id))?'<button class="comment-delete" type="button" onclick="deleteComment(\''+c.id+'\')" title="Xóa bình luận">×</button>':'')+'</div>').join('')+'</div>'+(currentUser?'<div class="row" style="margin-top:8px"><input id="c-'+p.id+'" placeholder="Bình luận…"><button class="secondary" type="button" style="flex:0 0 auto" onclick="addComment(\''+p.id+'\')">Gửi</button></div>':'')+'</article>';
+  return '<article class="post" id="post-'+p.id+'"><div class="post-head"><span><button class="profile-link" type="button" onclick="openProfile(\''+p.user_id+'\')">'+esc(owner?'Bạn':(names.get(p.user_id)||'Thành viên'))+'</button>'+(badgeLabels.length?'<span class="tool-badges">'+badgeLabels.map(x=>'<span class="tool-badge">'+x+'</span>').join('')+'</span>':'')+'</span><span class="mono">'+new Date(p.created_at).toLocaleString('vi-VN')+'</span></div><p>'+esc(p.content)+'</p>'+(p.image_url?mediaMarkup(p.image_url):'')+'<div class="actions"><button class="secondary '+(mine?'liked':'')+'" type="button" onclick="toggleLike(\''+p.id+'\')">'+(mine?'♥':'♡')+' '+count+'</button><button class="secondary" type="button" onclick="toggleBookmark(\''+p.id+'\')">'+(saved?'Đã lưu':'Lưu')+'</button><button class="secondary" type="button" onclick="reportPost(\''+p.id+'\')">Báo cáo</button>'+(owner?'<button class="secondary" type="button" onclick="editPost(\''+p.id+'\')">Sửa</button>':'')+(canManage?'<button class="danger" type="button" onclick="deletePost(\''+p.id+'\')">Xóa</button>':'')+'</div><div id="edit-'+p.id+'" class="edit-box hidden"><textarea id="edit-text-'+p.id+'" maxlength="3000">'+esc(p.content)+'</textarea><label>Đổi ảnh (tùy chọn): <input id="edit-image-'+p.id+'" type="file" accept="image/jpeg,image/png,image/webp,image/gif"></label>'+(p.image_url?'<label><input id="remove-image-'+p.id+'" type="checkbox" style="width:auto;margin-right:6px">Xóa ảnh hiện tại</label>':'')+'<div class="actions"><button type="button" onclick="saveEditPost(\''+p.id+'\')">Lưu</button><button class="secondary" type="button" onclick="cancelEdit(\''+p.id+'\')">Hủy</button></div></div><div style="margin-top:8px">'+cs.map(c=>'<div class="comment"><b><button class="profile-link" type="button" onclick="openProfile(\''+c.user_id+'\')">'+esc(c.user_id===currentUser?.id?'Bạn':(names.get(c.user_id)||'Thành viên'))+'</button>:</b> '+esc(c.content)+(currentUser&&(c.user_id===currentUser.id||adminIds.has(currentUser.id))?'<button class="comment-delete" type="button" onclick="deleteComment(\''+c.id+'\')" title="Xóa bình luận">×</button>':'')+'</div>').join('')+'</div>'+(currentUser?'<div class="row" style="margin-top:6px"><input id="c-'+p.id+'" placeholder="Bình luận…"><button class="secondary" type="button" style="flex:0 0 auto" onclick="addComment(\''+p.id+'\')">Gửi</button></div>':'')+'</article>';
  }).join("");
 }
 
@@ -1657,6 +1875,7 @@ function ensureDmBroadcast(){
  async function pane(name){
   document.querySelectorAll(".tool-pane").forEach(x=>x.classList.add("hidden"));
   el("tool-"+name)?.classList.remove("hidden");
+  if(name==="music")return;
   if(!needLogin())return;
   if(name==="notifications")loadNotifications();
   if(name==="messages"){
@@ -1749,12 +1968,10 @@ function ensureDmBroadcast(){
    }
   }
   syncSelectOptions(dmOrderIds);
-
   const activePeer=el("messageMember")?.value||"";
   const presenceState=presenceChannel?.presenceState?.()||{};
   const onlineIds=new Set(Object.values(presenceState).flat().map(item=>item.user_id).filter(Boolean));
   const byId=new Map(dmMembersCache.map(m=>[m.user_id,m]));
-
   const currentChips=[...bar.querySelectorAll("[data-dm-peer]")];
   const needsFullBuild=forceRebuild||currentChips.length!==dmOrderIds.length||currentChips.some((btn,idx)=>btn.getAttribute("data-dm-peer")!==dmOrderIds[idx]);
 
@@ -1766,7 +1983,7 @@ function ensureDmBroadcast(){
     const name=p.display_name||"Thành viên";
     const avatar=p.avatar_url||"https://api.dicebear.com/9.x/initials/svg?seed="+encodeURIComponent(name);
     const unread=dmUnreadByPeer.get(id)||0;
-    const preview=dmLastPreviewByPeer.get(id)?.text||(onlineIds.has(id)?"Đang online":"Chưa nhắn");
+    const preview=dmLastPreviewByPeer.get(id)?.text||(onlineIds.has(id)?"Online":"Offline");
     const isActive=activePeer===id;
     const isOnline=onlineIds.has(id);
     return '<button type="button" class="dm-peer-chip '+(isActive?'active ':'')+(unread>0?'has-unread':'')+'" data-dm-peer="'+escTool(id)+'" title="'+escTool(name)+' · '+escTool(preview)+'">'+
@@ -1785,20 +2002,16 @@ function ensureDmBroadcast(){
    if(!p)continue;
    const name=p.display_name||"Thành viên";
    const unread=dmUnreadByPeer.get(id)||0;
-   const preview=dmLastPreviewByPeer.get(id)?.text||(onlineIds.has(id)?"Đang online":"Chưa nhắn");
+   const preview=dmLastPreviewByPeer.get(id)?.text||(onlineIds.has(id)?"Online":"Offline");
    const isActive=activePeer===id;
    const isOnline=onlineIds.has(id);
-
    chip.classList.toggle("active",isActive);
    chip.classList.toggle("has-unread",unread>0);
    chip.title=name+" · "+preview;
-
    const dot=chip.querySelector(".dm-peer-dot");
    if(dot)dot.classList.toggle("online",isOnline);
-
    const sub=chip.querySelector(".dm-peer-sub");
    if(sub&&sub.textContent!==preview)sub.textContent=preview;
-
    const badge=chip.querySelector(".dm-peer-badge");
    if(badge){
     if(unread>0){
@@ -1846,14 +2059,12 @@ function ensureDmBroadcast(){
   const incomingHint=opts.incomingHint||null;
   const shouldReorder=!!opts.reorder;
   const force=!!opts.force;
-
   if(!dmMembersCache.length||el("messageMember")?.dataset.loadedFor!==currentUser.id||force){
    const {data:members,error:mErr}=await db.from("profiles").select("user_id,display_name,avatar_url").neq("user_id",currentUser.id).order("display_name");
    if(mErr){console.warn("DM members:",mErr.message);return}
    dmMembersCache=members||[];
    if(el("messageMember"))el("messageMember").dataset.loadedFor=currentUser.id;
   }
-
   const {data:rows,error}=await db
    .from("direct_messages")
    .select("id,sender_id,recipient_id,content,created_at,read_at")
@@ -1876,18 +2087,11 @@ function ensureDmBroadcast(){
     totalUnread++;
    }
   }
-
-  const sig=JSON.stringify({
-   u:[...unreadMap.entries()],
-   l:[...lastMap.entries()],
-   t:totalUnread
-  });
+  const sig=JSON.stringify({u:[...unreadMap.entries()],l:[...lastMap.entries()],t:totalUnread});
   const dataChanged=sig!==lastContactsSignature;
   lastContactsSignature=sig;
-
   dmUnreadByPeer=unreadMap;
   dmLastPreviewByPeer=lastMap;
-
   const badge=el("dmUnreadCount");
   if(badge)badge.textContent=totalUnread?String(totalUnread):"";
 
@@ -1906,7 +2110,6 @@ function ensureDmBroadcast(){
     toast(senderName+": "+String(preview).slice(0,80));
    }
   }
-
   if(shouldReorder||force||dataChanged||!dmOrderIds.length){
    renderRecipientBar(shouldReorder||force);
   }
@@ -1925,7 +2128,6 @@ function ensureDmBroadcast(){
   const box=el("messageList");
   const version=++messageRenderVersion;
   selectedChat=peer;
-
   if(!peer){
    box.dataset.initialized="";
    box.dataset.peer="";
@@ -1936,14 +2138,12 @@ function ensureDmBroadcast(){
    renderRecipientBar(false);
    return;
   }
-
   const peerChanged=box.dataset.peer!==peer;
   const memberObj=dmMembersCache.find(m=>m.user_id===peer);
   const rawOpt=memberObj?.display_name||el("messageMember").selectedOptions[0]?.textContent||"thành viên";
   const peerName=rawOpt.replace(/\s*\(\d+\s*tin mới\)$/,"");
   el("dmConversationTitle").textContent="Chat với "+peerName;
   el("dmConversationSubtitle").textContent="Tin nhắn riêng · Gửi được cả khi offline";
-
   if(peerChanged){
    renderRecipientBar(false);
    box.dataset.initialized="";
@@ -1951,7 +2151,6 @@ function ensureDmBroadcast(){
    box.scrollTop=0;
    box.innerHTML='<div class="dm-empty"><b>Đang tải…</b><small>Đang mở đoạn chat với '+escTool(peerName)+'.</small></div>';
   }
-
   const filter="and(sender_id.eq."+currentUser.id+",recipient_id.eq."+peer+"),and(sender_id.eq."+peer+",recipient_id.eq."+currentUser.id+")";
   const {data,error}=await db
    .from("direct_messages")
@@ -1959,31 +2158,24 @@ function ensureDmBroadcast(){
    .or(filter)
    .order("created_at",{ascending:true})
    .limit(150);
-
   if(version!==messageRenderVersion||peer!==el("messageMember").value)return;
   if(error){box.textContent="Lỗi tải tin nhắn: "+error.message;return}
-
   const ids=[...new Set((data||[]).map(m=>m.sender_id))];
   const {data:people,error:peopleError}=ids.length
    ?await db.from("profiles").select("user_id,display_name,avatar_url").in("user_id",ids)
    :{data:[],error:null};
   if(version!==messageRenderVersion||peer!==el("messageMember").value)return;
   if(peopleError)console.warn(peopleError.message);
-
   const map=new Map((people||[]).map(p=>[p.user_id,p]));
-
   if(!(data||[]).length){
    box.innerHTML='<div class="dm-empty"><b>Chưa có tin nhắn</b><small>Gửi tin đầu tiên cho '+escTool(peerName)+'.</small></div>';
    box.dataset.initialized="1";
    return;
   }
-
   box.querySelector(".dm-empty")?.remove();
-
   const existingIds=new Set([...box.querySelectorAll(".dm-row[data-msg-id]")].map(row=>String(row.dataset.msgId)));
   const nearBottom=box.scrollHeight-box.scrollTop-box.clientHeight<110;
   let appended=false;
-
   for(const m of data){
    const person=map.get(m.sender_id)||{};
    const name=person.display_name||(m.sender_id===currentUser.id?"Bạn":"Thành viên");
@@ -1991,16 +2183,13 @@ function ensureDmBroadcast(){
    const avatar=person.avatar_url||"https://api.dicebear.com/9.x/initials/svg?seed="+encodeURIComponent(name);
    const metaText=stamp(m.created_at)+(mine&&m.read_at?" · Đã xem":"");
    const existingRow=box.querySelector('.dm-row[data-msg-id="'+CSS.escape(String(m.id))+'"]');
-
    if(existingRow){
     const metaEl=existingRow.querySelector(".dm-content small");
     if(metaEl&&metaEl.textContent!==metaText)metaEl.textContent=metaText;
     continue;
    }
-
    if(existingIds.has(String(m.id)))continue;
    existingIds.add(String(m.id));
-
    const row=document.createElement("div");
    row.className="dm-row "+(mine?"mine":"");
    row.dataset.msgId=String(m.id);
@@ -2014,12 +2203,10 @@ function ensureDmBroadcast(){
    box.appendChild(row);
    appended=true;
   }
-
   if(appended&&(nearBottom||!box.dataset.initialized)){
    box.scrollTop=box.scrollHeight;
   }
   box.dataset.initialized="1";
-
   const unread=(data||[]).filter(m=>m.recipient_id===currentUser.id&&!m.read_at);
   if(unread.length){
    const {error:readError}=await db
