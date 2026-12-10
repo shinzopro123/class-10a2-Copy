@@ -856,6 +856,18 @@ document.getElementById("aiFileInput").addEventListener("change",event=>{
  document.getElementById("aiStatus").textContent="Đã chọn ảnh. Bạn có thể nhập câu hỏi rồi gửi.";
 });
 document.getElementById("aiRemoveImage").addEventListener("click",clearAiImage);
+function isImageRequestText(text, hasPreviousImage) {
+ const clean = String(text || "").trim();
+ if (!clean) return false;
+ if (/^(?:\/img|\/anh|\/ve|tạo ảnh|tao anh|vẽ ảnh|ve anh|tạo hình|tao hinh|chỉnh sửa|chinh sua|sửa ảnh|sua anh)\b/i.test(clean)) {
+  return true;
+ }
+ if (hasPreviousImage && /^(?:đeo|deo|thêm|them|đổi|doi|cho nó|cho no|sửa|sua|gắn|gan)\b/i.test(clean)) {
+  return true;
+ }
+ return false;
+}
+
 function getImagePromptFromMessage(message){
  let text=String(message||"").trim();
  text=text.replace(/^\/(?:img|anh|ve)\s*/i,"");
@@ -909,7 +921,7 @@ async function sendAiMessage(){
  if((!message&&!file)||aiBusy)return;
  if(!currentUser){status.textContent="Bạn cần đăng nhập để sử dụng 10A2 AI.";return;}
  const startsImageCommand=/^(?:\/img\b|\/anh\b|\/ve\b|(?:hãy\s+)?(?:tạo|tao|vẽ|ve)\s+)/i.test(message);
- const isImageEdit=!!lastImagePrompt&&!!lastGeneratedImage&&!file&&!startsImageCommand&&( /^(?:(?:hãy|hay)\s+)?(?:(?:đổi|doi|chỉnh|chinh|sửa|sua|thay|biến|bien|xóa|xoa|xoá|thêm|them|làm|lam|make|turn)\s+|(?:đeo|deo|mặc|mac|đội|doi|cầm|cam|thêm|them)\s+.+?\s+(?:cho|vào|vao)\s+)/i.test(message) || /^(?:cho|làm\s+cho|lam\s+cho)\s+.+?\s+(?:màu|mau)\s+/i.test(message) || /^(?:(?:hãy|hay)\s+)?cho\s+(?:nó|no|con\s+\S+|nhân\s+vật|nhan\s+vat)\s+(?:đeo|deo|mặc|mac|đội|doi|cầm|cam|thêm|them|có|co)\s+/i.test(message) );
+ const isImageEdit=!!lastGeneratedImage&&!file&&!startsImageCommand&&isImageRequestText(message,true);
  const wantsImage=startsImageCommand||isImageEdit;
  const imagePromptForThisTurn=startsImageCommand?getImagePromptFromMessage(message):(isImageEdit?mergeImageEditPrompt(lastImagePrompt,message):"");
  // Giữ nguyên câu lệnh chỉnh sửa; backend sẽ phân biệt với lệnh tạo ảnh.
