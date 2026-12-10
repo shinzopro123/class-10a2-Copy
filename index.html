@@ -643,7 +643,8 @@ const SUPABASE_URL = "https://jblvxgkfxsyxudtkhbce.supabase.co";
 const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_tRznRHqQpFi-r4DhQmAIEw_G5niMnLl";
 const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
 let currentUser = null, adminIds = new Set();
-let aiHistory = [], aiBusy = false, aiSelectedFile = null, aiPreviewUrl = null, lastImagePrompt = "", lastGeneratedImage = null;
+let aiHistory = [], aiBusy = false, aiSelectedFile = null, aiPreviewUrl = null;
+let lastImagePrompt = "", lastGeneratedImage = null, appliedImageEdits = [], pendingImageEdit = null;
 
 function ensureAiLightbox(){
  if(document.getElementById("aiLightbox"))return;
@@ -829,21 +830,28 @@ document.getElementById("aiFileInput").addEventListener("change",event=>{
  document.getElementById("aiStatus").textContent="Đã chọn ảnh. Bạn có thể nhập câu hỏi rồi gửi.";
 });
 document.getElementById("aiRemoveImage").addEventListener("click",clearAiImage);
-function isImageRequestText(text, hasPreviousImage) {
- const clean = String(text || "").trim();
- if (!clean) return false;
- if (/^(?:\/img|\/anh|\/ve|tạo ảnh|tao anh|vẽ ảnh|ve anh|tạo hình|tao hinh|chỉnh sửa|chinh sua|sửa ảnh|sua anh)\b/i.test(clean)) {
+
+function isFollowUpConfirm(text){
+ return /^(?:ok+|okay|oke|đồng ý|dong y|làm đi|lam di|làm luôn|lam luon|làm ngay|lam ngay|nhanh lên|nhanh len|vẽ đi|ve di|sửa đi|sua di|tiếp đi|tiep di)[.!?]*$/i.test(String(text||"").trim());
+}
+function isImageRequestText(text, hasPreviousImage){
+ const clean=String(text||"").trim();
+ if(!clean)return false;
+ if(/^(?:\/img|\/anh|\/ve|tạo ảnh|tao anh|vẽ ảnh|ve anh|tạo hình|tao hinh|chỉnh sửa|chinh sua|sửa ảnh|sua anh)\b/i.test(clean)){
   return true;
  }
- if (hasPreviousImage && /^(?:đeo|deo|thêm|them|đổi|doi|cho nó|cho no|sửa|sua|gắn|gan|thay)\b/i.test(clean)) {
+ if(hasPreviousImage && /^(?:đeo|deo|đội|doi|thêm|them|đổi|cho nó|cho no|sửa|sua|gắn|gan|thay|mặc|mac|cầm|cam)\b/i.test(clean)){
   return true;
  }
  return false;
 }
-function normalizeEditInstructionForBackend(text){
+function normalizeEditInstructionForBackend(text, editsList=[]){
  const clean=String(text||"").trim();
- if(/^(?:chỉnh sửa|chinh sua|sửa ảnh|sua anh|đổi|chỉnh|sửa|thay|biến|bien|xóa|xoá|thêm|làm|make|turn)\b/i.test(clean))return clean;
- return "Chỉnh sửa ảnh: "+clean;
+ const historyNote=editsList.length>0?`Các chi tiết/phụ kiện đã có trước đó cần giữ lại: ${editsList.join(", ")}. `:"";
+ if(/^(?:chỉnh sửa|chinh sua|sửa ảnh|sua anh|đổi|chỉnh|sửa|thay|biến|bien|xóa|xoá|thêm|làm|make|turn)\b/i.test(clean)){
+  return `${historyNote}Chỉnh sửa ảnh: ${clean}`;
+ }
+ return `${historyNote}Chỉnh sửa ảnh: ${clean}`;
 }
 function getImagePromptFromMessage(message){
  let text=String(message||"").trim();
@@ -896,10 +904,13 @@ async function sendAiMessage(){
  if((!message&&!file)||aiBusy)return;
  if(!currentUser){status.textContent="Bạn cần đăng nhập để sử dụng 10A2 AI.";return;}
  const startsImageCommand=/^(?:\/img\b|\/anh\b|\/ve\b|(?:hãy\s+)?(?:tạo|tao|vẽ|ve)\s+)/i.test(message);
- const isImageEdit=!!lastGeneratedImage&&!file&&!startsImageCommand&&isImageRequestText(message,true);
+ const directEdit=!!lastGeneratedImage&&!file&&!startsImageCommand&&isImageRequestText(message,true);
+ const confirmedPendingEdit=!!lastGeneratedImage&&!file&&!startsImageCommand&&!!pendingImageEdit&&isFollowUpConfirm(message);
+ const isImageEdit=directEdit||confirmedPendingEdit;
  const wantsImage=startsImageCommand||isImageEdit;
- const imagePromptForThisTurn=startsImageCommand?getImagePromptFromMessage(message):(isImageEdit?mergeImageEditPrompt(lastImagePrompt,message):"");
- const requestMessage=isImageEdit?normalizeEditInstructionForBackend(message):message;
+ const activeEditText=directEdit?message:(confirmedPendingEdit?pendingImageEdit:"");
+ const imagePromptForThisTurn=startsImageCommand?getImagePromptFromMessage(message):(isImageEdit?mergeImageEditPrompt(lastImagePrompt,activeEditText):"");
+ const requestMessage=isImageEdit?normalizeEditInstructionForBackend(activeEditText,appliedImageEdits):message;
  aiBusy=true;button.disabled=true;input.disabled=true;
  status.textContent=wantsImage?"10A2 AI đang tạo/chỉnh sửa hình ảnh…":(file?"Đang xử lý ảnh bài tập…":"10A2 AI đang suy nghĩ…");
  let imagePayload=null,imagePreview=null,editImagePayload=null;
@@ -914,7 +925,15 @@ async function sendAiMessage(){
   const generatedImage=data?.image?.base64&&data?.image?.mimeType?data.image:null;
   const reply=String(data?.reply||"").trim()||(generatedImage?"Ảnh của bạn đã sẵn sàng! Bấm vào ảnh để xem rõ hơn hoặc bấm tải về nhé.":"");
   if(!reply&&!generatedImage)throw new Error(data?.error||"AI chưa trả về câu trả lời.");
-  if(generatedImage){lastImagePrompt=imagePromptForThisTurn;lastGeneratedImage=generatedImage;}
+  if(generatedImage){
+   lastImagePrompt=imagePromptForThisTurn;
+   lastGeneratedImage=generatedImage;
+   pendingImageEdit=null;
+   if(startsImageCommand)appliedImageEdits=[imagePromptForThisTurn].filter(Boolean);
+   else if(isImageEdit&&activeEditText)appliedImageEdits.push(activeEditText);
+  }else if(lastGeneratedImage&&!file&&!startsImageCommand&&/^(?:đeo|deo|đội|doi|thêm|them|đổi|cho nó|cho no|sửa|sua|gắn|gan|thay|mặc|mac|cầm|cam)\b/i.test(message)){
+   pendingImageEdit=message;
+  }
   aiHistory.push({role:"user",content:message||(file?"[Đã gửi ảnh bài tập]":"")},{role:"model",content:reply||(generatedImage?"[Đã tạo ảnh]":"")});
   addAiMessage("assistant",reply,null,generatedImage);
   status.textContent="Đã trả lời. Bạn có thể gửi tiếp câu hỏi hoặc ảnh khác.";
@@ -928,7 +947,8 @@ async function sendAiMessage(){
 document.getElementById("aiSend").addEventListener("click",sendAiMessage);
 document.getElementById("aiInput").addEventListener("keydown",event=>{if(event.key==="Enter"&&!event.shiftKey){event.preventDefault();sendAiMessage();}});
 document.getElementById("clearAiChat").addEventListener("click",()=>{
- aiHistory=[];lastImagePrompt="";lastGeneratedImage=null;clearAiImage();const box=document.getElementById("aiMessages");box.innerHTML="";
+ aiHistory=[];lastImagePrompt="";lastGeneratedImage=null;appliedImageEdits=[];pendingImageEdit=null;clearAiImage();
+ const box=document.getElementById("aiMessages");box.innerHTML="";
  addAiMessage("assistant","Chào bạn! Mình là trợ lý AI của 10A2. Hôm nay mình có thể giúp gì cho bạn? ✨");
  document.getElementById("aiStatus").textContent="Đã bắt đầu cuộc trò chuyện mới.";
 });
@@ -1331,8 +1351,7 @@ el("publish").onclick=async()=>{
  el("publish").disabled=true;message("postStatus","Đang đăng bài...");
  let image_url=null;
  if(file){
-  const ext=file.name.split(".").pop().toLowerCase();
-  const path=currentUser.id+"/"+Date.now()+"-"+crypto.randomUUID()+"."+ext;
+  const ext=file.name.split(".").pop().toLowerCase(),path=currentUser.id+"/"+Date.now()+"-"+crypto.randomUUID()+"."+ext;
   const {error:uploadError}=await db.storage.from("post-images").upload(path,file,{contentType:file.type,upsert:false});
   if(uploadError){el("publish").disabled=false;message("postStatus","Tải ảnh thất bại: "+uploadError.message);return}
   image_url=db.storage.from("post-images").getPublicUrl(path).data.publicUrl;
