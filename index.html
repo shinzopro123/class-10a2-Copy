@@ -684,13 +684,17 @@ footer{
  .profile-field-wide{grid-column:1}
 }
 
-/* YouTube player layout */
-.youtube-mini-player{padding:8px 12px}
-.youtube-mini-inner{width:min(1160px,calc(100% - 24px));margin:0 auto;display:grid;grid-template-columns:minmax(150px,.7fr) minmax(260px,1.3fr);gap:12px;align-items:center}
-.youtube-frame-wrap{position:relative;width:100%;aspect-ratio:16/9;max-height:150px;background:#000;border:1px solid var(--line-hi);border-radius:4px;overflow:hidden}
+/* Spotify-inspired in-page player; no fixed YouTube bar covering the site */
+.spotify-player-card{display:flex;align-items:center;justify-content:space-between;gap:18px;margin:18px 0 8px;padding:16px;border:1px solid var(--line-hi);border-radius:14px;background:linear-gradient(120deg,#101b17,#171426 65%,#10131b);box-shadow:0 12px 32px #0003}
+.spotify-player-copy{min-width:0;flex:1}
+.spotify-eyebrow{font-size:10px;letter-spacing:2px;color:#1ed760;font-weight:800;margin-bottom:9px}
+.spotify-player-copy .mp-title{font-size:16px;font-weight:750;white-space:normal;overflow-wrap:anywhere;margin-bottom:5px}
+.spotify-player-copy .mp-sub{font-size:12px;color:var(--muted)}
+.spotify-note{font-size:11px;color:var(--muted);margin-top:14px}
+.youtube-frame-wrap{position:relative;width:200px;height:200px;flex:0 0 200px;background:#000;border:1px solid var(--line-hi);border-radius:10px;overflow:hidden}
 .youtube-frame-wrap iframe{display:none;width:100%;height:100%;border:0}
 .youtube-empty{height:100%;display:grid;place-items:center;padding:10px;text-align:center;color:var(--muted);font-size:11px}
-@media(max-width:650px){body{padding-bottom:190px}.youtube-mini-inner{grid-template-columns:1fr;gap:5px}.youtube-mini-player{padding:6px 10px}.youtube-frame-wrap{max-height:112px;max-width:200px;margin:0 auto}.youtube-mini-inner>.mp-meta{text-align:center}}
+@media(max-width:600px){.spotify-player-card{align-items:stretch;flex-direction:column}.youtube-frame-wrap{width:200px;height:200px;flex-basis:200px;align-self:center}.spotify-player-copy{text-align:center}}
 </style>
 </head>
 <body>
@@ -766,6 +770,10 @@ footer{
   <div class="music-search-box"><input id="musicQuery" type="search" placeholder="Nhập tên bài hát hoặc nghệ sĩ…"><button type="button" id="musicSearchBtn">Tìm nhạc</button></div>
   <div class="status" id="musicStatus">Nhập tên bài hát hoặc nghệ sĩ để tìm.</div>
   <div id="musicResults" class="tool-list" aria-live="polite"></div>
+  <section class="spotify-player-card" id="miniPlayer" aria-label="Trình phát nhạc">
+   <div class="spotify-player-copy"><div class="spotify-eyebrow">NOW PLAYING</div><div id="mpTitle" class="mp-title">Chưa chọn bài nhạc</div><div id="mpArtist" class="mp-sub">YouTube Music · 10A2</div><div class="spotify-note">Chọn một kết quả phía trên để bắt đầu nghe.</div></div>
+   <div class="youtube-frame-wrap"><div class="youtube-empty" id="youtubeEmpty">Chưa phát bài nào</div><iframe id="youtubeMusicFrame" title="YouTube music player" allow="autoplay; encrypted-media; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></div>
+  </section>
  </div>
 
  <div class="tool-pane hidden" id="tool-ai">
@@ -813,12 +821,7 @@ footer{
 
 <div id="communityToast" class="tool-toast" role="status" aria-live="polite"></div>
 
-<div class="mini-player youtube-mini-player" id="miniPlayer" aria-label="Trình phát YouTube">
- <div class="youtube-mini-inner">
-  <div class="mp-meta"><div id="mpTitle" class="mp-title">Chưa chọn bài nhạc</div><div id="mpArtist" class="mp-sub">YouTube · Phát toàn bộ video</div></div>
-  <div class="youtube-frame-wrap"><div class="youtube-empty" id="youtubeEmpty">Chọn bài hát trên YouTube rồi dán link để phát.</div><iframe id="youtubeMusicFrame" title="YouTube music player" allow="autoplay; encrypted-media; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></div>
- </div>
-</div>
+
 
 <footer>
  <span class="mono">10A2 // GVCN: TRẦN THỊ PHƯƠNG THẢO</span>
