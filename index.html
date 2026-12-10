@@ -401,6 +401,34 @@ body.light .profile-cover,body.light .public-profile-cover{border-color:#dfe3ef}
 body.light .dm-panel .online-presence{color:#16734f!important;background:#e9f8f0!important;border-color:#bce8d0!important}
 body.light .ai-attach{color:#393451!important;background:#f5f3ff!important;border-color:#dcd8ef!important}
 
+
+/* AMBIENT COLOR MOTION IN BOTH THEMES + THEME-AWARE 10A2 WORDMARK */
+body{background-size:220% 220%!important;animation:ambientBackground 28s ease-in-out infinite alternate!important}
+.color-flow{opacity:.78!important;transition:opacity .6s ease}
+.color-blob{width:42vw;height:42vw;min-width:260px;min-height:260px;filter:blur(92px);opacity:.2;animation:blobDrift 30s ease-in-out infinite alternate!important}
+.blob-a{animation-duration:27s!important}.blob-b{animation-duration:34s!important}.blob-c{animation-duration:31s!important}.blob-d{animation-duration:37s!important}
+.site-header h1,header h1{transition:filter .5s ease,text-shadow .5s ease,background .5s ease}
+.site-header h1:hover,header h1:hover{filter:brightness(1.12);text-shadow:0 8px 38px #9b8cff55}
+body.light{background-size:220% 220%!important;animation:ambientBackground 30s ease-in-out infinite alternate!important}
+body.light .color-flow{opacity:.72!important}
+body.light .color-blob{opacity:.28;filter:blur(100px)}
+body.light .blob-a{background:#9d8bff}
+body.light .blob-b{background:#70c9ed}
+body.light .blob-c{background:#e3a8d7}
+body.light .blob-d{background:#8eacee}
+body.light .site-header h1,body.light header h1{
+ background:linear-gradient(110deg,#4936a8 0%,#7054d4 42%,#1686b2 78%,#4936a8 100%)!important;
+ background-size:220% 220%!important;background-clip:text!important;-webkit-background-clip:text!important;
+ color:transparent!important;-webkit-text-fill-color:transparent!important;
+ text-shadow:0 7px 28px rgba(104,82,199,.16)!important;
+ animation:logoGradientFlow 9s ease-in-out infinite alternate;
+}
+@keyframes logoGradientFlow{0%{background-position:0% 50%}100%{background-position:100% 50%}}
+@media(prefers-reduced-motion:reduce){
+ body,body.light{animation:none!important}.color-blob{animation:none!important}
+ body.light .site-header h1,body.light header h1{animation:none!important}
+}
+
 </style>
 <script>
 (function(){
