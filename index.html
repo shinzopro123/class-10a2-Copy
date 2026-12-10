@@ -942,7 +942,7 @@ const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
 let currentUser = null, adminIds = new Set();
 let aiHistory = [], aiBusy = false, aiSelectedFile = null, aiPreviewUrl = null;
 let lastImagePrompt = "", lastGeneratedImage = null, appliedImageEdits = [], pendingImageEdit = null;
-let liveChannel = null, feedReloadQueued = false, presenceChannel = null;
+let liveChannel = null, feedReloadQueued = false, presenceChannel = null, dmBroadcastChannel = null;
 
 const el = id => document.getElementById(id);
 const esc = s => String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -1737,6 +1737,28 @@ el("publish").onclick=async()=>{
  if(!error){el("postText").value="";imageInput.value="";el("imagePreview").innerHTML="";el("imagePreview").classList.add("hidden");await loadFeed()}
 };
 
+function ensureDmBroadcast(){
+ if(dmBroadcastChannel)return dmBroadcastChannel;
+ dmBroadcastChannel=db.channel("10a2-dm-broadcast")
+  .on("broadcast",{event:"new_dm"},({payload})=>{
+   if(!currentUser||!payload)return;
+   const involvesMe=payload.recipient_id===currentUser.id||payload.sender_id===currentUser.id;
+   if(!involvesMe)return;
+   loadUnreadMessageCount?.().catch(err=>console.warn("Unread count:",err));
+   const peer=el("messageMember")?.value;
+   const isOpen=el("tool-messages")&&!el("tool-messages").classList.contains("hidden");
+   const matchesCurrentChat=peer&&(
+    (payload.sender_id===peer&&payload.recipient_id===currentUser.id)||
+    (payload.sender_id===currentUser.id&&payload.recipient_id===peer)
+   );
+   if(isOpen&&matchesCurrentChat){
+    loadMessages(true).catch(err=>console.warn("DM broadcast reload:",err));
+   }
+  })
+  .subscribe();
+ return dmBroadcastChannel;
+}
+
 (function(){
  const escTool=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
  const stamp=v=>v?new Date(v).toLocaleString("vi-VN"):"";
@@ -1744,7 +1766,7 @@ el("publish").onclick=async()=>{
  function toast(msg){const t=el("communityToast");if(!t)return;t.textContent=msg;t.classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove("show"),2600)}
  window.showCommunityToast=toast;
  function needLogin(){if(!currentUser){toast("Bạn cần đăng nhập trước nhé.");return false}return true}
- async function pane(name){document.querySelectorAll(".tool-pane").forEach(x=>x.classList.add("hidden"));el("tool-"+name)?.classList.remove("hidden");if(!needLogin())return;if(name==="notifications")loadNotifications();if(name==="messages"){await loadMessageMembers();if(el("messageMember").value)await loadMessages()}if(name==="saved")loadSaved();if(name==="activity")loadActivity();if(name==="reports")loadReports()}
+ async function pane(name){document.querySelectorAll(".tool-pane").forEach(x=>x.classList.add("hidden"));el("tool-"+name)?.classList.remove("hidden");if(!needLogin())return;if(name==="notifications")loadNotifications();if(name==="messages"){ensureDmBroadcast();await loadMessageMembers();if(el("messageMember").value)await loadMessages()}if(name==="saved")loadSaved();if(name==="activity")loadActivity();if(name==="reports")loadReports()}
  async function searchAll(){
   const q=el("communitySearch").value.trim();const box=el("communitySearchResults");if(!q){box.innerHTML="";return}if(!needLogin())return;
   box.textContent="Đang tìm…";
@@ -1793,6 +1815,8 @@ el("publish").onclick=async()=>{
   if(error){console.warn("Unread message count:",error.message);return}
   const badge=el("dmUnreadCount");if(badge)badge.textContent=count?String(count):"";
  }
+ window.loadUnreadMessageCount=loadUnreadMessageCount;
+
  let messageRenderVersion=0;
  async function loadMessages(silent=false){
   if(!currentUser)return;
@@ -1800,34 +1824,110 @@ el("publish").onclick=async()=>{
   const box=el("messageList");
   const version=++messageRenderVersion;
   selectedChat=peer;
-  if(!silent){box.dataset.initialized="";box.scrollTop=0;}
-  if(!peer){el("dmConversationTitle").textContent="Tin nhắn riêng";el("dmConversationSubtitle").textContent="Chọn một thành viên để bắt đầu trò chuyện.";box.innerHTML='<div class="dm-empty"><b>Chưa chọn cuộc trò chuyện</b><small>Tin nhắn sẽ được lưu để người nhận đọc khi online trở lại.</small></div>';return}
+
+  if(!peer){
+   box.dataset.initialized="";
+   box.dataset.peer="";
+   box.scrollTop=0;
+   el("dmConversationTitle").textContent="Tin nhắn riêng";
+   el("dmConversationSubtitle").textContent="Chọn một thành viên để bắt đầu trò chuyện.";
+   box.innerHTML='<div class="dm-empty"><b>Chưa chọn cuộc trò chuyện</b><small>Tin nhắn sẽ được lưu để người nhận đọc khi online trở lại.</small></div>';
+   return;
+  }
+
+  const peerChanged=box.dataset.peer!==peer;
   const peerName=el("messageMember").selectedOptions[0]?.textContent||"thành viên";
   el("dmConversationTitle").textContent="Cuộc trò chuyện của bạn với "+peerName;
   el("dmConversationSubtitle").textContent="Tin nhắn riêng · Có thể nhắn kể cả khi người đó offline.";
-  if(!silent)box.innerHTML='<div class="dm-empty"><b>Đang mở cuộc trò chuyện…</b><small>Đang tải tin nhắn của '+escTool(peerName)+'.</small></div>';
+
+  if(peerChanged||!silent){
+   box.dataset.initialized="";
+   box.dataset.peer=peer;
+   box.scrollTop=0;
+   box.innerHTML='<div class="dm-empty"><b>Đang mở cuộc trò chuyện…</b><small>Đang tải tin nhắn của '+escTool(peerName)+'.</small></div>';
+  }
+
   const filter="and(sender_id.eq."+currentUser.id+",recipient_id.eq."+peer+"),and(sender_id.eq."+peer+",recipient_id.eq."+currentUser.id+")";
-  const {data,error}=await db.from("direct_messages").select("id,sender_id,recipient_id,content,created_at,read_at").or(filter).order("created_at",{ascending:true}).limit(150);
+  const {data,error}=await db
+   .from("direct_messages")
+   .select("id,sender_id,recipient_id,content,created_at,read_at")
+   .or(filter)
+   .order("created_at",{ascending:true})
+   .limit(150);
+
   if(version!==messageRenderVersion||peer!==el("messageMember").value)return;
   if(error){box.textContent="Không tải được tin nhắn: "+error.message;return}
+
   const ids=[...new Set((data||[]).map(m=>m.sender_id))];
-  const {data:people,error:peopleError}=ids.length?await db.from("profiles").select("user_id,display_name,avatar_url").in("user_id",ids):{data:[],error:null};
+  const {data:people,error:peopleError}=ids.length
+   ?await db.from("profiles").select("user_id,display_name,avatar_url").in("user_id",ids)
+   :{data:[],error:null};
   if(version!==messageRenderVersion||peer!==el("messageMember").value)return;
   if(peopleError)console.warn(peopleError.message);
+
   const map=new Map((people||[]).map(p=>[p.user_id,p]));
-  const rows=(data||[]).map(m=>{
-   const person=map.get(m.sender_id)||{},name=person.display_name||(m.sender_id===currentUser.id?"Bạn":"Thành viên"),mine=m.sender_id===currentUser.id;
+
+  if(!(data||[]).length){
+   box.innerHTML='<div class="dm-empty"><b>Chưa có tin nhắn</b><small>Hãy gửi lời chào đầu tiên nhé.</small></div>';
+   box.dataset.initialized="1";
+   return;
+  }
+
+  box.querySelector(".dm-empty")?.remove();
+
+  const existingIds=new Set([...box.querySelectorAll(".dm-row[data-msg-id]")].map(row=>String(row.dataset.msgId)));
+  const nearBottom=box.scrollHeight-box.scrollTop-box.clientHeight<110;
+  let appended=false;
+
+  for(const m of data){
+   const person=map.get(m.sender_id)||{};
+   const name=person.display_name||(m.sender_id===currentUser.id?"Bạn":"Thành viên");
+   const mine=m.sender_id===currentUser.id;
    const avatar=person.avatar_url||"https://api.dicebear.com/9.x/initials/svg?seed="+encodeURIComponent(name);
-   return '<div class="dm-row '+(mine?'mine':'')+'"><img class="dm-avatar" src="'+escTool(avatar)+'" alt=""><div class="dm-content"><div class="dm-name">'+escTool(name)+(mine?' · Bạn':'')+'</div><div class="dm-bubble">'+escTool(m.content)+'</div><small>'+stamp(m.created_at)+(mine&&m.read_at?' · Đã xem':'')+'</small></div></div>';
-  });
-  const nearBottom=box.scrollHeight-box.scrollTop-box.clientHeight<90;
-  box.innerHTML=rows.join("")||'<div class="dm-empty"><b>Chưa có tin nhắn</b><small>Hãy gửi lời chào đầu tiên nhé.</small></div>';
-  if(nearBottom||!box.dataset.initialized)box.scrollTop=box.scrollHeight;
+   const metaText=stamp(m.created_at)+(mine&&m.read_at?" · Đã xem":"");
+   const existingRow=box.querySelector('.dm-row[data-msg-id="'+CSS.escape(String(m.id))+'"]');
+
+   if(existingRow){
+    const metaEl=existingRow.querySelector(".dm-content small");
+    if(metaEl&&metaEl.textContent!==metaText)metaEl.textContent=metaText;
+    continue;
+   }
+
+   if(existingIds.has(String(m.id)))continue;
+   existingIds.add(String(m.id));
+
+   const row=document.createElement("div");
+   row.className="dm-row "+(mine?"mine":"");
+   row.dataset.msgId=String(m.id);
+   row.innerHTML=
+    '<img class="dm-avatar" src="'+escTool(avatar)+'" alt="">'+
+    '<div class="dm-content">'+
+     '<div class="dm-name">'+escTool(name)+(mine?" · Bạn":"")+'</div>'+
+     '<div class="dm-bubble">'+escTool(m.content)+'</div>'+
+     '<small>'+metaText+'</small>'+
+    '</div>';
+   box.appendChild(row);
+   appended=true;
+  }
+
+  if(appended&&(nearBottom||!box.dataset.initialized)){
+   box.scrollTop=box.scrollHeight;
+  }
   box.dataset.initialized="1";
+
   const unread=(data||[]).filter(m=>m.recipient_id===currentUser.id&&!m.read_at);
-  if(unread.length){const {error:readError}=await db.from("direct_messages").update({read_at:new Date().toISOString()}).in("id",unread.map(m=>m.id)).eq("recipient_id",currentUser.id);if(readError)console.warn("Mark read:",readError.message)}
+  if(unread.length){
+   const {error:readError}=await db
+    .from("direct_messages")
+    .update({read_at:new Date().toISOString()})
+    .in("id",unread.map(m=>m.id))
+    .eq("recipient_id",currentUser.id);
+   if(readError)console.warn("Mark read:",readError.message);
+  }
   await loadUnreadMessageCount();
  }
+ window.loadMessages=loadMessages;
+
  async function sendMessage(){
   if(!needLogin())return;
   const peer=el("messageMember").value,field=el("messageText"),content=field.value.trim(),btn=el("sendMessage");
@@ -1839,12 +1939,19 @@ el("publish").onclick=async()=>{
    const {error}=await db.from("direct_messages").insert({sender_id:currentUser.id,recipient_id:peer,content});
    if(error)throw error;
    field.value="";
+   ensureDmBroadcast().send({
+    type:"broadcast",
+    event:"new_dm",
+    payload:{sender_id:currentUser.id,recipient_id:peer}
+   });
    const notice=await db.from("notifications").insert({recipient_id:peer,actor_id:currentUser.id,kind:"message",message:"đã gửi cho bạn một tin nhắn"});
    if(notice.error)console.warn("DM notification:",notice.error.message);
-   await loadMessages();field.focus();
+   await loadMessages(true);
+   field.focus();
   }catch(error){toast("Không gửi được: "+(error.message||"Lỗi kết nối"));console.error("Send direct message:",error)}
   finally{btn.disabled=false;btn.textContent="Gửi"}
  }
+
  async function loadSaved(){
   const box=el("savedList");box.textContent="Đang tải…";
   const {data,error}=await db.from("bookmarks").select("post_id,created_at").eq("user_id",currentUser.id).order("created_at",{ascending:false}).limit(50);
@@ -1942,6 +2049,7 @@ el("publish").onclick=async()=>{
    status.textContent="Đăng nhập để sử dụng thông báo, tin nhắn, lưu bài và hoạt động.";
    if(toolChannel){db.removeChannel(toolChannel);toolChannel=null}
    if(presenceChannel){db.removeChannel(presenceChannel);presenceChannel=null}
+   if(dmBroadcastChannel){db.removeChannel(dmBroadcastChannel);dmBroadcastChannel=null}
    toolsUserId=null;
    el("dmUnreadCount").textContent="";
    if(presenceBox)presenceBox.textContent="Tin nhắn vẫn gửi được khi người nhận offline.";
@@ -1950,6 +2058,7 @@ el("publish").onclick=async()=>{
   status.textContent="Đã đăng nhập · Tin nhắn và thông báo được đồng bộ với tài khoản của bạn.";
   el("adminReportsButton").classList.toggle("hidden",!adminIds.has(currentUser.id));
   if(!presenceChannel)startPresence();
+  ensureDmBroadcast();
   renderOnlinePresence();
   loadNotifications();
   loadUnreadMessageCount().catch(error=>console.warn("Unread count:",error));
@@ -1988,17 +2097,22 @@ el("publish").onclick=async()=>{
    const syncDirectMessages=()=>{
     if(!currentUser||document.visibilityState!=="visible")return;
     const peer=el("messageMember")?.value;
-    if(peer){
+    const isOpen=el("tool-messages")&&!el("tool-messages").classList.contains("hidden");
+    if(peer&&isOpen){
      loadMessages(true).catch(error=>console.warn("DM sync:",error));
     }
     loadUnreadMessageCount().catch(error=>console.warn("Unread sync:",error));
    };
-   window.dmSyncTimer=setInterval(syncDirectMessages,2000);
+   window.dmSyncTimer=setInterval(syncDirectMessages,3500);
    document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")syncDirectMessages()});
    window.addEventListener("focus",syncDirectMessages);
    window.addEventListener("pageshow",syncDirectMessages);
   }
-  window.addEventListener("beforeunload",()=>{if(toolChannel)db.removeChannel(toolChannel);if(presenceChannel)db.removeChannel(presenceChannel)});
+  window.addEventListener("beforeunload",()=>{
+   if(toolChannel)db.removeChannel(toolChannel);
+   if(presenceChannel)db.removeChannel(presenceChannel);
+   if(dmBroadcastChannel)db.removeChannel(dmBroadcastChannel);
+  });
  }
  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",initTools);
  else initTools();
