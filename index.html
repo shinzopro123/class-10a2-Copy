@@ -683,6 +683,14 @@ footer{
  .profile-editor-fields{grid-template-columns:1fr}
  .profile-field-wide{grid-column:1}
 }
+
+/* YouTube player layout */
+.youtube-mini-player{padding:8px 12px}
+.youtube-mini-inner{width:min(1160px,calc(100% - 24px));margin:0 auto;display:grid;grid-template-columns:minmax(150px,.7fr) minmax(260px,1.3fr);gap:12px;align-items:center}
+.youtube-frame-wrap{position:relative;width:100%;aspect-ratio:16/9;max-height:150px;background:#000;border:1px solid var(--line-hi);border-radius:4px;overflow:hidden}
+.youtube-frame-wrap iframe{display:none;width:100%;height:100%;border:0}
+.youtube-empty{height:100%;display:grid;place-items:center;padding:10px;text-align:center;color:var(--muted);font-size:11px}
+@media(max-width:650px){body{padding-bottom:190px}.youtube-mini-inner{grid-template-columns:1fr;gap:5px}.youtube-mini-player{padding:6px 10px}.youtube-frame-wrap{max-height:112px;max-width:200px;margin:0 auto}.youtube-mini-inner>.mp-meta{text-align:center}}
 </style>
 </head>
 <body>
@@ -754,27 +762,14 @@ footer{
  </div>
 
  <div class="tool-pane" id="tool-music">
-  <div class="dm-panel-head">
-   <div>
-    <h3>Tìm &amp; phát nhạc</h3>
-    <p class="small">Search bài hát/nghệ sĩ rồi bấm phát. Nhạc vẫn chạy khi bạn đổi tab hoặc làm việc khác.</p>
-   </div>
+  <div class="dm-panel-head"><div><h3>YouTube Music</h3><p class="small">Tìm bài trên YouTube, sao chép link video rồi dán vào đây để nghe toàn bộ bài.</p></div></div>
+  <div class="music-search-box"><input id="musicQuery" type="search" placeholder="Nhập tên bài hát hoặc nghệ sĩ…"><button type="button" id="musicSearchBtn">Tìm trên YouTube</button></div>
+  <div class="edit-box">
+   <label class="small" for="youtubeMusicUrl">Dán link YouTube của bài hát / video</label>
+   <div class="row"><input id="youtubeMusicUrl" type="url" placeholder="https://www.youtube.com/watch?v=..." style="min-width:0"><button type="button" id="youtubeMusicPlay" style="flex:0 0 auto">Phát</button></div>
+   <div class="small">Mở kết quả YouTube → Chia sẻ → Sao chép đường liên kết → dán vào ô trên.</div>
   </div>
-  <div class="music-search-box">
-   <input id="musicQuery" type="search" placeholder="Tìm tên bài hát, nghệ sĩ, lofi, phonk, chill…">
-   <button type="button" id="musicSearchBtn">Search</button>
-   <button type="button" class="secondary" id="musicCustomToggle">+ Link MP3</button>
-  </div>
-  <div id="musicCustomBox" class="edit-box hidden">
-   <label class="small">Dán link file âm thanh trực tiếp (.mp3 / .ogg / .wav)</label>
-   <div class="row">
-    <input id="customAudioTitle" type="text" placeholder="Tên bài nhạc">
-    <input id="customAudioUrl" type="url" placeholder="https://.../track.mp3">
-    <button type="button" id="customAudioAdd" style="flex:0 0 auto">Phát link</button>
-   </div>
-  </div>
-  <div class="status" id="musicStatus">Gõ từ khóa và bấm Search để tìm nhạc.</div>
-  <div id="musicResults" class="music-results"></div>
+  <div class="status" id="musicStatus">Nhập tên bài để tìm trên YouTube.</div>
  </div>
 
  <div class="tool-pane hidden" id="tool-ai">
@@ -822,31 +817,11 @@ footer{
 
 <div id="communityToast" class="tool-toast" role="status" aria-live="polite"></div>
 
-<div class="mini-player" id="miniPlayer" aria-label="Trình phát nhạc">
- <div class="mini-player-inner">
-  <div class="mp-track">
-   <img id="mpCover" class="mp-cover" src="https://api.dicebear.com/9.x/shapes/svg?seed=10a2-audio" alt="Bìa nhạc">
-   <div class="mp-meta">
-    <div id="mpTitle" class="mp-title">Chưa chọn bài nhạc</div>
-    <div id="mpArtist" class="mp-sub">Mở tab Nhạc để search và phát</div>
-   </div>
-  </div>
-  <div class="mp-controls">
-   <button type="button" class="secondary" id="mpPrev" title="Bài trước">⏮</button>
-   <button type="button" id="mpPlayPause" title="Phát / Tạm dừng">▶</button>
-   <button type="button" class="secondary" id="mpNext" title="Bài tiếp">⏭</button>
-  </div>
-  <div class="mp-progress-wrap">
-   <span id="mpCurTime">0:00</span>
-   <input type="range" id="mpSeek" class="mp-range" min="0" max="100" value="0" aria-label="Tua nhạc">
-   <span id="mpDurTime">0:00</span>
-  </div>
-  <div class="mp-right">
-   <span class="small mono">VOL</span>
-   <input type="range" id="mpVol" class="mp-range" style="width:76px" min="0" max="1" step="0.02" value="0.7" aria-label="Âm lượng nhạc">
-  </div>
+<div class="mini-player youtube-mini-player" id="miniPlayer" aria-label="Trình phát YouTube">
+ <div class="youtube-mini-inner">
+  <div class="mp-meta"><div id="mpTitle" class="mp-title">Chưa chọn bài nhạc</div><div id="mpArtist" class="mp-sub">YouTube · Phát toàn bộ video</div></div>
+  <div class="youtube-frame-wrap"><div class="youtube-empty" id="youtubeEmpty">Chọn bài hát trên YouTube rồi dán link để phát.</div><iframe id="youtubeMusicFrame" title="YouTube music player" allow="autoplay; encrypted-media; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></div>
  </div>
- <audio id="bgAudioPlayer" preload="metadata"></audio>
 </div>
 
 <footer>
@@ -1306,153 +1281,41 @@ el("soundToggle")?.addEventListener("click",()=>{
  if(sfxEnabled)playClickSfx("toggle");
 });
 
-/* Music player state & search (iTunes Search API + direct audio URL) */
+/* YouTube full-track player. Isolated from authentication and Cloudflare code. */
 (function(){
- const audio=el("bgAudioPlayer");
- let playlist=[];
- let currentIdx=-1;
-
- function fmtTime(sec){
-  if(!Number.isFinite(sec)||sec<0)return "0:00";
-  const m=Math.floor(sec/60);
-  const s=Math.floor(sec%60);
-  return m+":"+(s<10?"0":"")+s;
+ const query=el("musicQuery"),urlField=el("youtubeMusicUrl"),status=el("musicStatus");
+ const frame=el("youtubeMusicFrame"),empty=el("youtubeEmpty");
+ const title=el("mpTitle"),artist=el("mpArtist");
+ function getYouTubeVideoId(raw){
+  let parsed;
+  try{parsed=new URL(String(raw||"").trim());}catch(_){return "";}
+  const host=parsed.hostname.toLowerCase().replace(/^www\./,"");
+  let id="";
+  if(host==="youtu.be")id=parsed.pathname.split("/").filter(Boolean)[0]||"";
+  else if(host==="youtube.com"||host==="m.youtube.com"||host==="music.youtube.com"){
+   if(parsed.pathname==="/watch")id=parsed.searchParams.get("v")||"";
+   else{const parts=parsed.pathname.split("/").filter(Boolean);if(parts.length>=2&&["embed","shorts","live"].includes(parts[0]))id=parts[1];}
+  }
+  return /^[A-Za-z0-9_-]{11}$/.test(id)?id:"";
  }
-
- function syncPlayerUi(){
-  const item=playlist[currentIdx]||null;
-  el("mpTitle").textContent=item?item.title:"Chưa chọn bài nhạc";
-  el("mpArtist").textContent=item?(item.artist+(item.isPreview?" · Bản nghe thử":"")):"Search nhạc ở tab Nhạc rồi bấm phát";
-  el("mpCover").src=item?.cover||"https://api.dicebear.com/9.x/shapes/svg?seed=10a2-audio";
-  el("mpPlayPause").textContent=audio.paused?"▶":"❚❚";
-  document.querySelectorAll(".music-track").forEach(row=>{
-   const idx=Number(row.dataset.idx);
-   row.classList.toggle("playing",idx===currentIdx);
-   const playBtn=row.querySelector(".track-play-btn");
-   if(playBtn)playBtn.textContent=(idx===currentIdx&&!audio.paused)?"❚❚":"▶";
-  });
+ function playYouTube(){
+  const videoId=getYouTubeVideoId(urlField.value);
+  if(!videoId){status.textContent="Link chưa đúng. Hãy dán link video YouTube đầy đủ.";return;}
+  frame.src="https://www.youtube-nocookie.com/embed/"+videoId+"?autoplay=1&rel=0";
+  frame.style.display="block";empty.style.display="none";
+  title.textContent=query.value.trim()||"Đang phát trên YouTube";
+  artist.textContent="YouTube · Phát toàn bộ video";
+  status.textContent="Đã tải trình phát. Nếu chưa phát, bấm Play trong khung YouTube.";
  }
-
- async function playTrackAt(idx){
-  if(idx<0||idx>=playlist.length)return;
-  currentIdx=idx;
-  const track=playlist[idx];
-  if(!track?.url){notifyToast("Bài này không có link phát trực tiếp.");return;}
-  if(audio.src!==track.url){
-   audio.src=track.url;
-  }
-  try{
-   await audio.play();
-   syncPlayerUi();
-  }catch(err){
-   notifyToast("Không phát được: "+(err.message||"Lỗi trình duyệt"));
-   syncPlayerUi();
-  }
- }
-
- function renderSearchResults(){
-  const box=el("musicResults");
-  if(!playlist.length){
-   box.innerHTML='<div class="small">Chưa có kết quả. Thử tìm tên bài hoặc ca sĩ bất kỳ.</div>';
-   return;
-  }
-  box.innerHTML=playlist.map((t,i)=>{
-   const active=i===currentIdx&&!audio.paused;
-   return '<div class="music-track '+(i===currentIdx?'playing':'')+'" data-idx="'+i+'">'+
-    '<img src="'+esc(t.cover||"https://api.dicebear.com/9.x/shapes/svg?seed="+encodeURIComponent(t.title))+'" alt="">'+
-    '<div class="music-track-info"><div class="music-track-title">'+esc(t.title)+'</div><div class="music-track-artist">'+esc(t.artist)+'</div></div>'+
-    '<button type="button" class="secondary track-play-btn" style="min-height:28px;padding:4px 9px">'+(active?'❚❚':'▶')+'</button>'+
-   '</div>';
-  }).join("");
- }
-
- async function searchMusic(){
-  const q=el("musicQuery").value.trim();
-  if(!q){el("musicStatus").textContent="Nhập tên bài hát hoặc nghệ sĩ trước.";return;}
-  el("musicStatus").textContent="Đang tìm nhạc…";
-  try{
-   const url="https://itunes.apple.com/search?media=music&entity=song&limit=15&term="+encodeURIComponent(q);
-   const res=await fetch(url);
-   if(!res.ok)throw new Error("HTTP "+res.status);
-   const json=await res.json();
-   const tracks=(json.results||[]).filter(x=>x.previewUrl).map(x=>({
-    title:x.trackName||"Không rõ tên",
-    artist:x.artistName||"Nghệ sĩ",
-    url:x.previewUrl,
-    cover:x.artworkUrl100||"",
-    isPreview:true
-   }));
-   playlist=tracks;
-   currentIdx=-1;
-   renderSearchResults();
-   el("musicStatus").textContent=tracks.length?("Tìm thấy "+tracks.length+" bản nhạc."):"Không tìm thấy bài nào có link phát.";
-  }catch(err){
-   el("musicStatus").textContent="Lỗi tìm nhạc: "+(err.message||"Không kết nối được");
-  }
- }
-
- el("musicSearchBtn")?.addEventListener("click",searchMusic);
- el("musicQuery")?.addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();searchMusic();}});
- el("musicCustomToggle")?.addEventListener("click",()=>el("musicCustomBox")?.classList.toggle("hidden"));
- el("customAudioAdd")?.addEventListener("click",()=>{
-  const title=(el("customAudioTitle")?.value||"").trim()||"Custom Track";
-  const url=(el("customAudioUrl")?.value||"").trim();
-  if(!url){notifyToast("Dán link file nhạc trước.");return;}
-  playlist.unshift({title,artist:"Link trực tiếp",url,cover:"",isPreview:false});
-  renderSearchResults();
-  playTrackAt(0);
+ el("musicSearchBtn")?.addEventListener("click",()=>{
+  const q=query.value.trim();if(!q){status.textContent="Nhập tên bài hát hoặc nghệ sĩ trước.";query.focus();return;}
+  window.open("https://www.youtube.com/results?search_query="+encodeURIComponent(q),"_blank","noopener,noreferrer");
+  status.textContent="Đã mở kết quả YouTube ở tab mới. Sao chép link video rồi dán vào ô bên dưới.";
  });
- el("musicResults")?.addEventListener("click",e=>{
-  const btn=e.target.closest(".track-play-btn");
-  const row=e.target.closest(".music-track");
-  if(!btn||!row)return;
-  const idx=Number(row.dataset.idx);
-  if(idx===currentIdx && !audio.paused){
-   audio.pause();
-   syncPlayerUi();
-  }else{
-   playTrackAt(idx);
-  }
- });
-
- el("mpPlayPause")?.addEventListener("click",()=>{
-  if(!audio.src){
-   if(playlist.length)playTrackAt(0);
-   else notifyToast("Hãy search nhạc trước nhé.");
-   return;
-  }
-  if(audio.paused)audio.play().catch(()=>{});
-  else audio.pause();
- });
- el("mpPrev")?.addEventListener("click",()=>{
-  if(!playlist.length)return;
-  playTrackAt(currentIdx<=0?playlist.length-1:currentIdx-1);
- });
- el("mpNext")?.addEventListener("click",()=>{
-  if(!playlist.length)return;
-  playTrackAt((currentIdx+1)%playlist.length);
- });
- el("mpVol")?.addEventListener("input",e=>{audio.volume=Number(e.target.value);});
- el("mpSeek")?.addEventListener("input",e=>{
-  if(Number.isFinite(audio.duration)&&audio.duration>0){
-   audio.currentTime=(Number(e.target.value)/100)*audio.duration;
-  }
- });
- audio.volume=0.7;
- audio.addEventListener("play",syncPlayerUi);
- audio.addEventListener("pause",syncPlayerUi);
- audio.addEventListener("ended",()=>{
-  if(playlist.length>1)playTrackAt((currentIdx+1)%playlist.length);
-  else syncPlayerUi();
- });
- audio.addEventListener("timeupdate",()=>{
-  el("mpCurTime").textContent=fmtTime(audio.currentTime);
-  el("mpDurTime").textContent=fmtTime(audio.duration);
-  if(Number.isFinite(audio.duration)&&audio.duration>0){
-   el("mpSeek").value=String((audio.currentTime/audio.duration)*100);
-  }
- });
-})();
+ query?.addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();el("musicSearchBtn").click();}});
+ el("youtubeMusicPlay")?.addEventListener("click",playYouTube);
+ urlField?.addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();playYouTube();}});
+})();;
 
 el("editProfileToggle").addEventListener("click",()=>{
  const editor=el("profileEditor");
