@@ -256,6 +256,21 @@ button.danger:hover{background:#471922;color:#fecdd3}
 .tools-grid .btn-icon{width:16px;height:16px;color:var(--accent)}
 
 /* Music module styles */
+.music-spotify-card{margin-top:12px;padding:12px;border:1px solid var(--line-hi);border-radius:8px;background:linear-gradient(145deg,var(--panel),var(--panel-2));overflow:hidden}
+.music-spotify-top{display:flex;align-items:center;gap:7px;font:10px 'JetBrains Mono',monospace;letter-spacing:.12em;color:var(--muted)}
+.music-live-dot{width:7px;height:7px;border-radius:50%;background:#1ed760;box-shadow:0 0 10px #1ed76088}
+.music-spotify-note{margin-left:auto;color:#1ed760}
+.music-spotify-empty{min-height:128px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;text-align:center;color:var(--muted)}
+.music-spotify-empty strong{font-size:13px;color:var(--text)}
+.music-spotify-empty span{font-size:11px;max-width:330px;line-height:1.5}
+.music-disc{width:48px;height:48px;border-radius:50%;display:grid;place-items:center;font-size:24px;color:#1ed760;background:radial-gradient(circle,#273b31 0 25%,#111 27% 45%,#273b31 47% 49%,#101713 52%);box-shadow:0 0 22px #1ed76022;animation:musicSpin 7s linear infinite}
+@keyframes musicSpin{to{transform:rotate(360deg)}}
+.music-spotify-input{display:flex;gap:7px;margin-top:8px}
+.music-spotify-input input{margin:0;min-width:0;flex:1}
+.music-spotify-embed{margin-top:10px;border-radius:8px;overflow:hidden;background:#121212}
+.music-spotify-embed iframe{display:block;width:100%;border:0;min-height:152px}
+.mini-player{display:none!important}
+@media(max-width:600px){.music-search-box{grid-template-columns:minmax(0,1fr) auto}.music-spotify-input{flex-direction:column}}
 .music-search-box{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:6px;align-items:center}
 .music-search-box input{margin:0}
 .music-results{
@@ -761,20 +776,24 @@ footer{
    </div>
   </div>
   <div class="music-search-box">
-   <input id="musicQuery" type="search" placeholder="Tìm tên bài hát, nghệ sĩ, lofi, phonk, chill…">
-   <button type="button" id="musicSearchBtn">Search</button>
-   <button type="button" class="secondary" id="musicCustomToggle">+ Link MP3</button>
+   <input id="musicQuery" type="search" placeholder="Tìm bài hát hoặc nghệ sĩ trên Spotify…">
+   <button type="button" id="musicSearchBtn">Tìm nhạc</button>
   </div>
-  <div id="musicCustomBox" class="edit-box hidden">
-   <label class="small">Dán link file âm thanh trực tiếp (.mp3 / .ogg / .wav)</label>
-   <div class="row">
-    <input id="customAudioTitle" type="text" placeholder="Tên bài nhạc">
-    <input id="customAudioUrl" type="url" placeholder="https://.../track.mp3">
-    <button type="button" id="customAudioAdd" style="flex:0 0 auto">Phát link</button>
+  <div class="music-spotify-card">
+   <div class="music-spotify-top"><span class="music-live-dot"></span><span>10A2 MUSIC PLAYER</span><span class="music-spotify-note">Spotify</span></div>
+   <div class="music-spotify-empty" id="spotifyEmpty">
+    <div class="music-disc">♫</div>
+    <strong>Chọn bài nhạc bạn thích</strong>
+    <span>Tìm bài trên Spotify, sao chép link bài hát rồi dán vào đây để phát.</span>
    </div>
+   <div class="music-spotify-input">
+    <input id="spotifyTrackUrl" type="url" placeholder="Dán link Spotify: open.spotify.com/track/...">
+    <button type="button" id="spotifyLoadBtn">Phát</button>
+   </div>
+   <div id="spotifyEmbed" class="music-spotify-embed hidden"></div>
   </div>
-  <div class="status" id="musicStatus">Gõ từ khóa và bấm Search để tìm nhạc.</div>
-  <div id="musicResults" class="music-results"></div>
+  <div class="status" id="musicStatus">Nhập tên bài để tìm trên Spotify. Để phát, dán link bài hát Spotify vào ô bên dưới.</div>
+  <div id="musicResults" class="music-results hidden"></div>
  </div>
 
  <div class="tool-pane hidden" id="tool-ai">
@@ -1369,27 +1388,31 @@ el("soundToggle")?.addEventListener("click",()=>{
  async function searchMusic(){
   const q=el("musicQuery").value.trim();
   if(!q){el("musicStatus").textContent="Nhập tên bài hát hoặc nghệ sĩ trước.";return;}
-  el("musicStatus").textContent="Đang tìm nhạc…";
-  try{
-   const url="https://itunes.apple.com/search?media=music&entity=song&limit=15&term="+encodeURIComponent(q);
-   const res=await fetch(url);
-   if(!res.ok)throw new Error("HTTP "+res.status);
-   const json=await res.json();
-   const tracks=(json.results||[]).filter(x=>x.previewUrl).map(x=>({
-    title:x.trackName||"Không rõ tên",
-    artist:x.artistName||"Nghệ sĩ",
-    url:x.previewUrl,
-    cover:x.artworkUrl100||"",
-    isPreview:true
-   }));
-   playlist=tracks;
-   currentIdx=-1;
-   renderSearchResults();
-   el("musicStatus").textContent=tracks.length?("Tìm thấy "+tracks.length+" bản nhạc."):"Không tìm thấy bài nào có link phát.";
-  }catch(err){
-   el("musicStatus").textContent="Lỗi tìm nhạc: "+(err.message||"Không kết nối được");
-  }
+  const url="https://open.spotify.com/search/"+encodeURIComponent(q);
+  el("musicStatus").textContent="Đã mở kết quả tìm kiếm Spotify. Chọn bài hát, sao chép link rồi dán vào ô bên dưới để phát full nếu Spotify cho phép.";
+  window.open(url,"_blank","noopener,noreferrer");
  }
+ function loadSpotifyEmbed(){
+  const raw=el("spotifyTrackUrl").value.trim();
+  if(!raw){el("musicStatus").textContent="Hãy dán link Spotify trước nhé.";return;}
+  let u;
+  try{u=new URL(raw);}catch(_){el("musicStatus").textContent="Link không hợp lệ.";return;}
+  if(!/(^|\\.)open\\.spotify\\.com$/i.test(u.hostname)){el("musicStatus").textContent="Chỉ nhận link từ open.spotify.com.";return;}
+  const match=u.pathname.match(/^\\/(track|album|playlist)\\/([A-Za-z0-9]+)\\/?$/);
+  if(!match){el("musicStatus").textContent="Hãy dùng link bài hát, album hoặc playlist Spotify.";return;}
+  const type=match[1], id=match[2];
+  const frame=document.createElement("iframe");
+  frame.src="https://open.spotify.com/embed/"+type+"/"+id+"?utm_source=generator&theme=0";
+  frame.title="Spotify music player";
+  frame.loading="lazy";
+  frame.allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture";
+  frame.style.height=type==="track"?"152px":"352px";
+  const host=el("spotifyEmbed");host.replaceChildren(frame);host.classList.remove("hidden");el("spotifyEmpty").classList.add("hidden");
+  el("musicStatus").textContent="Đã tải trình phát Spotify. Thời lượng và quyền phát do Spotify quyết định.";
+ }
+ el("spotifyLoadBtn")?.addEventListener("click",loadSpotifyEmbed);
+ el("spotifyTrackUrl")?.addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();loadSpotifyEmbed();}});
+
 
  el("musicSearchBtn")?.addEventListener("click",searchMusic);
  el("musicQuery")?.addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();searchMusic();}});
