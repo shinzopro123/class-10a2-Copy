@@ -670,7 +670,7 @@ const SUPABASE_URL = "https://jblvxgkfxsyxudtkhbce.supabase.co";
 const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_tRznRHqQpFi-r4DhQmAIEw_G5niMnLl";
 const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
 let currentUser = null, adminIds = new Set();
-let aiHistory = [], aiBusy = false, aiSelectedFile = null, aiPreviewUrl = null, lastImagePrompt = "";
+let aiHistory = [], aiBusy = false, aiSelectedFile = null, aiPreviewUrl = null, lastImagePrompt = "", lastGeneratedImage = null;
 
 function ensureAiLightbox(){
  if(document.getElementById("aiLightbox"))return;
@@ -878,30 +878,56 @@ function mergeImageEditPrompt(previous, edit){
  }
  return oldPrompt+", "+change;
 }
+
+async function prepareGeneratedImageForEdit(generatedImage){
+ const binary=atob(generatedImage.base64);
+ const bytes=new Uint8Array(binary.length);
+ for(let i=0;i<binary.length;i++)bytes[i]=binary.charCodeAt(i);
+ const blob=new Blob([bytes],{type:generatedImage.mimeType||"image/jpeg"});
+ const bitmap=await createImageBitmap(blob);
+ const scale=Math.min(1,512/Math.max(bitmap.width,bitmap.height));
+ const canvas=document.createElement("canvas");
+ canvas.width=Math.max(1,Math.round(bitmap.width*scale));
+ canvas.height=Math.max(1,Math.round(bitmap.height*scale));
+ const ctx=canvas.getContext("2d");
+ ctx.drawImage(bitmap,0,0,canvas.width,canvas.height);
+ bitmap.close();
+ const output=await new Promise(resolve=>canvas.toBlob(resolve,"image/jpeg",0.88));
+ if(!output)throw new Error("Không chuẩn bị được ảnh gốc để chỉnh sửa.");
+ const dataUrl=await new Promise((resolve,reject)=>{
+  const reader=new FileReader();
+  reader.onload=()=>resolve(String(reader.result));
+  reader.onerror=()=>reject(new Error("Không đọc được ảnh gốc."));
+  reader.readAsDataURL(output);
+ });
+ return {mimeType:"image/jpeg",data:dataUrl.split(",")[1]};
+}
+
 async function sendAiMessage(){
  const input=document.getElementById("aiInput"),button=document.getElementById("aiSend"),status=document.getElementById("aiStatus");
  const message=input.value.trim(),file=aiSelectedFile;
  if((!message&&!file)||aiBusy)return;
  if(!currentUser){status.textContent="Bạn cần đăng nhập để sử dụng 10A2 AI.";return;}
  const startsImageCommand=/^(?:\/img\b|\/anh\b|\/ve\b|(?:hãy\s+)?(?:tạo|tao|vẽ|ve)\s+)/i.test(message);
- const isImageEdit=!!lastImagePrompt&&!file&&!startsImageCommand;
+ const isImageEdit=!!lastImagePrompt&&!!lastGeneratedImage&&!file&&!startsImageCommand;
  const wantsImage=startsImageCommand||isImageEdit;
  const imagePromptForThisTurn=startsImageCommand?getImagePromptFromMessage(message):(isImageEdit?mergeImageEditPrompt(lastImagePrompt,message):"");
  const requestMessage=isImageEdit?"tạo ảnh "+imagePromptForThisTurn:message;
  aiBusy=true;button.disabled=true;input.disabled=true;
  status.textContent=wantsImage?"10A2 AI đang tạo/chỉnh sửa hình ảnh…":(file?"Đang xử lý ảnh bài tập…":"10A2 AI đang suy nghĩ…");
- let imagePayload=null,imagePreview=null;
+ let imagePayload=null,imagePreview=null,editImagePayload=null;
  try{
   if(file){const prepared=await prepareAiImage(file);imagePayload={mimeType:prepared.mimeType,data:prepared.data};imagePreview=prepared.preview;}
+  if(isImageEdit){editImagePayload=await prepareGeneratedImageForEdit(lastGeneratedImage);}
   addAiMessage("user",message||(file?"Hãy đọc đề và giải bài tập trong ảnh này.":""),imagePreview);
   input.value="";clearAiImage();
   const prior=aiHistory.slice(-8);
-  const {data,error}=await db.functions.invoke("quick-handler",{body:{message:requestMessage||(file?"Hãy đọc đề và giải bài tập trong ảnh này.":""),history:prior,image:imagePayload,generateImage:wantsImage}});
+  const {data,error}=await db.functions.invoke("quick-handler",{body:{message:requestMessage||(file?"Hãy đọc đề và giải bài tập trong ảnh này.":""),history:prior,image:imagePayload,editImage:editImagePayload,generateImage:wantsImage}});
   if(error)throw error;
   const generatedImage=data?.image?.base64&&data?.image?.mimeType?data.image:null;
   const reply=String(data?.reply||"").trim()||(generatedImage?"Ảnh của bạn đã sẵn sàng! Bấm vào ảnh để xem rõ hơn hoặc bấm tải về nhé.":"");
   if(!reply&&!generatedImage)throw new Error(data?.error||"AI chưa trả về câu trả lời.");
-  if(generatedImage)lastImagePrompt=imagePromptForThisTurn;
+  if(generatedImage){lastImagePrompt=imagePromptForThisTurn;lastGeneratedImage=generatedImage;}
   aiHistory.push({role:"user",content:message||(file?"[Đã gửi ảnh bài tập]":"")},{role:"model",content:reply||(generatedImage?"[Đã tạo ảnh]":"")});
   addAiMessage("assistant",reply,null,generatedImage);
   status.textContent="Đã trả lời. Bạn có thể gửi tiếp câu hỏi hoặc ảnh khác.";
@@ -915,7 +941,7 @@ async function sendAiMessage(){
 document.getElementById("aiSend").addEventListener("click",sendAiMessage);
 document.getElementById("aiInput").addEventListener("keydown",event=>{if(event.key==="Enter"&&!event.shiftKey){event.preventDefault();sendAiMessage();}});
 document.getElementById("clearAiChat").addEventListener("click",()=>{
- aiHistory=[];lastImagePrompt="";clearAiImage();const box=document.getElementById("aiMessages");box.innerHTML="";
+ aiHistory=[];lastImagePrompt="";lastGeneratedImage=null;clearAiImage();const box=document.getElementById("aiMessages");box.innerHTML="";
  addAiMessage("assistant","Chào bạn! Mình là trợ lý AI của 10A2. Hôm nay mình có thể giúp gì cho bạn? ✨");
  document.getElementById("aiStatus").textContent="Đã bắt đầu cuộc trò chuyện mới.";
 });
