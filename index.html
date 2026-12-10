@@ -95,6 +95,7 @@ body.light{
  100%{background-position:75% 100%}
 }
 
+/* Visual effect background: luồng màu chuyển động khắp web */
 .color-flow{
  position:fixed;
  inset:0;
@@ -634,6 +635,98 @@ body.light .online-presence{color:#15734d;background:rgba(21,115,77,.09);border-
 .dm-select-label{display:block;margin:0 0 6px;color:var(--muted);font-size:11px;font-weight:700}
 .dm-panel select{width:100%;margin:0 0 12px}
 
+.dm-incoming-banner{
+ display:flex;
+ align-items:center;
+ justify-content:space-between;
+ gap:10px;
+ padding:10px 13px;
+ margin-bottom:12px;
+ border-radius:12px;
+ border:1px solid rgba(111,208,242,.45);
+ background:linear-gradient(120deg,rgba(111,208,242,.14),rgba(155,140,255,.16));
+ box-shadow:0 6px 20px rgba(111,208,242,.12);
+ animation:bannerPop .22s ease;
+}
+@keyframes bannerPop{
+ from{opacity:0;transform:translateY(-6px)}
+ to{opacity:1;transform:none}
+}
+.dm-incoming-info{min-width:0;display:flex;flex-direction:column;gap:2px}
+.dm-incoming-info strong{font-size:12px;color:var(--text)}
+.dm-incoming-info span{font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:520px}
+.dm-incoming-actions{display:flex;gap:6px;flex:0 0 auto}
+.dm-incoming-actions button{min-height:32px;padding:6px 11px;font-size:11px;border-radius:9px}
+
+.dm-recipient-bar{
+ display:flex;
+ gap:8px;
+ overflow-x:auto;
+ padding:4px 2px 10px;
+ margin-bottom:6px;
+ scrollbar-width:thin;
+}
+.dm-peer-chip{
+ position:relative;
+ display:inline-flex;
+ align-items:center;
+ gap:9px;
+ min-height:46px;
+ padding:6px 12px 6px 7px;
+ border-radius:14px;
+ border:1px solid var(--line);
+ background:var(--panel2);
+ color:var(--text);
+ box-shadow:none;
+ flex:0 0 auto;
+ max-width:240px;
+ text-align:left;
+}
+.dm-peer-chip:hover{
+ border-color:var(--accent);
+ background:var(--surface);
+ box-shadow:0 6px 16px var(--accent-glow);
+}
+.dm-peer-chip.active{
+ border-color:var(--accent);
+ background:linear-gradient(135deg,rgba(106,92,224,.28),rgba(155,140,255,.22));
+ box-shadow:0 6px 18px var(--accent-glow);
+}
+.dm-peer-chip.has-unread{
+ border-color:#e04868;
+ background:linear-gradient(135deg,rgba(224,72,104,.16),var(--panel2));
+}
+.dm-peer-avatar-wrap{position:relative;width:32px;height:32px;flex:0 0 32px}
+.dm-peer-avatar-wrap img{width:32px;height:32px;border-radius:50%;object-fit:cover;background:var(--surface);border:1px solid var(--line)}
+.dm-peer-dot{
+ position:absolute;
+ right:-1px;
+ bottom:-1px;
+ width:9px;
+ height:9px;
+ border-radius:50%;
+ background:#6e7794;
+ border:2px solid var(--panel2);
+}
+.dm-peer-dot.online{background:#38c98a;box-shadow:0 0 8px rgba(56,201,138,.8)}
+.dm-peer-meta{display:flex;flex-direction:column;min-width:0;line-height:1.25}
+.dm-peer-name{font-size:12px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dm-peer-sub{font-size:10px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dm-peer-badge{
+ display:inline-flex;
+ align-items:center;
+ justify-content:center;
+ min-width:20px;
+ height:20px;
+ padding:0 6px;
+ border-radius:999px;
+ background:#e04868;
+ color:#fff;
+ font-size:10px;
+ font-weight:800;
+ flex:0 0 auto;
+}
+
 .dm-history{
  display:flex!important;
  flex-direction:column;
@@ -821,6 +914,8 @@ footer{
  .profile-avatar{width:64px;height:64px}
  .dm-panel-head{flex-direction:column}
  .dm-panel .online-presence{align-self:flex-start}
+ .dm-incoming-banner{flex-direction:column;align-items:flex-start}
+ .dm-incoming-info span{max-width:100%}
  .dm-history{height:52vh!important;max-height:52vh;min-height:190px!important}
  .dm-row{max-width:96%}
  .dm-avatar{width:32px;height:32px;flex-basis:32px}
@@ -919,7 +1014,18 @@ footer{
   <div class="ai-chat"><div class="ai-messages" id="aiMessages" aria-live="polite"><div class="ai-msg assistant"><span class="ai-msg-label">10A2 AI</span>Chào bạn! Mình là trợ lý AI của 10A2. Hôm nay mình có thể giúp gì cho bạn? ✨</div></div><div id="aiImagePreview" class="ai-image-preview hidden"><img id="aiPreviewImg" alt="Ảnh bài tập xem trước"><button type="button" id="aiRemoveImage" class="secondary">Bỏ ảnh</button></div><div class="ai-compose"><label class="ai-attach secondary" for="aiFileInput" title="Gửi ảnh bài tập">＋ Ảnh</label><input id="aiFileInput" type="file" accept="image/png,image/jpeg,image/webp" hidden><textarea id="aiInput" maxlength="1500" rows="2" placeholder="Nhắn tin, tâm sự, gửi ảnh bài tập hoặc gõ 'tạo ảnh ...'"></textarea><button type="button" id="aiSend">Gửi</button></div><div class="small" id="aiStatus">AI có thể mắc lỗi. Đừng gửi mật khẩu hoặc thông tin riêng tư.</div></div>
  </div>
  <div class="tool-pane hidden" id="tool-notifications"><h3>Thông báo</h3><div id="notificationList" class="tool-list">Đang tải…</div></div>
- <div class="tool-pane hidden dm-panel" id="tool-messages"><div class="dm-panel-head"><div><h3 id="dmConversationTitle">Tin nhắn riêng</h3><p class="small" id="dmConversationSubtitle">Không gian trò chuyện của 10A2</p></div><span class="online-presence" id="onlinePresence" aria-live="polite">Tin nhắn vẫn gửi được khi người nhận offline.</span></div><label class="dm-select-label" for="messageMember">Trò chuyện với</label><select id="messageMember" aria-label="Chọn thành viên để nhắn tin"><option value="">Chọn thành viên…</option></select><div id="messageList" class="tool-list dm-history"><div class="dm-empty"><b>Chọn một thành viên</b><small>Cuộc trò chuyện riêng của bạn sẽ xuất hiện ở đây.</small></div></div><div class="dm-compose"><input id="messageText" maxlength="1500" placeholder="Viết tin nhắn…"><button id="sendMessage" type="button">Gửi</button></div></div>
+ <div class="tool-pane hidden dm-panel" id="tool-messages">
+  <div class="dm-panel-head"><div><h3 id="dmConversationTitle">Tin nhắn riêng</h3><p class="small" id="dmConversationSubtitle">Không gian trò chuyện của 10A2</p></div><span class="online-presence" id="onlinePresence" aria-live="polite">Tin nhắn vẫn gửi được khi người nhận offline.</span></div>
+  <div id="dmIncomingAlert" class="dm-incoming-banner hidden" role="status" aria-live="polite">
+   <div class="dm-incoming-info"><strong id="dmIncomingSender">Tin nhắn mới</strong><span id="dmIncomingPreview"></span></div>
+   <div class="dm-incoming-actions"><button type="button" id="dmIncomingOpen">Mở chat ngay</button><button type="button" class="secondary" id="dmIncomingDismiss">Bỏ qua</button></div>
+  </div>
+  <label class="dm-select-label" for="messageMember">Chọn người nhận tin nhắn (người có tin mới nổi lên đầu)</label>
+  <div id="dmRecipientBar" class="dm-recipient-bar" role="tablist" aria-label="Danh sách người nhận"></div>
+  <select id="messageMember" aria-label="Chọn thành viên để nhắn tin"><option value="">Chọn thành viên…</option></select>
+  <div id="messageList" class="tool-list dm-history"><div class="dm-empty"><b>Chọn một thành viên</b><small>Cuộc trò chuyện riêng của bạn sẽ xuất hiện ở đây.</small></div></div>
+  <div class="dm-compose"><input id="messageText" maxlength="1500" placeholder="Viết tin nhắn…"><button id="sendMessage" type="button">Gửi</button></div>
+ </div>
  <div class="tool-pane hidden" id="tool-saved"><h3>Bài viết đã lưu</h3><div id="savedList" class="tool-list">Đang tải…</div></div>
  <div class="tool-pane hidden" id="tool-activity"><h3>Hoạt động gần đây</h3><div id="activityList" class="tool-list">Đang tải…</div></div>
  <div class="tool-pane hidden" id="tool-reports"><h3>Báo cáo thành viên gửi</h3><div id="reportList" class="tool-list">Đang tải…</div></div>
@@ -1744,7 +1850,11 @@ function ensureDmBroadcast(){
    if(!currentUser||!payload)return;
    const involvesMe=payload.recipient_id===currentUser.id||payload.sender_id===currentUser.id;
    if(!involvesMe)return;
-   loadUnreadMessageCount?.().catch(err=>console.warn("Unread count:",err));
+   window.__refreshDmContacts?.({
+    senderId:payload.sender_id,
+    recipientId:payload.recipient_id,
+    content:payload.content||""
+   }).catch(err=>console.warn("DM contacts broadcast:",err));
    const peer=el("messageMember")?.value;
    const isOpen=el("tool-messages")&&!el("tool-messages").classList.contains("hidden");
    const matchesCurrentChat=peer&&(
@@ -1763,10 +1873,11 @@ function ensureDmBroadcast(){
  const escTool=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
  const stamp=v=>v?new Date(v).toLocaleString("vi-VN"):"";
  let selectedChat="",toolChannel=null,toastTimer=null,toolsUserId="";
- function toast(msg){const t=el("communityToast");if(!t)return;t.textContent=msg;t.classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove("show"),2600)}
+ let dmMembersCache=[],dmUnreadByPeer=new Map(),dmLastPreviewByPeer=new Map(),pendingAlertSenderId="";
+ function toast(msg){const t=el("communityToast");if(!t)return;t.textContent=msg;t.classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove("show"),3200)}
  window.showCommunityToast=toast;
  function needLogin(){if(!currentUser){toast("Bạn cần đăng nhập trước nhé.");return false}return true}
- async function pane(name){document.querySelectorAll(".tool-pane").forEach(x=>x.classList.add("hidden"));el("tool-"+name)?.classList.remove("hidden");if(!needLogin())return;if(name==="notifications")loadNotifications();if(name==="messages"){ensureDmBroadcast();await loadMessageMembers();if(el("messageMember").value)await loadMessages()}if(name==="saved")loadSaved();if(name==="activity")loadActivity();if(name==="reports")loadReports()}
+ async function pane(name){document.querySelectorAll(".tool-pane").forEach(x=>x.classList.add("hidden"));el("tool-"+name)?.classList.remove("hidden");if(!needLogin())return;if(name==="notifications")loadNotifications();if(name==="messages"){ensureDmBroadcast();await loadMessageMembers();await refreshDmContacts();if(el("messageMember").value)await loadMessages()}if(name==="saved")loadSaved();if(name==="activity")loadActivity();if(name==="reports")loadReports()}
  async function searchAll(){
   const q=el("communitySearch").value.trim();const box=el("communitySearchResults");if(!q){box.innerHTML="";return}if(!needLogin())return;
   box.textContent="Đang tìm…";
@@ -1801,19 +1912,133 @@ function ensureDmBroadcast(){
  async function loadMessageMembers(){
   const select=el("messageMember");
   if(!currentUser||!select)return;
-  if(select.dataset.loadedFor===currentUser.id&&select.options.length>1)return;
-  const previous=select.value;select.innerHTML='<option value="">Chọn thành viên…</option>';
-  const {data,error}=await db.from("profiles").select("user_id,display_name").neq("user_id",currentUser.id).order("display_name");
-  if(error){el("messageList").textContent="Không tải được danh sách thành viên: "+error.message;return}
-  (data||[]).forEach(p=>{const o=document.createElement("option");o.value=p.user_id;o.textContent=p.display_name||"Thành viên";select.appendChild(o)});
-  select.dataset.loadedFor=currentUser.id;
+  const previous=select.value;
+  if(!dmMembersCache.length||select.dataset.loadedFor!==currentUser.id){
+   const {data,error}=await db.from("profiles").select("user_id,display_name,avatar_url").neq("user_id",currentUser.id).order("display_name");
+   if(error){el("messageList").textContent="Không tải được danh sách thành viên: "+error.message;return}
+   dmMembersCache=data||[];
+   select.dataset.loadedFor=currentUser.id;
+  }
+  const sorted=[...dmMembersCache].sort((a,b)=>{
+   const ua=dmUnreadByPeer.get(a.user_id)||0;
+   const ub=dmUnreadByPeer.get(b.user_id)||0;
+   if(ua!==ub)return ub-ua;
+   const ta=dmLastPreviewByPeer.get(a.user_id)?.at?new Date(dmLastPreviewByPeer.get(a.user_id).at).getTime():0;
+   const tb=dmLastPreviewByPeer.get(b.user_id)?.at?new Date(dmLastPreviewByPeer.get(b.user_id).at).getTime():0;
+   if(ta!==tb)return tb-ta;
+   return (a.display_name||"").localeCompare(b.display_name||"","vi");
+  });
+  select.innerHTML='<option value="">Chọn thành viên…</option>'+sorted.map(p=>{
+   const u=dmUnreadByPeer.get(p.user_id)||0;
+   const label=(p.display_name||"Thành viên")+(u>0?" ("+u+" tin mới)":"");
+   return '<option value="'+escTool(p.user_id)+'">'+escTool(label)+'</option>';
+  }).join("");
   if(previous&&[...select.options].some(o=>o.value===previous))select.value=previous;
+  renderRecipientBar(sorted);
  }
- async function loadUnreadMessageCount(){
+
+ function renderRecipientBar(sortedMembers){
+  const bar=el("dmRecipientBar");
+  if(!bar)return;
+  const activePeer=el("messageMember")?.value||"";
+  const presenceState=presenceChannel?.presenceState?.()||{};
+  const onlineIds=new Set(Object.values(presenceState).flat().map(item=>item.user_id).filter(Boolean));
+  const list=sortedMembers||dmMembersCache;
+  if(!list.length){
+   bar.innerHTML='<span class="small">Chưa có thành viên nào khác trong lớp.</span>';
+   return;
+  }
+  bar.innerHTML=list.map(p=>{
+   const name=p.display_name||"Thành viên";
+   const avatar=p.avatar_url||"https://api.dicebear.com/9.x/initials/svg?seed="+encodeURIComponent(name);
+   const unread=dmUnreadByPeer.get(p.user_id)||0;
+   const preview=dmLastPreviewByPeer.get(p.user_id)?.text||(onlineIds.has(p.user_id)?"Đang online":"Chưa có tin nhắn");
+   const isActive=activePeer===p.user_id;
+   const isOnline=onlineIds.has(p.user_id);
+   return '<button type="button" class="dm-peer-chip '+(isActive?'active ':'')+(unread>0?'has-unread':'')+'" data-dm-peer="'+escTool(p.user_id)+'" title="'+escTool(name)+' · '+escTool(preview)+'">'+
+    '<span class="dm-peer-avatar-wrap"><img src="'+escTool(avatar)+'" alt=""><span class="dm-peer-dot '+(isOnline?'online':'')+'"></span></span>'+
+    '<span class="dm-peer-meta"><span class="dm-peer-name">'+escTool(name)+'</span><span class="dm-peer-sub">'+escTool(preview)+'</span></span>'+
+    (unread>0?'<span class="dm-peer-badge">'+(unread>99?'99+':unread)+'</span>':'')+
+   '</button>';
+  }).join("");
+ }
+
+ function showIncomingBanner(senderId,senderName,previewText){
+  const banner=el("dmIncomingAlert");
+  if(!banner||!senderId)return;
+  pendingAlertSenderId=senderId;
+  el("dmIncomingSender").textContent="Tin nhắn mới từ "+(senderName||"Thành viên");
+  el("dmIncomingPreview").textContent=previewText||"Bạn có tin nhắn riêng mới.";
+  banner.classList.remove("hidden");
+ }
+
+ async function selectPeerAndOpenChat(peerId){
+  if(!peerId||!currentUser)return;
+  if(el("tool-messages")?.classList.contains("hidden")){
+   await pane("messages");
+  }
+  await loadMessageMembers();
+  const select=el("messageMember");
+  if(select){
+   select.value=peerId;
+   select.dispatchEvent(new Event("change",{bubbles:true}));
+  }
+  if(pendingAlertSenderId===peerId){
+   pendingAlertSenderId="";
+   el("dmIncomingAlert")?.classList.add("hidden");
+  }
+ }
+ window.selectPeerAndOpenChat=selectPeerAndOpenChat;
+
+ async function refreshDmContacts(incomingHint=null){
   if(!currentUser)return;
-  const {count,error}=await db.from("direct_messages").select("id",{count:"exact",head:true}).eq("recipient_id",currentUser.id).is("read_at",null);
-  if(error){console.warn("Unread message count:",error.message);return}
-  const badge=el("dmUnreadCount");if(badge)badge.textContent=count?String(count):"";
+  const {data:rows,error}=await db
+   .from("direct_messages")
+   .select("id,sender_id,recipient_id,content,created_at,read_at")
+   .or("sender_id.eq."+currentUser.id+",recipient_id.eq."+currentUser.id)
+   .order("created_at",{ascending:false})
+   .limit(200);
+  if(error){console.warn("DM contacts:",error.message);return}
+  const unreadMap=new Map();
+  const lastMap=new Map();
+  let totalUnread=0;
+  for(const m of (rows||[])){
+   const otherId=m.sender_id===currentUser.id?m.recipient_id:m.sender_id;
+   if(!lastMap.has(otherId)){
+    const prefix=m.sender_id===currentUser.id?"Bạn: ":"";
+    lastMap.set(otherId,{text:prefix+(m.content||""),at:m.created_at});
+   }
+   if(m.recipient_id===currentUser.id&&!m.read_at){
+    unreadMap.set(otherId,(unreadMap.get(otherId)||0)+1);
+    totalUnread++;
+   }
+  }
+  dmUnreadByPeer=unreadMap;
+  dmLastPreviewByPeer=lastMap;
+  const badge=el("dmUnreadCount");
+  if(badge)badge.textContent=totalUnread?String(totalUnread):"";
+
+  if(incomingHint?.senderId&&incomingHint.senderId!==currentUser.id){
+   const senderProfile=dmMembersCache.find(p=>p.user_id===incomingHint.senderId);
+   let senderName=senderProfile?.display_name;
+   if(!senderName){
+    const {data:prof}=await db.from("profiles").select("display_name").eq("user_id",incomingHint.senderId).maybeSingle();
+    senderName=prof?.display_name||"Thành viên";
+   }
+   const activePeer=el("messageMember")?.value;
+   const dmOpen=el("tool-messages")&&!el("tool-messages").classList.contains("hidden");
+   const preview=incomingHint.content||lastMap.get(incomingHint.senderId)?.text||"Đã gửi cho bạn một tin nhắn";
+   if(!(dmOpen&&activePeer===incomingHint.senderId)){
+    showIncomingBanner(incomingHint.senderId,senderName,preview);
+    toast("💬 "+senderName+": "+String(preview).slice(0,80));
+   }
+  }
+  await loadMessageMembers();
+ }
+ window.__refreshDmContacts=refreshDmContacts;
+
+ async function loadUnreadMessageCount(){
+  await refreshDmContacts();
  }
  window.loadUnreadMessageCount=loadUnreadMessageCount;
 
@@ -1830,15 +2055,18 @@ function ensureDmBroadcast(){
    box.dataset.peer="";
    box.scrollTop=0;
    el("dmConversationTitle").textContent="Tin nhắn riêng";
-   el("dmConversationSubtitle").textContent="Chọn một thành viên để bắt đầu trò chuyện.";
-   box.innerHTML='<div class="dm-empty"><b>Chưa chọn cuộc trò chuyện</b><small>Tin nhắn sẽ được lưu để người nhận đọc khi online trở lại.</small></div>';
+   el("dmConversationSubtitle").textContent="Chọn một người ở danh sách trên để bắt đầu trò chuyện.";
+   box.innerHTML='<div class="dm-empty"><b>Chưa chọn cuộc trò chuyện</b><small>Bấm vào tên thành viên phía trên để mở tin nhắn.</small></div>';
+   renderRecipientBar();
    return;
   }
 
   const peerChanged=box.dataset.peer!==peer;
-  const peerName=el("messageMember").selectedOptions[0]?.textContent||"thành viên";
+  const rawOpt=el("messageMember").selectedOptions[0]?.textContent||"thành viên";
+  const peerName=rawOpt.replace(/\s*\(\d+\s*tin mới\)$/,"");
   el("dmConversationTitle").textContent="Cuộc trò chuyện của bạn với "+peerName;
   el("dmConversationSubtitle").textContent="Tin nhắn riêng · Có thể nhắn kể cả khi người đó offline.";
+  renderRecipientBar();
 
   if(peerChanged||!silent){
    box.dataset.initialized="";
@@ -1923,8 +2151,12 @@ function ensureDmBroadcast(){
     .in("id",unread.map(m=>m.id))
     .eq("recipient_id",currentUser.id);
    if(readError)console.warn("Mark read:",readError.message);
+   if(pendingAlertSenderId===peer){
+    pendingAlertSenderId="";
+    el("dmIncomingAlert")?.classList.add("hidden");
+   }
   }
-  await loadUnreadMessageCount();
+  await refreshDmContacts();
  }
  window.loadMessages=loadMessages;
 
@@ -1942,7 +2174,7 @@ function ensureDmBroadcast(){
    ensureDmBroadcast().send({
     type:"broadcast",
     event:"new_dm",
-    payload:{sender_id:currentUser.id,recipient_id:peer}
+    payload:{sender_id:currentUser.id,recipient_id:peer,content}
    });
    const notice=await db.from("notifications").insert({recipient_id:peer,actor_id:currentUser.id,kind:"message",message:"đã gửi cho bạn một tin nhắn"});
    if(notice.error)console.warn("DM notification:",notice.error.message);
@@ -2018,12 +2250,14 @@ function ensureDmBroadcast(){
  function renderOnlinePresence(){
   const box=el("onlinePresence");
   if(!box)return;
+  renderRecipientBar();
   if(!currentUser){box.textContent="Tin nhắn vẫn gửi được khi người nhận offline.";return}
   const state=presenceChannel?.presenceState?.()||{};
   const onlineIds=new Set(Object.values(state).flat().map(item=>item.user_id).filter(Boolean));
   const peer=el("messageMember")?.value;
   if(peer){
-   const name=el("messageMember").selectedOptions[0]?.textContent||"Thành viên";
+   const rawOpt=el("messageMember").selectedOptions[0]?.textContent||"Thành viên";
+   const name=rawOpt.replace(/\s*\(\d+\s*tin mới\)$/,"");
    box.textContent=onlineIds.has(peer)?name+" đang online":name+" đang offline";
   }else{
    const count=[...onlineIds].filter(id=>id!==currentUser.id).length;
@@ -2051,7 +2285,13 @@ function ensureDmBroadcast(){
    if(presenceChannel){db.removeChannel(presenceChannel);presenceChannel=null}
    if(dmBroadcastChannel){db.removeChannel(dmBroadcastChannel);dmBroadcastChannel=null}
    toolsUserId=null;
+   dmMembersCache=[];
+   dmUnreadByPeer=new Map();
+   dmLastPreviewByPeer=new Map();
+   pendingAlertSenderId="";
    el("dmUnreadCount").textContent="";
+   el("dmRecipientBar").innerHTML="";
+   el("dmIncomingAlert")?.classList.add("hidden");
    if(presenceBox)presenceBox.textContent="Tin nhắn vẫn gửi được khi người nhận offline.";
    return;
   }
@@ -2067,13 +2307,38 @@ function ensureDmBroadcast(){
   if(toolChannel)db.removeChannel(toolChannel);
   toolChannel=db.channel("10a2-user-tools-"+currentUser.id)
    .on("postgres_changes",{event:"*",schema:"public",table:"notifications",filter:"recipient_id=eq."+currentUser.id},loadNotifications)
-   .on("postgres_changes",{event:"INSERT",schema:"public",table:"direct_messages",filter:"recipient_id=eq."+currentUser.id},payload=>{loadUnreadMessageCount();if(selectedChat===payload.new?.sender_id&&el("tool-messages")&&!el("tool-messages").classList.contains("hidden"))loadMessages(true)})
+   .on("postgres_changes",{event:"INSERT",schema:"public",table:"direct_messages",filter:"recipient_id=eq."+currentUser.id},async payload=>{
+    const senderId=payload.new?.sender_id;
+    const content=payload.new?.content||"";
+    await refreshDmContacts({senderId,content});
+    if(selectedChat===senderId&&el("tool-messages")&&!el("tool-messages").classList.contains("hidden")){
+     await loadMessages(true);
+    }
+   })
    .subscribe();
  }
  window.__syncCommunityState=updateState;
  function initTools(){
   const sendButton=el("sendMessage");
   if(sendButton&&!sendButton.dataset.dmBound){sendButton.dataset.dmBound="1";sendButton.addEventListener("click",event=>{event.preventDefault();sendMessage()})}
+  el("dmRecipientBar")?.addEventListener("click",event=>{
+   const chip=event.target.closest("[data-dm-peer]");
+   if(!chip)return;
+   const peerId=chip.getAttribute("data-dm-peer");
+   if(!peerId)return;
+   const select=el("messageMember");
+   if(select){
+    select.value=peerId;
+    select.dispatchEvent(new Event("change",{bubbles:true}));
+   }
+  });
+  el("dmIncomingOpen")?.addEventListener("click",()=>{
+   if(pendingAlertSenderId)selectPeerAndOpenChat(pendingAlertSenderId);
+  });
+  el("dmIncomingDismiss")?.addEventListener("click",()=>{
+   pendingAlertSenderId="";
+   el("dmIncomingAlert")?.classList.add("hidden");
+  });
   if(!document.documentElement.dataset.dmDelegatedChange){
    document.documentElement.dataset.dmDelegatedChange="1";
    document.addEventListener("change",event=>{
@@ -2081,10 +2346,11 @@ function ensureDmBroadcast(){
     const peer=event.target.value;
     selectedChat=peer;
     renderOnlinePresence();
-    const name=event.target.selectedOptions[0]?.textContent||"thành viên";
+    const rawOpt=event.target.selectedOptions[0]?.textContent||"thành viên";
+    const name=rawOpt.replace(/\s*\(\d+\s*tin mới\)$/,"");
     el("dmConversationTitle").textContent=peer?"Cuộc trò chuyện của bạn với "+name:"Tin nhắn riêng";
-    el("dmConversationSubtitle").textContent=peer?"Tin nhắn riêng · Có thể nhắn kể cả khi người đó offline.":"Chọn một thành viên để bắt đầu trò chuyện.";
-    el("messageList").innerHTML=peer?'<div class="dm-empty"><b>Đang mở cuộc trò chuyện…</b><small>Đang tải tin nhắn của '+escTool(name)+'.</small></div>':'<div class="dm-empty"><b>Chưa chọn cuộc trò chuyện</b><small>Tin nhắn sẽ được lưu để người nhận đọc khi online trở lại.</small></div>';
+    el("dmConversationSubtitle").textContent=peer?"Tin nhắn riêng · Có thể nhắn kể cả khi người đó offline.":"Chọn một người ở danh sách trên để bắt đầu trò chuyện.";
+    el("messageList").innerHTML=peer?'<div class="dm-empty"><b>Đang mở cuộc trò chuyện…</b><small>Đang tải tin nhắn của '+escTool(name)+'.</small></div>':'<div class="dm-empty"><b>Chưa chọn cuộc trò chuyện</b><small>Bấm vào tên thành viên phía trên để mở tin nhắn.</small></div>';
     loadMessages().catch(error=>{console.error("Switch chat:",error);el("messageList").textContent="Không tải được cuộc trò chuyện: "+(error.message||error)});
    },true);
   }
