@@ -293,6 +293,114 @@ body.light .color-flow{opacity:.2}
 .ai-download-btn{display:inline-flex;align-items:center;gap:6px;margin-top:8px;padding:7px 12px;border-radius:9px;border:1px solid #303a55;background:#171e30;color:#e1e5fa;text-decoration:none;font-size:12px;font-weight:600}
 .ai-download-btn:hover{filter:brightness(1.12)}
 @media(max-width:520px){.ai-msg{max-width:96%}.ai-compose{align-items:stretch}.ai-compose button{padding:9px 12px}}
+
+/* LIGHT THEME OVERHAUL — readable contrast across every feature */
+body.light{
+ color-scheme:light;
+ --bg:#f3f5fb;--panel:#ffffff;--panel2:#f8f9ff;--line:#dfe3ef;
+ --text:#20243a;--muted:#626b82;--accent:#6852c7;--accent2:#5140a8;
+ --field:#ffffff;--surface:#eef0fa;--cyan:#167aa5;--shadow:rgba(35,43,75,.08);
+ background:radial-gradient(ellipse at 12% 0%,#e8e3ff 0,transparent 34%),radial-gradient(ellipse at 95% 18%,#dff2ff 0,transparent 32%),var(--bg)!important;
+ color:var(--text)!important;
+}
+body.light :is(main,header,footer,.panel,.post,.member-card,.schedule-part,.tool-item,.tool-pane,.ai-chat,.ai-messages,.ai-msg,.dm-panel,.dm-history,.profile-editor-card,.profile-editor-preview,.profile-upload-control,.ai-image-preview,.comment,.edit-box,.member-card,.profile-bio,.profile-preview-text,.profile-editor-fields,.tool-list,.period,.schedule-grid,.schedule-tabs,.public-profile-cover,.profile-cover){
+ color:var(--text);
+}
+body.light .panel,body.light .post{
+ background:#fff!important;border-color:var(--line)!important;
+ box-shadow:0 8px 28px rgba(35,43,75,.07)!important;
+}
+body.light .panel:hover{border-color:#c9c2ed!important;box-shadow:0 12px 32px rgba(35,43,75,.1)!important}
+body.light h1,body.light h2,body.light h3,body.light h4,body.light p,body.light label,
+body.light .site-header h1,body.light .site-header p,body.light .profile-preview-text strong,
+body.light .profile-preview-text span,body.light .tool-pane h3,body.light .dm-panel-head h3,
+body.light .ai-rich,body.light .ai-rich p,body.light .ai-rich li,body.light .ai-rich strong,
+body.light .ai-msg.assistant,body.light .ai-msg.assistant *{
+ color:var(--text);
+}
+body.light .small,body.light .muted,body.light .post-head,body.light .dm-content small,
+body.light .dm-panel-head p,body.light .dm-select-label,body.light .period-num,
+body.light footer,body.light .profile-bio,body.light .profile-field-wide,
+body.light .profile-upload-control span,body.light .ai-rich blockquote{color:var(--muted)!important}
+body.light input,body.light textarea,body.light select,
+body.light .profile-editor-card input:not([type=file]),body.light .profile-editor-card textarea{
+ background:#fff!important;color:#20243a!important;border-color:#d7dceb!important;
+}
+body.light input::placeholder,body.light textarea::placeholder{color:#8991a5!important;opacity:1}
+body.light button.secondary,body.light #themeToggle{
+ background:#f0effa!important;color:#393451!important;border-color:#dcd8ef!important;
+}
+body.light button:not(.secondary):not(.comment-delete):not(.profile-link){
+ color:#fff;
+}
+body.light .tools-grid button{
+ background:linear-gradient(145deg,#f3f0ff,#eaf2ff)!important;
+ color:#393451!important;border-color:#dedaf2!important;
+}
+body.light .tools-grid .btn-icon{color:#6852c7!important}
+body.light .tool-item,body.light .tool-pane,body.light .schedule-part,
+body.light .member-card,body.light .ai-image-preview{
+ background:#f8f9ff!important;color:var(--text)!important;border-color:var(--line)!important;
+}
+body.light .tool-badge{background:#eeeaff!important;color:#5947b5!important;border-color:#d9d1fa!important}
+body.light .status{color:#5947b5!important}
+body.light .ai-messages{
+ background:#f7f8fd!important;border-color:#dfe3ef!important;
+}
+body.light .ai-msg{
+ background:#fff!important;color:#252941!important;border-color:#dfe3ef!important;
+ box-shadow:0 2px 8px rgba(35,43,75,.04);
+}
+body.light .ai-msg.assistant .ai-rich,
+body.light .ai-msg.assistant .ai-rich *{color:#252941}
+body.light .ai-msg.user{
+ background:linear-gradient(135deg,#e9e4ff,#e2edff)!important;
+ color:#292444!important;border-color:#cfc6f5!important;
+}
+body.light .ai-msg-label{color:#6250b8!important}
+body.light .ai-rich pre,body.light .ai-rich code{
+ background:#eef0f7!important;color:#252941!important;border:1px solid #e0e3ed;
+}
+body.light .ai-rich blockquote{border-left-color:#8875dc!important}
+body.light .ai-rich th,body.light .ai-rich td{border-color:#dfe3ef!important}
+body.light .ai-download-btn{
+ background:#f0effa!important;color:#4b3d91!important;border-color:#dcd8ef!important;
+}
+body.light .dm-panel{
+ background:#fff!important;border-color:#dfe3ef!important;color:#20243a!important;
+}
+body.light .dm-history{
+ background:linear-gradient(180deg,#f8f9ff,#f0f3fb)!important;
+ border-color:#dfe3ef!important;
+}
+body.light .dm-bubble,body.light .dm-row .dm-bubble{
+ background:#fff!important;color:#252941!important;border-color:#dfe3ef!important;
+}
+body.light .dm-row.mine .dm-bubble{
+ background:#e9e4ff!important;color:#30275b!important;border-color:#d1c8f5!important;
+}
+body.light .dm-name,body.light .dm-row.mine .dm-name{color:#5947b5!important}
+body.light .dm-empty,body.light .dm-empty b{color:var(--muted)!important}
+body.light .profile-editor-card{
+ background:#fff!important;color:#20243a!important;border-color:#dfe3ef!important;
+ box-shadow:0 24px 80px rgba(30,35,65,.2)!important;
+}
+body.light .profile-editor-top h2,body.light .profile-preview-text strong{color:#20243a!important}
+body.light .profile-editor-preview{background:#f7f8fd!important;border-color:#dfe3ef!important}
+body.light .profile-editor-avatar{border-color:#f7f8fd!important}
+body.light .profile-upload-control{background:#f7f8fd!important;border-color:#dfe3ef!important}
+body.light .profile-upload-control span,body.light .profile-field-wide{color:#626b82!important}
+body.light .profile-upload-control strong{color:#5947b5!important}
+body.light .comment{background:#f1f3f9!important;color:#30364d!important}
+body.light .comment-delete{color:#68718a!important}
+body.light .post-head button.profile-link,body.light .post-head .profile-link,
+body.light .comment button.profile-link,body.light .comment .profile-link{color:#5947b5!important}
+body.light .online-presence{color:#16734f!important;background:#e9f8f0!important;border-color:#bce8d0!important}
+body.light .unread-count{color:#fff!important}
+body.light .profile-cover,body.light .public-profile-cover{border-color:#dfe3ef}
+body.light .dm-panel .online-presence{color:#16734f!important;background:#e9f8f0!important;border-color:#bce8d0!important}
+body.light .ai-attach{color:#393451!important;background:#f5f3ff!important;border-color:#dcd8ef!important}
+
 </style>
 <script>
 (function(){
