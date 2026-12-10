@@ -831,34 +831,51 @@ document.getElementById("aiFileInput").addEventListener("change",event=>{
 });
 document.getElementById("aiRemoveImage").addEventListener("click",clearAiImage);
 
+function stripViAccents(text){
+ return String(text||"")
+  .normalize("NFD")
+  .replace(/[\u0300-\u036f]/g,"")
+  .replace(/đ/g,"d")
+  .replace(/Đ/g,"D")
+  .toLowerCase()
+  .replace(/[^a-z0-9\s/]+/g," ")
+  .replace(/\s+/g," ")
+  .trim();
+}
 function isFollowUpConfirm(text){
- return /^(?:ok+|okay|oke|đồng ý|dong y|làm đi|lam di|làm luôn|lam luon|làm ngay|lam ngay|nhanh lên|nhanh len|vẽ đi|ve di|sửa đi|sua di|tiếp đi|tiep di)[.!?]*$/i.test(String(text||"").trim());
+ const plain=stripViAccents(text);
+ return /^(?:ok+|okay|oke|dong y|lam di|lam luon|lam ngay|nhanh len|ve di|sua di|tiep di|chot|chuan luon)$/.test(plain);
+}
+function hasEditCue(text){
+ const plain=stripViAccents(text);
+ if(!plain)return false;
+ return /^(?:(?:hay\s+)?(?:deo|doi|them|cho\s+no|sua|gan|thay|mac|cam|to|lam|bien|xoa)|cho\s+.+?\s+mau|lam\s+.+?\s+mau|to\s+.+?\s+mau)\b/.test(plain) ||
+  /\b(?:chinh\s+sua|sua\s+anh|doi\s+mau)\b/.test(plain);
 }
 function isImageRequestText(text, hasPreviousImage){
- const clean=String(text||"").trim();
- if(!clean)return false;
- if(/^(?:\/img|\/anh|\/ve|tạo ảnh|tao anh|vẽ ảnh|ve anh|tạo hình|tao hinh|chỉnh sửa|chinh sua|sửa ảnh|sua anh)\b/i.test(clean)){
+ const plain=stripViAccents(text);
+ if(!plain)return false;
+ if(/^(?:\/img|\/anh|\/ve|tao\s+anh|ve\s+anh|tao\s+hinh|chinh\s+sua|sua\s+anh)\b/.test(plain)){
   return true;
  }
- if(hasPreviousImage && /^(?:đeo|deo|đội|doi|thêm|them|đổi|cho nó|cho no|sửa|sua|gắn|gan|thay|mặc|mac|cầm|cam)\b/i.test(clean)){
+ if(hasPreviousImage && hasEditCue(text)){
   return true;
  }
  return false;
 }
 function normalizeEditInstructionForBackend(text, editsList=[]){
  const clean=String(text||"").trim();
- const historyNote=editsList.length>0?`Các chi tiết/phụ kiện đã có trước đó cần giữ lại: ${editsList.join(", ")}. `:"";
- if(/^(?:chỉnh sửa|chinh sua|sửa ảnh|sua anh|đổi|chỉnh|sửa|thay|biến|bien|xóa|xoá|thêm|làm|make|turn)\b/i.test(clean)){
-  return `${historyNote}Chỉnh sửa ảnh: ${clean}`;
- }
+ const historyNote=editsList.length>0
+  ? `Các chi tiết/phụ kiện đã có trước đó cần giữ lại: ${editsList.join(", ")}. `
+  : "";
  return `${historyNote}Chỉnh sửa ảnh: ${clean}`;
 }
 function getImagePromptFromMessage(message){
  let text=String(message||"").trim();
  text=text.replace(/^\/(?:img|anh|ve)\s*/i,"");
- text=text.replace(/^(?:hãy\s+)?(?:tạo|tao|vẽ|ve)\s+/i,"");
- text=text.replace(/^(?:cho\s+)?(?:tôi|toi|mình|minh)\s+/i,"");
- text=text.replace(/^(?:một|mot|bức|buc)\s+/i,"");
+ text=text.replace(/^(?:hãy\s+|hay\s+)?(?:tạo|tao|vẽ|ve)\s+/i,"");
+ text=text.replace(/^(?:(?:cho\s+)?(?:tôi|toi|mình|minh)\s+)+/i,"");
+ text=text.replace(/^(?:một|mot|bức|buc|cái|cai|con)\s+/i,"");
  text=text.replace(/^(?:hình\s+ảnh|hinh\s+anh|hình|hinh|ảnh|anh)\s+/i,"");
  return text.trim();
 }
@@ -866,11 +883,13 @@ function mergeImageEditPrompt(previous, edit){
  const oldPrompt=String(previous||"").trim();
  const change=String(edit||"").trim().replace(/[.!?]+$/g,"");
  if(!oldPrompt)return change;
- const colorMatch=change.match(/(?:màu|mau)\s+(đen|den|trắng|trang|cam|đỏ|do|xanh dương|xanh lá|xanh|vàng|vang|hồng|hong|tím|tim|nâu|nau|xám|xam)\b/i);
+ const colorPattern=/(?:mau|màu)\s+(?:den|đen|trang|trắng|cam|do|đỏ|xanh\s+duong|xanh\s+la|xanh|vang|vàng|hong|hồng|tim|tím|nau|nâu|xam|xám)\b/i;
+ const colorMatch=stripViAccents(change).match(colorPattern);
  if(colorMatch){
   const color=colorMatch[1];
-  const colorPattern=/(?:màu|mau)\s+(?:đen|den|trắng|trang|cam|đỏ|do|xanh dương|xanh lá|xanh|vàng|vang|hồng|hong|tím|tim|nâu|nau|xám|xam)\b/i;
-  if(colorPattern.test(oldPrompt))return oldPrompt.replace(colorPattern,"màu "+color);
+  if(colorPattern.test(stripViAccents(oldPrompt))){
+   return oldPrompt.replace(colorPattern,"màu "+color);
+  }
   return oldPrompt+", màu "+color;
  }
  return oldPrompt+", "+change;
@@ -903,7 +922,8 @@ async function sendAiMessage(){
  const message=input.value.trim(),file=aiSelectedFile;
  if((!message&&!file)||aiBusy)return;
  if(!currentUser){status.textContent="Bạn cần đăng nhập để sử dụng 10A2 AI.";return;}
- const startsImageCommand=/^(?:\/img\b|\/anh\b|\/ve\b|(?:hãy\s+)?(?:tạo|tao|vẽ|ve)\s+)/i.test(message);
+ const plainMsg=stripViAccents(message);
+ const startsImageCommand=/^(?:\/img\b|\/anh\b|\/ve\b|(?:hay\s+)?(?:tao|ve)\s+)/.test(plainMsg);
  const directEdit=!!lastGeneratedImage&&!file&&!startsImageCommand&&isImageRequestText(message,true);
  const confirmedPendingEdit=!!lastGeneratedImage&&!file&&!startsImageCommand&&!!pendingImageEdit&&isFollowUpConfirm(message);
  const isImageEdit=directEdit||confirmedPendingEdit;
@@ -923,7 +943,7 @@ async function sendAiMessage(){
   const {data,error}=await db.functions.invoke("quick-handler",{body:{message:requestMessage||(file?"Hãy đọc đề và giải bài tập trong ảnh này.":""),history:prior,image:imagePayload,editImage:editImagePayload,generateImage:wantsImage}});
   if(error)throw error;
   const generatedImage=data?.image?.base64&&data?.image?.mimeType?data.image:null;
-  const reply=String(data?.reply||"").trim()||(generatedImage?"Ảnh của bạn đã sẵn sàng! Bấm vào ảnh để xem rõ hơn hoặc bấm tải về nhé.":"");
+  const reply=String(data?.reply||"").trim()||(generatedImage?"Ảnh đã sẵn sàng! Bấm vào ảnh để phóng to hoặc tải xuống nhé.":"");
   if(!reply&&!generatedImage)throw new Error(data?.error||"AI chưa trả về câu trả lời.");
   if(generatedImage){
    lastImagePrompt=imagePromptForThisTurn;
@@ -931,7 +951,7 @@ async function sendAiMessage(){
    pendingImageEdit=null;
    if(startsImageCommand)appliedImageEdits=[imagePromptForThisTurn].filter(Boolean);
    else if(isImageEdit&&activeEditText)appliedImageEdits.push(activeEditText);
-  }else if(lastGeneratedImage&&!file&&!startsImageCommand&&/^(?:đeo|deo|đội|doi|thêm|them|đổi|cho nó|cho no|sửa|sua|gắn|gan|thay|mặc|mac|cầm|cam)\b/i.test(message)){
+  }else if(lastGeneratedImage&&!file&&!startsImageCommand&&hasEditCue(message)){
    pendingImageEdit=message;
   }
   aiHistory.push({role:"user",content:message||(file?"[Đã gửi ảnh bài tập]":"")},{role:"model",content:reply||(generatedImage?"[Đã tạo ảnh]":"")});
