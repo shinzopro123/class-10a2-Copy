@@ -35,11 +35,15 @@ input,textarea,select{width:100%;background:var(--field);border:1px solid var(--
 textarea{min-height:95px;resize:vertical}
 input:focus,textarea:focus,select:focus{border-color:var(--accent);box-shadow:0 0 0 3px #9b83ff1b}
 input::placeholder,textarea::placeholder{color:var(--muted)}
-button{border:1px solid transparent;border-radius:9px;padding:10px 14px;background:linear-gradient(115deg,var(--accent2),var(--accent));color:white;font:600 13px 'Be Vietnam Pro',sans-serif;cursor:pointer;transition:transform .16s,border-color .16s,background .16s,filter .16s}
+button{position:relative;overflow:hidden;border:1px solid transparent;border-radius:9px;padding:10px 14px;background:linear-gradient(115deg,var(--accent2),var(--accent));color:white;font:600 13px 'Be Vietnam Pro',sans-serif;cursor:pointer;transition:transform .16s,border-color .16s,background .16s,filter .16s}
 button:hover{filter:brightness(1.12);transform:translateY(-1px)}button:active{transform:scale(.98)}button:disabled{opacity:.5;cursor:wait}
 button.secondary{background:#1a1d2a;border-color:#303346;color:#d7d8e5;box-shadow:none}body.light button.secondary{background:#f2f1f8;border-color:var(--line);color:var(--text)}
 button.danger{background:#552b3a;border-color:#754054;color:#ffc4d2}
+.a10-ripple{position:absolute;width:12px;height:12px;margin:-6px 0 0 -6px;border-radius:50%;background:rgba(255,255,255,.35);pointer-events:none;transform:scale(0);animation:a10Ripple .55s ease-out forwards}
+@keyframes a10Ripple{to{transform:scale(16);opacity:0}}
 .small{font-size:12px;color:var(--muted)}.status{margin:10px 0;color:#b9aaff;min-height:22px}
+.tool-toast{position:fixed;right:20px;bottom:20px;z-index:150;max-width:340px;padding:10px 14px;border-radius:11px;background:#1a2034;border:1px solid var(--accent);color:var(--text);font-size:12px;opacity:0;transform:translateY(8px);pointer-events:none;transition:opacity .2s,transform .2s}
+.tool-toast.show{opacity:1;transform:none}
 .post-head{display:flex;justify-content:space-between;gap:12px;color:var(--muted);font-size:12px;align-items:center}
 .post p{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.75}
 .post-image,.post-video{display:block;width:100%;max-height:560px;object-fit:contain;border-radius:10px;margin:10px 0;background:#08090e}
@@ -76,7 +80,6 @@ footer{text-align:center;color:var(--muted);padding:25px;font-size:11px;letter-s
 .site-header p:first-of-type{font-size:14px;color:#c2bfd6}
 #themeToggle{position:absolute;right:0;top:42px;width:40px;height:40px;min-width:40px;padding:0;display:grid;place-items:center;font-size:19px;border-radius:10px;background:#171925;border:1px solid var(--line);color:var(--text);box-shadow:none}
 #themeToggle:hover{border-color:var(--accent);transform:translateY(-1px)}
-/* Consistent home-page action buttons */
 main button{min-height:38px;box-shadow:none}
 main button.secondary{background:#171925;border:1px solid #303346;color:#d9d9e8}
 main button:not(.secondary):not(.danger){background:linear-gradient(115deg,#6954c2,#8973e9)}
@@ -263,13 +266,11 @@ body.light .color-flow{opacity:.2}
 
 .dm-panel{padding:18px!important;background:linear-gradient(155deg,#101728,#0b111d)!important;border-color:#303a55!important}.dm-panel-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:14px}.dm-panel-head h3{margin:0 0 4px;font-size:17px}.dm-panel-head p{margin:0;color:var(--muted)}.dm-panel .online-presence{display:inline-flex;align-items:center;white-space:nowrap;color:#7cddb4;font-size:11px;padding:7px 10px;border:1px solid #2d6654;border-radius:999px;background:#10251f}.dm-select-label{display:block;margin:0 0 6px;color:var(--muted);font-size:11px;font-weight:700}.dm-panel select{width:100%;margin:0 0 12px}.dm-history{display:flex;flex-direction:column;gap:5px;height:min(48vh,430px);min-height:220px;flex:0 0 min(48vh,430px);overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;touch-action:pan-y;overscroll-behavior-y:contain;padding:14px;border:1px solid #252f45;border-radius:14px;background:radial-gradient(ellipse at top,#182239,#0b111c 75%)}.dm-empty{margin:auto;display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center;color:var(--muted);padding:24px 12px}.dm-empty b{color:var(--text);font-size:14px}.dm-empty small{font-size:11px}.dm-compose{display:flex;gap:9px;margin-top:12px;align-items:center}.dm-compose input{min-width:0;flex:1;margin:0}.dm-compose button{min-width:76px}@media(max-width:520px){.dm-panel-head{flex-direction:column}.dm-panel .online-presence{align-self:flex-start}.dm-history{height:52vh;min-height:200px}.dm-compose button{min-width:64px}}
 
-/* Mobile chat scrolling and compact theme switch */
 .tool-pane{min-height:0}
 .dm-panel{min-width:0;min-height:0}
 .dm-history{display:flex!important;position:relative;box-sizing:border-box;width:100%;height:min(48vh,430px)!important;max-height:430px;min-height:180px!important;flex:0 0 auto!important;overflow-y:scroll!important;overflow-x:hidden!important;overscroll-behavior:contain!important;-webkit-overflow-scrolling:touch!important;touch-action:pan-y!important;}
 @media(max-width:520px){.dm-history{height:52vh!important;max-height:52vh;min-height:180px!important}}
 #themeToggle{display:grid!important;place-items:center!important;width:42px!important;height:42px!important;min-width:42px!important;padding:0!important;line-height:1!important;font-size:19px!important;white-space:nowrap!important;overflow:hidden!important;border-radius:12px!important}
-.dm-history{touch-action:pan-y!important;-webkit-overflow-scrolling:touch!important;overscroll-behavior-y:contain!important;}
 .dm-compose{position:relative;z-index:1}
 .dm-compose input{font-size:16px}
 
@@ -300,36 +301,43 @@ body.light .color-flow{opacity:.2}
  const stamp=v=>v?new Date(v).toLocaleString("vi-VN"):"";
  let selectedChat="",toolChannel=null,toastTimer=null,toolsUserId="";
  function toast(msg){const t=$("communityToast");if(!t)return;t.textContent=msg;t.classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove("show"),2600)}
+ window.showCommunityToast=toast;
  function needLogin(){if(!currentUser){toast("Bạn cần đăng nhập trước nhé.");return false}return true}
  async function pane(name){document.querySelectorAll(".tool-pane").forEach(x=>x.classList.add("hidden"));$("tool-"+name)?.classList.remove("hidden");if(!needLogin())return;if(name==="notifications")loadNotifications();if(name==="messages"){await loadMessageMembers();if($("messageMember").value)await loadMessages()}if(name==="saved")loadSaved();if(name==="activity")loadActivity();if(name==="reports")loadReports()}
  async function searchAll(){
   const q=$("communitySearch").value.trim();const box=$("communitySearchResults");if(!q){box.innerHTML="";return}if(!needLogin())return;
   box.textContent="Đang tìm…";
+  const cleanQ=q.replace(/[%_]/g,"");
   const [ps,us]=await Promise.all([
-   db.from("posts").select("id,user_id,content,created_at").ilike("content","%"+q.replace(/[%_]/g,"") +"%").order("created_at",{ascending:false}).limit(12),
-   db.from("profiles").select("user_id,display_name,bio").ilike("display_name","%"+q.replace(/[%_]/g,"")+"%").limit(12)
+   db.from("posts").select("id,user_id,content,created_at").ilike("content","%"+cleanQ+"%").order("created_at",{ascending:false}).limit(12),
+   db.from("profiles").select("user_id,display_name,bio").ilike("display_name","%"+cleanQ+"%").limit(12)
   ]);
   if(ps.error||us.error){box.textContent="Tìm kiếm lỗi: "+(ps.error||us.error).message;return}
   const out=[];
-  (us.data||[]).forEach(u=>out.push('<div class="tool-item">👤 <button class="profile-link" onclick="openProfile(\''+u.user_id+'\')">'+escTool(u.display_name||"Thành viên")+'</button><small>'+escTool(u.bio||"Thành viên 10A2")+'</small></div>'));
-  (ps.data||[]).forEach(p=>out.push('<div class="tool-item">📝 '+escTool(p.content.slice(0,180))+'<small>'+stamp(p.created_at)+'</small><button class="secondary" onclick="document.getElementById(\'post-'+p.id+'\')?.scrollIntoView({behavior:\'smooth\',block:\'center\'})">Đến bài viết</button></div>'));
+  (us.data||[]).forEach(u=>out.push('<div class="tool-item">👤 <button class="profile-link" type="button" onclick="openProfile(\''+u.user_id+'\')">'+escTool(u.display_name||"Thành viên")+'</button><small>'+escTool(u.bio||"Thành viên 10A2")+'</small></div>'));
+  (ps.data||[]).forEach(p=>out.push('<div class="tool-item">📝 '+escTool(p.content.slice(0,180))+'<small>'+stamp(p.created_at)+'</small><button class="secondary" type="button" onclick="document.getElementById(\'post-'+p.id+'\')?.scrollIntoView({behavior:\'smooth\',block:\'center\'})">Đến bài viết</button></div>'));
   box.innerHTML=out.join("")||"Không tìm thấy kết quả.";
  }
  async function loadNotifications(){
-  const box=$("notificationList");box.textContent="Đang tải…";
+  const box=$("notificationList");if(!currentUser||!box)return;
+  box.textContent="Đang tải…";
   const {data,error}=await db.from("notifications").select("id,actor_id,kind,ref_id,message,created_at,is_read").eq("recipient_id",currentUser.id).order("created_at",{ascending:false}).limit(40);
-  if(error){box.textContent="Chưa tải được thông báo: "+error.message+" (hãy chạy enhancements.sql).";return}
-  $("notificationCount").textContent=(data||[]).filter(n=>!n.is_read).length?"("+data.filter(n=>!n.is_read).length+")":"";
+  if(error){box.textContent="Chưa tải được thông báo: "+error.message;return}
+  const unreadCount=(data||[]).filter(n=>!n.is_read).length;
+  $("notificationCount").textContent=unreadCount?"("+unreadCount+")":"";
   if(!data?.length){box.textContent="Bạn chưa có thông báo mới.";return}
   const actorIds=[...new Set(data.map(n=>n.actor_id))];
   const {data:profiles}=await db.from("profiles").select("user_id,display_name").in("user_id",actorIds);
   const names=new Map((profiles||[]).map(p=>[p.user_id,p.display_name]));
-  box.innerHTML=data.map(n=>'<div class="tool-item" style="'+(!n.is_read?'border-color:var(--cyan)':'')+'">'+(!n.is_read?'🔵 ':'')+escTool(names.get(n.actor_id)||"Thành viên")+': '+escTool(n.message)+'<small>'+stamp(n.created_at)+'</small>'+(n.ref_id?'<button class="secondary" onclick="document.getElementById(\'post-'+n.ref_id+'\')?.scrollIntoView({behavior:\'smooth\'})">Xem bài viết</button>':'')+'</div>').join("");
-  await db.from("notifications").update({is_read:true}).eq("recipient_id",currentUser.id).eq("is_read",false);
-  $("notificationCount").textContent="";
+  box.innerHTML=data.map(n=>'<div class="tool-item" style="'+(!n.is_read?'border-color:var(--cyan)':'')+'">'+(!n.is_read?'🔵 ':'')+escTool(names.get(n.actor_id)||"Thành viên")+': '+escTool(n.message)+'<small>'+stamp(n.created_at)+'</small>'+(n.ref_id?'<button class="secondary" type="button" onclick="document.getElementById(\'post-'+n.ref_id+'\')?.scrollIntoView({behavior:\'smooth\'})">Xem bài viết</button>':'')+'</div>').join("");
+  if(unreadCount){
+   await db.from("notifications").update({is_read:true}).eq("recipient_id",currentUser.id).eq("is_read",false);
+   $("notificationCount").textContent="";
+  }
  }
  async function loadMessageMembers(){
   const select=$("messageMember");
+  if(!currentUser||!select)return;
   if(select.dataset.loadedFor===currentUser.id&&select.options.length>1)return;
   const previous=select.value;select.innerHTML='<option value="">Chọn thành viên…</option>';
   const {data,error}=await db.from("profiles").select("user_id,display_name").neq("user_id",currentUser.id).order("display_name");
@@ -339,71 +347,71 @@ body.light .color-flow{opacity:.2}
   if(previous&&[...select.options].some(o=>o.value===previous))select.value=previous;
  }
  async function loadUnreadMessageCount(){
- if(!currentUser)return;
- const {count,error}=await db.from("direct_messages").select("id",{count:"exact",head:true}).eq("recipient_id",currentUser.id).is("read_at",null);
- if(error){console.warn("Unread message count:",error.message);return}
- const badge=el("dmUnreadCount");if(badge)badge.textContent=count?String(count):"";
-}
-let messageRenderVersion=0;
-async function loadMessages(silent=false){
- if(!currentUser)return;
- const peer=$("messageMember").value;
- const box=$("messageList");
- const version=++messageRenderVersion;
- selectedChat=peer;
- if(!silent){box.dataset.initialized="";box.scrollTop=0;}
- if(!peer){$("dmConversationTitle").textContent="Tin nhắn riêng";$("dmConversationSubtitle").textContent="Chọn một thành viên để bắt đầu trò chuyện.";box.innerHTML='<div class="dm-empty"><b>Chưa chọn cuộc trò chuyện</b><small>Tin nhắn sẽ được lưu để người nhận đọc khi online trở lại.</small></div>';return}
- const peerName=$("messageMember").selectedOptions[0]?.textContent||"thành viên";
- $("dmConversationTitle").textContent="Cuộc trò chuyện của bạn với "+peerName;
- $("dmConversationSubtitle").textContent="Tin nhắn riêng · Có thể nhắn kể cả khi người đó offline.";
- if(!silent)box.innerHTML='<div class="dm-empty"><b>Đang mở cuộc trò chuyện…</b><small>Đang tải tin nhắn của '+escTool(peerName)+'.</small></div>';
- const filter="and(sender_id.eq."+currentUser.id+",recipient_id.eq."+peer+"),and(sender_id.eq."+peer+",recipient_id.eq."+currentUser.id+")";
- const {data,error}=await db.from("direct_messages").select("id,sender_id,recipient_id,content,created_at,read_at").or(filter).order("created_at",{ascending:true}).limit(150);
- if(version!==messageRenderVersion||peer!==$("messageMember").value)return;
- if(error){box.textContent="Không tải được tin nhắn: "+error.message;return}
- const ids=[...new Set((data||[]).map(m=>m.sender_id))];
- const {data:people,error:peopleError}=ids.length?await db.from("profiles").select("user_id,display_name,avatar_url").in("user_id",ids):{data:[],error:null};
- if(version!==messageRenderVersion||peer!==$("messageMember").value)return;
- if(peopleError)console.warn(peopleError.message);
- const map=new Map((people||[]).map(p=>[p.user_id,p]));
- const rows=(data||[]).map(m=>{
-  const person=map.get(m.sender_id)||{},name=person.display_name||(m.sender_id===currentUser.id?"Bạn":"Thành viên"),mine=m.sender_id===currentUser.id;
-  const avatar=person.avatar_url||"https://api.dicebear.com/9.x/initials/svg?seed="+encodeURIComponent(name);
-  return '<div class="dm-row '+(mine?'mine':'')+'"><img class="dm-avatar" src="'+escTool(avatar)+'" alt=""><div class="dm-content"><div class="dm-name">'+escTool(name)+(mine?' · Bạn':'')+'</div><div class="dm-bubble">'+escTool(m.content)+'</div><small>'+stamp(m.created_at)+(mine&&m.read_at?' · Đã xem':'')+'</small></div></div>';
- });
- const nearBottom=box.scrollHeight-box.scrollTop-box.clientHeight<90;
- box.innerHTML=rows.join("")||'<div class="dm-empty"><b>Chưa có tin nhắn</b><small>Hãy gửi lời chào đầu tiên nhé.</small></div>';
- if(nearBottom||!box.dataset.initialized)box.scrollTop=box.scrollHeight;
- box.dataset.initialized="1";
- const unread=(data||[]).filter(m=>m.recipient_id===currentUser.id&&!m.read_at);
- if(unread.length){const {error:readError}=await db.from("direct_messages").update({read_at:new Date().toISOString()}).in("id",unread.map(m=>m.id)).eq("recipient_id",currentUser.id);if(readError)console.warn("Mark read:",readError.message)}
- await loadUnreadMessageCount();
-}
-async function sendMessage(){
- if(!needLogin())return;
- const peer=$("messageMember").value,field=$("messageText"),content=field.value.trim(),btn=$("sendMessage");
- if(!peer){toast("Hãy chọn người nhận trước nhé.");$("messageMember").focus();return}
- if(peer===currentUser.id){toast("Bạn hãy chọn một thành viên khác.");return}
- if(!content||btn.disabled)return;
- btn.disabled=true;btn.textContent="Đang gửi…";
- try{
-  const {error}=await db.from("direct_messages").insert({sender_id:currentUser.id,recipient_id:peer,content});
-  if(error)throw error;
-  field.value="";
-  const notice=await db.from("notifications").insert({recipient_id:peer,actor_id:currentUser.id,kind:"message",message:"đã gửi cho bạn một tin nhắn"});
-  if(notice.error)console.warn("DM notification:",notice.error.message);
-  await loadMessages();field.focus();
- }catch(error){toast("Không gửi được: "+(error.message||"Lỗi kết nối"));console.error("Send direct message:",error)}
- finally{btn.disabled=false;btn.textContent="Gửi"}
-}
-async function loadSaved(){
+  if(!currentUser)return;
+  const {count,error}=await db.from("direct_messages").select("id",{count:"exact",head:true}).eq("recipient_id",currentUser.id).is("read_at",null);
+  if(error){console.warn("Unread message count:",error.message);return}
+  const badge=$("dmUnreadCount");if(badge)badge.textContent=count?String(count):"";
+ }
+ let messageRenderVersion=0;
+ async function loadMessages(silent=false){
+  if(!currentUser)return;
+  const peer=$("messageMember").value;
+  const box=$("messageList");
+  const version=++messageRenderVersion;
+  selectedChat=peer;
+  if(!silent){box.dataset.initialized="";box.scrollTop=0;}
+  if(!peer){$("dmConversationTitle").textContent="Tin nhắn riêng";$("dmConversationSubtitle").textContent="Chọn một thành viên để bắt đầu trò chuyện.";box.innerHTML='<div class="dm-empty"><b>Chưa chọn cuộc trò chuyện</b><small>Tin nhắn sẽ được lưu để người nhận đọc khi online trở lại.</small></div>';return}
+  const peerName=$("messageMember").selectedOptions[0]?.textContent||"thành viên";
+  $("dmConversationTitle").textContent="Cuộc trò chuyện của bạn với "+peerName;
+  $("dmConversationSubtitle").textContent="Tin nhắn riêng · Có thể nhắn kể cả khi người đó offline.";
+  if(!silent)box.innerHTML='<div class="dm-empty"><b>Đang mở cuộc trò chuyện…</b><small>Đang tải tin nhắn của '+escTool(peerName)+'.</small></div>';
+  const filter="and(sender_id.eq."+currentUser.id+",recipient_id.eq."+peer+"),and(sender_id.eq."+peer+",recipient_id.eq."+currentUser.id+")";
+  const {data,error}=await db.from("direct_messages").select("id,sender_id,recipient_id,content,created_at,read_at").or(filter).order("created_at",{ascending:true}).limit(150);
+  if(version!==messageRenderVersion||peer!==$("messageMember").value)return;
+  if(error){box.textContent="Không tải được tin nhắn: "+error.message;return}
+  const ids=[...new Set((data||[]).map(m=>m.sender_id))];
+  const {data:people,error:peopleError}=ids.length?await db.from("profiles").select("user_id,display_name,avatar_url").in("user_id",ids):{data:[],error:null};
+  if(version!==messageRenderVersion||peer!==$("messageMember").value)return;
+  if(peopleError)console.warn(peopleError.message);
+  const map=new Map((people||[]).map(p=>[p.user_id,p]));
+  const rows=(data||[]).map(m=>{
+   const person=map.get(m.sender_id)||{},name=person.display_name||(m.sender_id===currentUser.id?"Bạn":"Thành viên"),mine=m.sender_id===currentUser.id;
+   const avatar=person.avatar_url||"https://api.dicebear.com/9.x/initials/svg?seed="+encodeURIComponent(name);
+   return '<div class="dm-row '+(mine?'mine':'')+'"><img class="dm-avatar" src="'+escTool(avatar)+'" alt=""><div class="dm-content"><div class="dm-name">'+escTool(name)+(mine?' · Bạn':'')+'</div><div class="dm-bubble">'+escTool(m.content)+'</div><small>'+stamp(m.created_at)+(mine&&m.read_at?' · Đã xem':'')+'</small></div></div>';
+  });
+  const nearBottom=box.scrollHeight-box.scrollTop-box.clientHeight<90;
+  box.innerHTML=rows.join("")||'<div class="dm-empty"><b>Chưa có tin nhắn</b><small>Hãy gửi lời chào đầu tiên nhé.</small></div>';
+  if(nearBottom||!box.dataset.initialized)box.scrollTop=box.scrollHeight;
+  box.dataset.initialized="1";
+  const unread=(data||[]).filter(m=>m.recipient_id===currentUser.id&&!m.read_at);
+  if(unread.length){const {error:readError}=await db.from("direct_messages").update({read_at:new Date().toISOString()}).in("id",unread.map(m=>m.id)).eq("recipient_id",currentUser.id);if(readError)console.warn("Mark read:",readError.message)}
+  await loadUnreadMessageCount();
+ }
+ async function sendMessage(){
+  if(!needLogin())return;
+  const peer=$("messageMember").value,field=$("messageText"),content=field.value.trim(),btn=$("sendMessage");
+  if(!peer){toast("Hãy chọn người nhận trước nhé.");$("messageMember").focus();return}
+  if(peer===currentUser.id){toast("Bạn hãy chọn một thành viên khác.");return}
+  if(!content||btn.disabled)return;
+  btn.disabled=true;btn.textContent="Đang gửi…";
+  try{
+   const {error}=await db.from("direct_messages").insert({sender_id:currentUser.id,recipient_id:peer,content});
+   if(error)throw error;
+   field.value="";
+   const notice=await db.from("notifications").insert({recipient_id:peer,actor_id:currentUser.id,kind:"message",message:"đã gửi cho bạn một tin nhắn"});
+   if(notice.error)console.warn("DM notification:",notice.error.message);
+   await loadMessages();field.focus();
+  }catch(error){toast("Không gửi được: "+(error.message||"Lỗi kết nối"));console.error("Send direct message:",error)}
+  finally{btn.disabled=false;btn.textContent="Gửi"}
+ }
+ async function loadSaved(){
   const box=$("savedList");box.textContent="Đang tải…";
   const {data,error}=await db.from("bookmarks").select("post_id,created_at").eq("user_id",currentUser.id).order("created_at",{ascending:false}).limit(50);
-  if(error){box.textContent="Không tải được bài đã lưu: "+error.message+" (hãy chạy enhancements.sql).";return}
+  if(error){box.textContent="Không tải được bài đã lưu: "+error.message;return}
   if(!data?.length){box.textContent="Bạn chưa lưu bài viết nào.";return}
   const ids=data.map(x=>x.post_id);const {data:posts,error:pe}=await db.from("posts").select("id,user_id,content,created_at").in("id",ids);
   if(pe){box.textContent=pe.message;return}
-  box.innerHTML=(posts||[]).map(p=>'<div class="tool-item">'+escTool(p.content.slice(0,220))+'<small>'+stamp(p.created_at)+'</small><button class="secondary" onclick="document.getElementById(\'post-'+p.id+'\')?.scrollIntoView({behavior:\'smooth\'})">Tới bài viết</button></div>').join("")||"Các bài đã lưu có thể đã bị xóa.";
+  box.innerHTML=(posts||[]).map(p=>'<div class="tool-item">'+escTool(p.content.slice(0,220))+'<small>'+stamp(p.created_at)+'</small><button class="secondary" type="button" onclick="document.getElementById(\'post-'+p.id+'\')?.scrollIntoView({behavior:\'smooth\'})">Tới bài viết</button></div>').join("")||"Các bài đã lưu có thể đã bị xóa.";
  }
  async function loadActivity(){
   const box=$("activityList");box.textContent="Đang tải…";
@@ -418,12 +426,12 @@ async function loadSaved(){
   const box=$("reportList");if(!adminIds.has(currentUser.id)){box.textContent="Chỉ admin mới xem được báo cáo.";return}
   box.textContent="Đang tải…";
   const {data:reports,error}=await db.from("reports").select("id,post_id,reporter_id,reason,created_at").order("created_at",{ascending:false}).limit(100);
-  if(error){box.textContent="Không tải được báo cáo: "+error.message+" (hãy chạy enhancements.sql).";return}
+  if(error){box.textContent="Không tải được báo cáo: "+error.message;return}
   if(!reports?.length){box.textContent="Hiện chưa có báo cáo nào.";return}
   const ids=[...new Set(reports.map(r=>r.reporter_id))],postIds=[...new Set(reports.map(r=>r.post_id))];
   const [profiles,posts]=await Promise.all([db.from("profiles").select("user_id,display_name").in("user_id",ids),db.from("posts").select("id,content").in("id",postIds)]);
   const names=new Map((profiles.data||[]).map(x=>[x.user_id,x.display_name])),contents=new Map((posts.data||[]).map(x=>[x.id,x.content]));
-  box.innerHTML=reports.map(r=>'<div class="tool-item"><b>'+escTool(names.get(r.reporter_id)||"Thành viên")+'</b> báo cáo: '+escTool(r.reason)+'<small>Bài viết: '+escTool((contents.get(r.post_id)||"Bài viết đã bị xóa").slice(0,150))+' · '+stamp(r.created_at)+'</small><button class="danger" onclick="dismiss10A2Report(\''+r.id+'\')">Đánh dấu đã xử lý</button></div>').join("");
+  box.innerHTML=reports.map(r=>'<div class="tool-item"><b>'+escTool(names.get(r.reporter_id)||"Thành viên")+'</b> báo cáo: '+escTool(r.reason)+'<small>Bài viết: '+escTool((contents.get(r.post_id)||"Bài viết đã bị xóa").slice(0,150))+' · '+stamp(r.created_at)+'</small><button class="danger" type="button" onclick="dismiss10A2Report(\''+r.id+'\')">Đánh dấu đã xử lý</button></div>').join("");
  }
  window.dismiss10A2Report=async id=>{if(!adminIds.has(currentUser?.id))return;const {error}=await db.from("reports").delete().eq("id",id);toast(error?"Không thể xử lý: "+error.message:"Đã xử lý báo cáo.");if(!error)loadReports()};
  async function backup(){
@@ -436,19 +444,18 @@ async function loadSaved(){
   a.href=url;a.download="10A2-backup-"+new Date().toISOString().slice(0,10)+".json";a.click();URL.revokeObjectURL(url);status.textContent="Đã tải bản sao lưu. Hãy lưu ở nơi riêng tư.";
  }
  async function notify(recipient,kind,ref,message){
-  if(!recipient||recipient===currentUser.id)return;
+  if(!recipient||!currentUser||recipient===currentUser.id)return;
   const {error}=await db.from("notifications").insert({recipient_id:recipient,actor_id:currentUser.id,kind,ref_id:ref||null,message});
   if(error)console.warn("Notification not created:",error.message);
  }
+ window.__notifyPostLike=async(postId)=>{const {data}=await db.from("posts").select("user_id").eq("id",postId).maybeSingle();if(data)await notify(data.user_id,"like",postId,"đã thích bài viết của bạn")};
+ window.__notifyPostComment=async(postId)=>{const {data}=await db.from("posts").select("user_id").eq("id",postId).maybeSingle();if(data)await notify(data.user_id,"comment",postId,"đã bình luận bài viết của bạn")};
  async function reportPost(id){
   if(!needLogin())return;const reason=prompt("Lý do báo cáo bài viết (tối đa 500 ký tự):");if(!reason?.trim())return;
   const {error}=await db.from("reports").insert({post_id:id,reporter_id:currentUser.id,reason:reason.trim().slice(0,500)});
   toast(error?"Gửi báo cáo lỗi: "+error.message:"Đã gửi báo cáo cho admin. Cảm ơn bạn.");
  }
- function badgesFor(posts,likes,isAdmin){
-  const out=[];if(isAdmin)out.push("🛡️ Admin");if(posts>=10)out.push("✍️ Chăm đăng");if(likes>=20)out.push("❤️ Được yêu thích");if(posts>=30)out.push("🏆 Huyền thoại");
-  return out.map(x=>'<span class="tool-badge">'+x+'</span>').join("");
- }
+ window.reportPost=reportPost;
  async function loadGallery(){
   const box=$("galleryGrid");if(!needLogin())return;
   box.textContent="Đang tải kho ảnh…";
@@ -460,46 +467,6 @@ async function loadSaved(){
  function goToForum(){if(!needLogin())return;$("photoGallery").classList.add("hidden");$("composer").scrollIntoView({behavior:"smooth",block:"start"});}
  async function goToChat(){if(!needLogin())return;$("photoGallery").classList.add("hidden");$("communityTools").scrollIntoView({behavior:"smooth",block:"center"});pane("messages");}
  async function goToGallery(){if(!needLogin())return;document.querySelectorAll(".tool-pane").forEach(x=>x.classList.add("hidden"));$("photoGallery").classList.remove("hidden");$("photoGallery").scrollIntoView({behavior:"smooth",block:"start"});await loadGallery();}
- async function init(){
-  const sendButton=$("sendMessage");
-  if(sendButton&&!sendButton.dataset.dmBound){sendButton.dataset.dmBound="1";sendButton.addEventListener("click",event=>{event.preventDefault();sendMessage()})}
-  if(!document.documentElement.dataset.dmDelegatedChange){
-   document.documentElement.dataset.dmDelegatedChange="1";
-   document.addEventListener("change",event=>{
-    if(event.target?.id!=="messageMember")return;
-    const peer=event.target.value;
-    selectedChat=peer;
-    renderOnlinePresence();
-    const name=event.target.selectedOptions[0]?.textContent||"thành viên";
-    $("dmConversationTitle").textContent=peer?"Cuộc trò chuyện của bạn với "+name:"Tin nhắn riêng";
-    $("dmConversationSubtitle").textContent=peer?"Tin nhắn riêng · Có thể nhắn kể cả khi người đó offline.":"Chọn một thành viên để bắt đầu trò chuyện.";
-    $("messageList").innerHTML=peer?'<div class="dm-empty"><b>Đang mở cuộc trò chuyện…</b><small>Đang tải tin nhắn của '+escTool(name)+'.</small></div>':'<div class="dm-empty"><b>Chưa chọn cuộc trò chuyện</b><small>Tin nhắn sẽ được lưu để người nhận đọc khi online trở lại.</small></div>';
-    loadMessages().catch(error=>{console.error("Switch chat:",error);$("messageList").textContent="Không tải được cuộc trò chuyện: "+(error.message||error)});
-   },true);
-  }
-  document.querySelectorAll("[data-tool]").forEach(b=>b.addEventListener("click",()=>pane(b.dataset.tool)));
-  $("navForum").addEventListener("click",goToForum);$("navChat").addEventListener("click",goToChat);$("navGallery").addEventListener("click",goToGallery);$("closeGallery").addEventListener("click",()=>$("photoGallery").classList.add("hidden"));
-  $("communitySearchBtn").addEventListener("click",searchAll);$("communitySearch").addEventListener("keydown",e=>{if(e.key==="Enter")searchAll()});
-  $("messageText").addEventListener("keydown",event=>{if(event.key==="Enter"&&!event.shiftKey){event.preventDefault();sendMessage()}});
-  $("downloadBackup").addEventListener("click",backup);
-  const {data:{subscription}}=db.auth.onAuthStateChange(()=>setTimeout(updateState,0));
-  updateState();
-  if(!window.dmSyncTimer){
-   const syncDirectMessages=()=>{
-    if(!currentUser||document.visibilityState!=="visible")return;
-    const peer=$("messageMember")?.value;
-    if(peer){
-     loadMessages(true).catch(error=>console.warn("DM sync:",error));
-    }
-    loadUnreadMessageCount().catch(error=>console.warn("Unread sync:",error));
-   };
-   window.dmSyncTimer=setInterval(syncDirectMessages,2000);
-   document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")syncDirectMessages()});
-   window.addEventListener("focus",syncDirectMessages);
-   window.addEventListener("pageshow",syncDirectMessages);
-  }
-  window.addEventListener("beforeunload",()=>{subscription?.unsubscribe();if(toolChannel)db.removeChannel(toolChannel);if(presenceChannel)db.removeChannel(presenceChannel)});
- }
  function renderOnlinePresence(){
   const box=$("onlinePresence");
   if(!box)return;
@@ -553,41 +520,47 @@ async function loadSaved(){
    .on("postgres_changes",{event:"INSERT",schema:"public",table:"direct_messages",filter:"recipient_id=eq."+currentUser.id},payload=>{loadUnreadMessageCount();if(selectedChat===payload.new?.sender_id&&$("tool-messages")&&!$("tool-messages").classList.contains("hidden"))loadMessages(true)})
    .subscribe();
  }
-
- const originalToggleLike=window.toggleLike;
- window.toggleLike=async function(postId){
-  if(!currentUser)return;
-  const {data:existing}=await db.from("likes").select("post_id").eq("post_id",postId).eq("user_id",currentUser.id).maybeSingle();
-  await originalToggleLike(postId);
-  if(!existing){const {data:post}=await db.from("posts").select("user_id").eq("id",postId).maybeSingle();if(post)await notify(post.user_id,"like",postId,"đã thích bài viết của bạn")}
- };
- window.addComment=async function(postId){
-  if(!needLogin())return;
-  const input=$("c-"+postId),content=input?.value.trim();if(!content)return;
-  const {data:post}=await db.from("posts").select("user_id").eq("id",postId).maybeSingle();
-  const {error}=await db.from("comments").insert({post_id:postId,user_id:currentUser.id,content});
-  if(error){toast("Bình luận lỗi: "+error.message);return}
-  input.value="";if(post)await notify(post.user_id,"comment",postId,"đã bình luận bài viết của bạn");
-  await loadFeed();
- };
- window.toggleBookmark=async function(postId){
-  if(!needLogin())return;
-  const {data:exists}=await db.from("bookmarks").select("post_id").eq("post_id",postId).eq("user_id",currentUser.id).maybeSingle();
-  const result=exists?await db.from("bookmarks").delete().eq("post_id",postId).eq("user_id",currentUser.id):await db.from("bookmarks").insert({post_id:postId,user_id:currentUser.id});
-  if(result.error){toast("Không lưu được: "+result.error.message);return}
-  toast(exists?"Đã bỏ lưu bài viết.":"Đã lưu bài viết.");await loadFeed();
- };
-
- const baseRefresh=window.refresh;
- if(baseRefresh&&!baseRefresh.__communityWrapped){
-  const wrappedRefresh=async function(){const result=await baseRefresh.apply(this,arguments);await updateState();return result};
-  wrappedRefresh.__communityWrapped=true;window.refresh=wrappedRefresh;
+ window.__syncCommunityState=updateState;
+ function initTools(){
+  const sendButton=$("sendMessage");
+  if(sendButton&&!sendButton.dataset.dmBound){sendButton.dataset.dmBound="1";sendButton.addEventListener("click",event=>{event.preventDefault();sendMessage()})}
+  if(!document.documentElement.dataset.dmDelegatedChange){
+   document.documentElement.dataset.dmDelegatedChange="1";
+   document.addEventListener("change",event=>{
+    if(event.target?.id!=="messageMember")return;
+    const peer=event.target.value;
+    selectedChat=peer;
+    renderOnlinePresence();
+    const name=event.target.selectedOptions[0]?.textContent||"thành viên";
+    $("dmConversationTitle").textContent=peer?"Cuộc trò chuyện của bạn với "+name:"Tin nhắn riêng";
+    $("dmConversationSubtitle").textContent=peer?"Tin nhắn riêng · Có thể nhắn kể cả khi người đó offline.":"Chọn một thành viên để bắt đầu trò chuyện.";
+    $("messageList").innerHTML=peer?'<div class="dm-empty"><b>Đang mở cuộc trò chuyện…</b><small>Đang tải tin nhắn của '+escTool(name)+'.</small></div>':'<div class="dm-empty"><b>Chưa chọn cuộc trò chuyện</b><small>Tin nhắn sẽ được lưu để người nhận đọc khi online trở lại.</small></div>';
+    loadMessages().catch(error=>{console.error("Switch chat:",error);$("messageList").textContent="Không tải được cuộc trò chuyện: "+(error.message||error)});
+   },true);
+  }
+  document.querySelectorAll("[data-tool]").forEach(b=>b.addEventListener("click",()=>pane(b.dataset.tool)));
+  $("navForum")?.addEventListener("click",goToForum);$("navChat")?.addEventListener("click",goToChat);$("navGallery")?.addEventListener("click",goToGallery);$("closeGallery")?.addEventListener("click",()=>$("photoGallery").classList.add("hidden"));
+  $("communitySearchBtn").addEventListener("click",searchAll);$("communitySearch").addEventListener("keydown",e=>{if(e.key==="Enter")searchAll()});
+  $("messageText").addEventListener("keydown",event=>{if(event.key==="Enter"&&!event.shiftKey){event.preventDefault();sendMessage()}});
+  $("downloadBackup").addEventListener("click",backup);
+  if(!window.dmSyncTimer){
+   const syncDirectMessages=()=>{
+    if(!currentUser||document.visibilityState!=="visible")return;
+    const peer=$("messageMember")?.value;
+    if(peer){
+     loadMessages(true).catch(error=>console.warn("DM sync:",error));
+    }
+    loadUnreadMessageCount().catch(error=>console.warn("Unread sync:",error));
+   };
+   window.dmSyncTimer=setInterval(syncDirectMessages,2000);
+   document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")syncDirectMessages()});
+   window.addEventListener("focus",syncDirectMessages);
+   window.addEventListener("pageshow",syncDirectMessages);
+  }
+  window.addEventListener("beforeunload",()=>{if(toolChannel)db.removeChannel(toolChannel);if(presenceChannel)db.removeChannel(presenceChannel)});
  }
- window.reportPost=reportPost;
- window.__notifyPostLike=async(postId)=>{const {data}=await db.from("posts").select("user_id").eq("id",postId).maybeSingle();if(data)await notify(data.user_id,"like",postId,"đã thích bài viết của bạn")};
- window.__notifyPostComment=async(postId)=>{const {data}=await db.from("posts").select("user_id").eq("id",postId).maybeSingle();if(data)await notify(data.user_id,"comment",postId,"đã bình luận bài viết của bạn")};
- window.__10a2Badges=badgesFor;
- window.addEventListener("DOMContentLoaded",init);if(document.readyState!=="loading")init();
+ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",initTools);
+ else initTools();
 })();
 </script>
 </head>
@@ -598,14 +571,14 @@ async function loadSaved(){
 <h2>Chào mừng bạn đến với 10A2</h2>
 <input id="displayName" type="text" maxlength="40" placeholder="Tên hiển thị (dùng khi tạo tài khoản)" autocomplete="nickname">
 <div class="row"><input id="email" type="email" placeholder="Email" autocomplete="email"><input id="password" type="password" placeholder="Mật khẩu" autocomplete="current-password"></div>
-<div class="row"><button id="login">Đăng nhập</button><button class="secondary" id="signup">Tạo tài khoản</button></div>
+<div class="row"><button id="login" type="button">Đăng nhập</button><button class="secondary" id="signup" type="button">Tạo tài khoản</button></div>
 <div id="turnstileWidget" style="margin:12px 0;min-height:65px"></div><p class="small">Xác minh bảo mật Cloudflare để tiếp tục.</p>
 <div class="status" id="authStatus"></div><p class="small">Quên mật khẩu? Liên hệ quản trị viên lớp để được cấp lại mật khẩu tạm thời. Không chia sẻ mật khẩu với người khác.</p><p class="small">Mỗi địa chỉ email chỉ dùng để đăng ký một tài khoản. Hãy dùng email của bạn và không chia sẻ mật khẩu.</p>
 </section>
 <section class="panel hidden" id="member">
 <div class="profile-cover" id="myCover"></div>
 <div class="profile-layout"><img id="myAvatar" class="profile-avatar" alt="Ảnh đại diện"><div><div class="small">HỒ SƠ THÀNH VIÊN</div><h2 id="who" style="margin:3px 0"></h2><div class="small" id="role"></div><p class="profile-bio" id="myBio">Chưa có giới thiệu.</p></div></div>
-<div class="row" style="margin-top:16px"><button class="secondary" id="editProfileToggle">✎ Chỉnh sửa hồ sơ</button><button class="secondary" id="openDirectory"><svg class="btn-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3"/><path d="M3 20v-1a6 6 0 0 1 12 0v1Zm12-9a3 3 0 1 0 0-6m2 9a5 5 0 0 1 4 5"/></svg> Thành viên</button><button class="secondary" id="logout" style="flex:0 0 auto">Đăng xuất</button></div>
+<div class="row" style="margin-top:16px"><button class="secondary" id="editProfileToggle" type="button">✎ Chỉnh sửa hồ sơ</button><button class="secondary" id="openDirectory" type="button"><svg class="btn-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3"/><path d="M3 20v-1a6 6 0 0 1 12 0v1Zm12-9a3 3 0 1 0 0-6m2 9a5 5 0 0 1 4 5"/></svg> Thành viên</button><button class="secondary" id="logout" type="button" style="flex:0 0 auto">Đăng xuất</button></div>
 <div id="adminResetPanel" class="edit-box hidden"><h2>Quản trị · Cấp lại mật khẩu</h2><p class="small">Chỉ quản trị viên mới thấy mục này. Chọn thành viên và đặt mật khẩu tạm thời; hãy gửi riêng cho đúng người.</p><label>Thành viên<select id="adminTargetUser"><option value="">Đang tải danh sách…</option></select></label><label>Mật khẩu tạm thời<input id="adminNewPassword" type="password" minlength="8" autocomplete="new-password" placeholder="Ít nhất 8 ký tự"></label><button type="button" id="adminResetButton">Đặt lại mật khẩu</button><div class="status" id="adminResetStatus"></div></div>
 <div id="profileEditor" class="profile-editor-modal hidden">
  <div class="profile-editor-card">
@@ -622,28 +595,28 @@ async function loadSaved(){
    <label class="profile-field-wide">Giới thiệu bản thân<textarea id="newBio" maxlength="240" placeholder="Viết vài dòng về bạn, sở thích hoặc câu quote..."></textarea><small class="small profile-counter" id="bioCounter">0/240</small></label>
   </div>
   <p class="small">JPG, PNG hoặc WEBP · tối đa 5 MB mỗi ảnh.</p>
-  <div class="profile-editor-actions"><div class="status" id="profileStatus"></div><button id="saveProfile">Lưu thay đổi</button></div>
+  <div class="profile-editor-actions"><div class="status" id="profileStatus"></div><button id="saveProfile" type="button">Lưu thay đổi</button></div>
  </div>
 </div>
 </section>
 <section class="panel hidden" id="composer">
-<h2>Chia sẻ với lớp</h2><textarea id="postText" maxlength="3000" placeholder="Bạn đang muốn chia sẻ điều gì?"></textarea><label class="small" for="postImage">Đính kèm ảnh (tối đa 5 MB) hoặc video MP4/WebM (tối đa 15 MB)</label><input id="postImage" type="file" accept="image/jpeg,image/png,image/webp,image/gif,video/mp4,video/webm"><div id="imagePreview" class="preview hidden"></div><button id="publish">Đăng bài</button><div class="status" id="postStatus"></div>
+<h2>Chia sẻ với lớp</h2><textarea id="postText" maxlength="3000" placeholder="Bạn đang muốn chia sẻ điều gì?"></textarea><label class="small" for="postImage">Đính kèm ảnh (tối đa 5 MB) hoặc video MP4/WebM (tối đa 15 MB)</label><input id="postImage" type="file" accept="image/jpeg,image/png,image/webp,image/gif,video/mp4,video/webm"><div id="imagePreview" class="preview hidden"></div><button id="publish" type="button">Đăng bài</button><div class="status" id="postStatus"></div>
 </section>
-<section class="panel hidden" id="memberDirectory"><div class="row" style="align-items:center;justify-content:space-between"><h2>Thành viên lớp 10A2</h2><button class="secondary" id="closeDirectory">Đóng</button></div><p class="small">Chọn một thành viên để xem trang cá nhân và các bài viết của họ.</p><div id="memberList">Đang tải danh sách…</div></section>
-<section class="panel hidden" id="publicProfilePage"><button class="secondary" id="backToClass">← Về bảng tin lớp</button><div class="public-profile-cover" id="publicCover"></div><div class="profile-layout"><img id="publicAvatar" class="profile-avatar" alt="Ảnh đại diện"><div><div class="small">TRANG CÁ NHÂN · 10A2</div><h2 id="publicName" style="margin:3px 0"></h2></div></div><p class="profile-bio" id="publicBio"></p><h2>Bài viết của thành viên</h2><div id="publicPosts" class="small">Đang tải bài viết…</div></section>
+<section class="panel hidden" id="memberDirectory"><div class="row" style="align-items:center;justify-content:space-between"><h2>Thành viên lớp 10A2</h2><button class="secondary" id="closeDirectory" type="button">Đóng</button></div><p class="small">Chọn một thành viên để xem trang cá nhân và các bài viết của họ.</p><div id="memberList">Đang tải danh sách…</div></section>
+<section class="panel hidden" id="publicProfilePage"><button class="secondary" id="backToClass" type="button">← Về bảng tin lớp</button><div class="public-profile-cover" id="publicCover"></div><div class="profile-layout"><img id="publicAvatar" class="profile-avatar" alt="Ảnh đại diện"><div><div class="small">TRANG CÁ NHÂN · 10A2</div><h2 id="publicName" style="margin:3px 0"></h2></div></div><p class="profile-bio" id="publicBio"></p><h2>Bài viết của thành viên</h2><div id="publicPosts" class="small">Đang tải bài viết…</div></section>
 
 <section class="panel community-tools" id="communityTools">
  <div class="row" style="align-items:center;justify-content:space-between"><div><div class="small">KẾT NỐI 10A2</div><h2 style="margin:2px 0">Trung tâm cộng đồng</h2></div><div class="row" style="gap:8px;align-items:center"><span class="tool-badge">10A2 SOCIAL</span><button type="button" class="secondary" data-tool="ai" style="white-space:nowrap">✦ 10A2 AI</button></div></div>
- <div class="tool-search-row"><input id="communitySearch" type="search" placeholder="Tìm thành viên hoặc bài viết…"><button id="communitySearchBtn">Tìm kiếm</button></div>
+ <div class="tool-search-row"><input id="communitySearch" type="search" placeholder="Tìm thành viên hoặc bài viết…"><button id="communitySearchBtn" type="button">Tìm kiếm</button></div>
  <div id="communitySearchResults" class="tool-list"></div>
  <div class="tools-grid">
-  <button class="secondary" data-tool="ai"><svg class="btn-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.8 14.4 9.6 21.2 12l-6.8 2.4L12 21.2l-2.4-6.8L2.8 12l6.8-2.4Z"/></svg> 10A2 AI</button>
-  <button class="secondary" data-tool="notifications"><svg class="btn-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></svg> Thông báo <span id="notificationCount"></span></button>
-  <button class="secondary" data-tool="messages"><svg class="btn-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11.5a7.5 7.5 0 0 1-8 7.5 8 8 0 0 1-4-.9L3 20l1.8-4.2A7 7 0 0 1 4 11.5 7.5 7.5 0 0 1 12 4a7.5 7.5 0 0 1 8 7.5Z"/></svg> Tin nhắn <span id="dmUnreadCount" class="unread-count" aria-live="polite"></span></button>
-  <button class="secondary" data-tool="saved"><svg class="btn-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4.5A1.5 1.5 0 0 1 7.5 3h9A1.5 1.5 0 0 1 18 4.5V21l-6-4-6 4Z"/></svg> Bài đã lưu</button>
-  <button class="secondary" data-tool="activity"><svg class="btn-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg> Hoạt động</button>
-  <button class="secondary hidden" id="adminReportsButton" data-tool="reports"><svg class="btn-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21V4m0 1c6-4 8 4 14 0v10c-6 4-8-4-14 0"/></svg> Báo cáo lớp</button>
-  <button class="secondary" data-tool="backup">⬇ Sao lưu dữ liệu</button>
+  <button class="secondary" type="button" data-tool="ai"><svg class="btn-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.8 14.4 9.6 21.2 12l-6.8 2.4L12 21.2l-2.4-6.8L2.8 12l6.8-2.4Z"/></svg> 10A2 AI</button>
+  <button class="secondary" type="button" data-tool="notifications"><svg class="btn-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></svg> Thông báo <span id="notificationCount"></span></button>
+  <button class="secondary" type="button" data-tool="messages"><svg class="btn-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11.5a7.5 7.5 0 0 1-8 7.5 8 8 0 0 1-4-.9L3 20l1.8-4.2A7 7 0 0 1 4 11.5 7.5 7.5 0 0 1 12 4a7.5 7.5 0 0 1 8 7.5Z"/></svg> Tin nhắn <span id="dmUnreadCount" class="unread-count" aria-live="polite"></span></button>
+  <button class="secondary" type="button" data-tool="saved"><svg class="btn-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4.5A1.5 1.5 0 0 1 7.5 3h9A1.5 1.5 0 0 1 18 4.5V21l-6-4-6 4Z"/></svg> Bài đã lưu</button>
+  <button class="secondary" type="button" data-tool="activity"><svg class="btn-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg> Hoạt động</button>
+  <button class="secondary hidden" type="button" id="adminReportsButton" data-tool="reports"><svg class="btn-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21V4m0 1c6-4 8 4 14 0v10c-6 4-8-4-14 0"/></svg> Báo cáo lớp</button>
+  <button class="secondary" type="button" data-tool="backup">⬇ Sao lưu dữ liệu</button>
  </div>
  <div class="tool-pane hidden" id="tool-ai">
   <div class="dm-panel-head"><div><h3>✦ 10A2 AI Assistant</h3><p class="small">Trợ lý ảo dành riêng cho cộng đồng 10A2 · Gõ "tạo ảnh ..." hoặc "/img ..." để vẽ ảnh</p></div><button type="button" class="secondary" id="clearAiChat">Cuộc trò chuyện mới</button></div>
@@ -654,17 +627,17 @@ async function loadSaved(){
  <div class="tool-pane hidden" id="tool-saved"><h3>Bài viết đã lưu</h3><div id="savedList" class="tool-list">Đang tải…</div></div>
  <div class="tool-pane hidden" id="tool-activity"><h3>Hoạt động gần đây</h3><div id="activityList" class="tool-list">Đang tải…</div></div>
  <div class="tool-pane hidden" id="tool-reports"><h3>Báo cáo thành viên gửi</h3><div id="reportList" class="tool-list">Đang tải…</div></div>
- <div class="tool-pane hidden" id="tool-backup"><h3>Sao lưu dữ liệu</h3><p class="small">Tải bản JSON gồm bài viết, hồ sơ công khai, bình luận và lượt thích mà tài khoản hiện tại được phép đọc. Không bao gồm mật khẩu, email đăng nhập hoặc khóa bí mật.</p><button id="downloadBackup">Tải bản sao lưu JSON</button><p class="small" id="backupStatus"></p></div>
+ <div class="tool-pane hidden" id="tool-backup"><h3>Sao lưu dữ liệu</h3><p class="small">Tải bản JSON gồm bài viết, hồ sơ công khai, bình luận và lượt thích mà tài khoản hiện tại được phép đọc. Không bao gồm mật khẩu, email đăng nhập hoặc khóa bí mật.</p><button id="downloadBackup" type="button">Tải bản sao lưu JSON</button><p class="small" id="backupStatus"></p></div>
  <p class="small" id="communityToolsStatus">Đăng nhập để sử dụng đầy đủ các chức năng cộng đồng.</p>
 </section>
 <div id="communityToast" class="tool-toast" role="status" aria-live="polite"></div>
 
 <section class="panel hidden" id="photoGallery"><div class="row" style="align-items:center;justify-content:space-between"><div><div class="small">KHO KỶ NIỆM 10A2</div><h2>Kho ảnh</h2></div><button type="button" class="secondary" id="closeGallery">Đóng</button></div><p class="small">Ảnh và video được chia sẻ trong các bài viết của lớp.</p><div id="galleryGrid" class="gallery-grid">Đang tải kho ảnh…</div></section>
 <section class="panel" id="timetable"><h2>Thời khóa biểu 10A2</h2><p class="small">Lịch học trong tuần · Chọn từng ngày để xem chi tiết</p><div class="schedule-tabs" id="scheduleTabs"></div><div id="scheduleContent"></div></section>
-<section><h2 style="padding:8px 3px">Nhật ký của lớp</h2><div id="feed" class="small">Đang tải bài viết…</div></section>
+<section id="feedSection"><h2 style="padding:8px 3px">Nhật ký của lớp</h2><div id="feed" class="small">Đang tải bài viết…</div></section>
 </main>
 <footer>10A2 · THE CLASS CHRONICLE · Made with memories by Zzenith</footer>
-<div id="profileModal" class="profile-modal hidden" role="dialog" aria-modal="true" aria-label="Hồ sơ thành viên" onclick="if(event.target===this)this.classList.add('hidden')"><div class="profile-modal-card"><div class="row" style="justify-content:space-between;align-items:center"><span class="small">HỒ SƠ THÀNH VIÊN 10A2</span><button class="secondary" onclick="document.getElementById('profileModal').classList.add('hidden')">Đóng</button></div><div id="profileModalContent"></div></div></div>
+<div id="profileModal" class="profile-modal hidden" role="dialog" aria-modal="true" aria-label="Hồ sơ thành viên" onclick="if(event.target===this)this.classList.add('hidden')"><div class="profile-modal-card"><div class="row" style="justify-content:space-between;align-items:center"><span class="small">HỒ SƠ THÀNH VIÊN 10A2</span><button class="secondary" type="button" onclick="document.getElementById('profileModal').classList.add('hidden')">Đóng</button></div><div id="profileModalContent"></div></div></div>
 <script>
 const SUPABASE_URL = "https://jblvxgkfxsyxudtkhbce.supabase.co";
 const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_tRznRHqQpFi-r4DhQmAIEw_G5niMnLl";
@@ -862,12 +835,16 @@ function isImageRequestText(text, hasPreviousImage) {
  if (/^(?:\/img|\/anh|\/ve|tạo ảnh|tao anh|vẽ ảnh|ve anh|tạo hình|tao hinh|chỉnh sửa|chinh sua|sửa ảnh|sua anh)\b/i.test(clean)) {
   return true;
  }
- if (hasPreviousImage && /^(?:đeo|deo|thêm|them|đổi|doi|cho nó|cho no|sửa|sua|gắn|gan)\b/i.test(clean)) {
+ if (hasPreviousImage && /^(?:đeo|deo|thêm|them|đổi|doi|cho nó|cho no|sửa|sua|gắn|gan|thay)\b/i.test(clean)) {
   return true;
  }
  return false;
 }
-
+function normalizeEditInstructionForBackend(text){
+ const clean=String(text||"").trim();
+ if(/^(?:chỉnh sửa|chinh sua|sửa ảnh|sua anh|đổi|chỉnh|sửa|thay|biến|bien|xóa|xoá|thêm|làm|make|turn)\b/i.test(clean))return clean;
+ return "Chỉnh sửa ảnh: "+clean;
+}
 function getImagePromptFromMessage(message){
  let text=String(message||"").trim();
  text=text.replace(/^\/(?:img|anh|ve)\s*/i,"");
@@ -890,7 +867,6 @@ function mergeImageEditPrompt(previous, edit){
  }
  return oldPrompt+", "+change;
 }
-
 async function prepareGeneratedImageForEdit(generatedImage){
  const binary=atob(generatedImage.base64);
  const bytes=new Uint8Array(binary.length);
@@ -914,7 +890,6 @@ async function prepareGeneratedImageForEdit(generatedImage){
  });
  return {mimeType:"image/jpeg",data:dataUrl.split(",")[1]};
 }
-
 async function sendAiMessage(){
  const input=document.getElementById("aiInput"),button=document.getElementById("aiSend"),status=document.getElementById("aiStatus");
  const message=input.value.trim(),file=aiSelectedFile;
@@ -924,8 +899,7 @@ async function sendAiMessage(){
  const isImageEdit=!!lastGeneratedImage&&!file&&!startsImageCommand&&isImageRequestText(message,true);
  const wantsImage=startsImageCommand||isImageEdit;
  const imagePromptForThisTurn=startsImageCommand?getImagePromptFromMessage(message):(isImageEdit?mergeImageEditPrompt(lastImagePrompt,message):"");
- // Giữ nguyên câu lệnh chỉnh sửa; backend sẽ phân biệt với lệnh tạo ảnh.
- const requestMessage=message;
+ const requestMessage=isImageEdit?normalizeEditInstructionForBackend(message):message;
  aiBusy=true;button.disabled=true;input.disabled=true;
  status.textContent=wantsImage?"10A2 AI đang tạo/chỉnh sửa hình ảnh…":(file?"Đang xử lý ảnh bài tập…":"10A2 AI đang suy nghĩ…");
  let imagePayload=null,imagePreview=null,editImagePayload=null;
@@ -958,7 +932,7 @@ document.getElementById("clearAiChat").addEventListener("click",()=>{
  addAiMessage("assistant","Chào bạn! Mình là trợ lý AI của 10A2. Hôm nay mình có thể giúp gì cho bạn? ✨");
  document.getElementById("aiStatus").textContent="Đã bắt đầu cuộc trò chuyện mới.";
 });
-let liveChannel = null, feedReloadQueued = false, presenceChannel = null, feedRenderVersion = 0;
+let liveChannel = null, feedReloadQueued = false, presenceChannel = null;
 function queueFeedReload(){
  if(feedReloadQueued)return;
  feedReloadQueued=true;
@@ -1003,7 +977,15 @@ const turnstileScript=document.createElement("script");
 turnstileScript.src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";
 turnstileScript.async=true;turnstileScript.defer=true;turnstileScript.onload=loadTurnstile;
 document.head.appendChild(turnstileScript);
-el("editProfileToggle").addEventListener("click",()=>{const editor=el("profileEditor");editor.classList.remove("hidden");editor.scrollIntoView({behavior:"smooth",block:"center"});el("newDisplayName").focus()});
+el("editProfileToggle").addEventListener("click",()=>{
+ const editor=el("profileEditor");
+ el("editorAvatarPreview").src=el("myAvatar").src;
+ el("editorCoverPreview").style.backgroundImage=el("myCover").style.backgroundImage||"";
+ updateProfileEditorPreview();
+ editor.classList.remove("hidden");
+ editor.scrollIntoView({behavior:"smooth",block:"center"});
+ el("newDisplayName").focus();
+});
 
 function updateProfileEditorPreview(){
  const name=el("newDisplayName").value.trim()||"Tên của bạn";
@@ -1044,6 +1026,7 @@ syncThemeButton();
 el("themeToggle").onclick=()=>{document.body.classList.toggle("light");const light=document.body.classList.contains("light");try{localStorage.setItem("10a2-theme",light?"light":"dark")}catch(error){console.warn("Không lưu được giao diện:",error)}syncThemeButton()};
 const esc = s => String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 function message(id,text){el(id).textContent=text}
+function notifyToast(msg){if(typeof window.showCommunityToast==="function")window.showCommunityToast(msg);else alert(msg)}
 function displayName(user){return user?.user_metadata?.display_name || user?.email || "Thành viên 10A2"}
 async function ensureProfile(user){
  if(!user)return;
@@ -1055,17 +1038,25 @@ async function refresh(){
  el("auth").classList.toggle("hidden",!!user); el("member").classList.toggle("hidden",!user); el("composer").classList.toggle("hidden",!user);
  if(user){
   const {data:profile}=await db.from("profiles").select("display_name,bio,avatar_url,cover_url").eq("user_id",user.id).maybeSingle();
-  el("who").textContent=profile?.display_name || displayName(user);
-  el("newDisplayName").value=profile?.display_name || displayName(user);
+  const resolvedName=profile?.display_name || displayName(user);
+  const resolvedAvatar=profile?.avatar_url || "https://api.dicebear.com/9.x/initials/svg?seed="+encodeURIComponent(resolvedName);
+  const resolvedCover=profile?.cover_url ? "url("+JSON.stringify(profile.cover_url)+")" : "";
+  el("who").textContent=resolvedName;
+  el("newDisplayName").value=resolvedName;
   el("newBio").value=profile?.bio || "";
-  el("editorAvatarPreview").src=el("myAvatar").src;
-  el("editorCoverPreview").style.backgroundImage=profile?.cover_url ? "url("+JSON.stringify(profile.cover_url)+")" : "";
-  updateProfileEditorPreview();
   el("myBio").textContent=profile?.bio || "Chưa có giới thiệu. Hãy viết vài dòng về bản thân nhé!";
-  el("myAvatar").src=profile?.avatar_url || "https://api.dicebear.com/9.x/initials/svg?seed="+encodeURIComponent(profile?.display_name||displayName(user));
-  el("myCover").style.backgroundImage=profile?.cover_url ? "url("+JSON.stringify(profile.cover_url)+")" : "";
-  const {data:adminResult,error:adminError}=await db.rpc("is_class_admin"); const admin=!adminError&&adminResult===true; if(admin)adminIds.add(user.id);else adminIds.delete(user.id); el("role").textContent=admin?"Quản trị viên · Zzenith":"Thành viên 10A2"; el("adminResetPanel").classList.toggle("hidden",!admin); if(admin)await loadAdminMembers();
- } 
+  el("myAvatar").src=resolvedAvatar;
+  el("myCover").style.backgroundImage=resolvedCover;
+  el("editorAvatarPreview").src=resolvedAvatar;
+  el("editorCoverPreview").style.backgroundImage=resolvedCover;
+  updateProfileEditorPreview();
+  const {data:adminResult,error:adminError}=await db.rpc("is_class_admin"); const admin=!adminError&&adminResult===true;
+  if(admin)adminIds.add(user.id);else adminIds.delete(user.id);
+  el("role").textContent=admin?"Quản trị viên · Zzenith":"Thành viên 10A2";
+  el("adminResetPanel").classList.toggle("hidden",!admin);
+  if(admin)await loadAdminMembers();
+ }
+ if(typeof window.__syncCommunityState==="function")await window.__syncCommunityState();
  await loadFeed();
 }
 async function loadFeed(){
@@ -1091,28 +1082,57 @@ async function loadFeed(){
   const owner=currentUser&&p.user_id===currentUser.id;
   const canManage=owner||(currentUser&&adminIds.has(currentUser.id));
   const badgeLabels=[];if(adminIds.has(p.user_id))badgeLabels.push("🛡️ Admin");if((badgePostCounts.get(p.user_id)||0)>=10)badgeLabels.push("✍️ Chăm đăng");if((badgeLikeCounts.get(p.user_id)||0)>=20)badgeLabels.push("❤️ Được yêu thích");
-  return '<article class="post" id="post-'+p.id+'"><div class="post-head"><span><button class="profile-link" onclick="openProfile(\''+p.user_id+'\')">'+esc(owner?'Bạn':(names.get(p.user_id)||'Thành viên'))+'</button>'+(badgeLabels.length?'<span class="tool-badges">'+badgeLabels.map(x=>'<span class="tool-badge">'+x+'</span>').join('')+'</span>':'')+'</span><span>'+new Date(p.created_at).toLocaleString('vi-VN')+'</span></div><p>'+esc(p.content)+'</p>'+(p.image_url?mediaMarkup(p.image_url):'')+'<div class="actions"><button class="secondary" onclick="toggleLike(\''+p.id+'\')">'+('<svg class="btn-icon like-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.8 8.8c0 5.2-8.8 11-8.8 11s-8.8-5.8-8.8-11A4.8 4.8 0 0 1 12 6.1a4.8 4.8 0 0 1 8.8 2.7Z"/></svg>')+' '+count+'</button><button class="secondary" onclick="toggleBookmark(\''+p.id+'\')">'+('<svg class="btn-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4.5A1.5 1.5 0 0 1 7.5 3h9A1.5 1.5 0 0 1 18 4.5V21l-6-4-6 4Z"/></svg>')+' '+(saved?'Đã lưu':'Lưu')+'</button><button class="secondary" onclick="reportPost(\''+p.id+'\')">⚑ Báo cáo</button>'+(owner?'<button class="secondary" onclick="editPost(\''+p.id+'\')">Sửa bài</button>':'')+(canManage?'<button class="danger" onclick="deletePost(\''+p.id+'\')">Xóa bài</button>':'')+'</div><div id="edit-'+p.id+'" class="edit-box hidden"><textarea id="edit-text-'+p.id+'" maxlength="3000">'+esc(p.content)+'</textarea><label>Thay ảnh (không bắt buộc): <input id="edit-image-'+p.id+'" type="file" accept="image/jpeg,image/png,image/webp,image/gif"></label>'+(p.image_url?'<label><input id="remove-image-'+p.id+'" type="checkbox" style="width:auto;margin-right:6px">Xóa ảnh hiện tại</label>':'')+'<div class="actions"><button onclick="saveEditPost(\''+p.id+'\')">Lưu thay đổi</button><button class="secondary" onclick="cancelEdit(\''+p.id+'\')">Hủy</button></div></div><div style="margin-top:12px">'+cs.map(c=>'<div class="comment"><b><button class="profile-link" onclick="openProfile(\''+c.user_id+'\')">'+esc(c.user_id===currentUser?.id?'Bạn':(names.get(c.user_id)||'Thành viên'))+'</button>:</b> '+esc(c.content)+(currentUser&&(c.user_id===currentUser.id||adminIds.has(currentUser.id))?'<button class="comment-delete" onclick="deleteComment(\''+c.id+'\')" title="Xóa bình luận">×</button>':'')+'</div>').join('')+'</div>'+(currentUser?'<div class="row" style="margin-top:8px"><input id="c-'+p.id+'" placeholder="Viết bình luận…"><button class="secondary" style="flex:0 0 auto" onclick="addComment(\''+p.id+'\')">Gửi</button></div>':'')+'</article>';
+  return '<article class="post" id="post-'+p.id+'"><div class="post-head"><span><button class="profile-link" type="button" onclick="openProfile(\''+p.user_id+'\')">'+esc(owner?'Bạn':(names.get(p.user_id)||'Thành viên'))+'</button>'+(badgeLabels.length?'<span class="tool-badges">'+badgeLabels.map(x=>'<span class="tool-badge">'+x+'</span>').join('')+'</span>':'')+'</span><span>'+new Date(p.created_at).toLocaleString('vi-VN')+'</span></div><p>'+esc(p.content)+'</p>'+(p.image_url?mediaMarkup(p.image_url):'')+'<div class="actions"><button class="secondary '+(mine?'liked':'')+'" type="button" onclick="toggleLike(\''+p.id+'\')">'+(mine?'♥':'♡')+' '+count+'</button><button class="secondary" type="button" onclick="toggleBookmark(\''+p.id+'\')">'+(saved?'Đã lưu':'Lưu')+'</button><button class="secondary" type="button" onclick="reportPost(\''+p.id+'\')">⚑ Báo cáo</button>'+(owner?'<button class="secondary" type="button" onclick="editPost(\''+p.id+'\')">Sửa bài</button>':'')+(canManage?'<button class="danger" type="button" onclick="deletePost(\''+p.id+'\')">Xóa bài</button>':'')+'</div><div id="edit-'+p.id+'" class="edit-box hidden"><textarea id="edit-text-'+p.id+'" maxlength="3000">'+esc(p.content)+'</textarea><label>Thay ảnh (không bắt buộc): <input id="edit-image-'+p.id+'" type="file" accept="image/jpeg,image/png,image/webp,image/gif"></label>'+(p.image_url?'<label><input id="remove-image-'+p.id+'" type="checkbox" style="width:auto;margin-right:6px">Xóa ảnh hiện tại</label>':'')+'<div class="actions"><button type="button" onclick="saveEditPost(\''+p.id+'\')">Lưu thay đổi</button><button class="secondary" type="button" onclick="cancelEdit(\''+p.id+'\')">Hủy</button></div></div><div style="margin-top:12px">'+cs.map(c=>'<div class="comment"><b><button class="profile-link" type="button" onclick="openProfile(\''+c.user_id+'\')">'+esc(c.user_id===currentUser?.id?'Bạn':(names.get(c.user_id)||'Thành viên'))+'</button>:</b> '+esc(c.content)+(currentUser&&(c.user_id===currentUser.id||adminIds.has(currentUser.id))?'<button class="comment-delete" type="button" onclick="deleteComment(\''+c.id+'\')" title="Xóa bình luận">×</button>':'')+'</div>').join('')+'</div>'+(currentUser?'<div class="row" style="margin-top:8px"><input id="c-'+p.id+'" placeholder="Viết bình luận…"><button class="secondary" type="button" style="flex:0 0 auto" onclick="addComment(\''+p.id+'\')">Gửi</button></div>':'')+'</article>';
  }).join("");
  observeReveal();
 }
 window.toggleLike=async id=>{
  if(!currentUser)return;
  const article=document.getElementById("post-"+id),button=article?.querySelector(".actions button");
- if(!button)return;
- if(button.dataset.busy==="1")return;
+ if(!button||button.dataset.busy==="1")return;
  button.dataset.busy="1";
- const previous=button.textContent;
- const wasLiked=previous.trim().startsWith("♥");
- const count=Number(previous.replace(/[^0-9]/g,""))||0;
- button.textContent=(wasLiked?"♡ ":"♥ ")+(count+(wasLiked?-1:1));
+ const previousText=button.textContent;
+ const wasLiked=previousText.trim().startsWith("♥");
+ const count=Number(previousText.replace(/[^0-9]/g,""))||0;
+ const nextCount=Math.max(0,count+(wasLiked?-1:1));
+ button.textContent=(wasLiked?"♡ ":"♥ ")+nextCount;
  button.classList.toggle("liked",!wasLiked);
  const result=wasLiked
   ?await db.from("likes").delete().eq("post_id",id).eq("user_id",currentUser.id)
   :await db.from("likes").insert({post_id:id,user_id:currentUser.id});
  button.dataset.busy="0";
- if(result.error){button.textContent=previous;button.classList.toggle("liked",wasLiked);toast("Không thể cập nhật lượt thích: "+result.error.message)}
+ if(result.error){
+  button.textContent=previousText;
+  button.classList.toggle("liked",wasLiked);
+  notifyToast("Không thể cập nhật lượt thích: "+result.error.message);
+  return;
+ }
+ if(!wasLiked && typeof window.__notifyPostLike==="function"){
+  await window.__notifyPostLike(id);
+ }
 };
-window.addComment=async id=>{const input=el("c-"+id),content=input.value.trim();if(!content)return;const {error}=await db.from("comments").insert({post_id:id,user_id:currentUser.id,content});if(error)alert(error.message);else await loadFeed()};
+window.addComment=async id=>{
+ if(!currentUser){notifyToast("Bạn cần đăng nhập trước nhé.");return;}
+ const input=el("c-"+id),content=input?.value.trim();
+ if(!content)return;
+ const {error}=await db.from("comments").insert({post_id:id,user_id:currentUser.id,content});
+ if(error){notifyToast("Bình luận lỗi: "+error.message);return;}
+ input.value="";
+ if(typeof window.__notifyPostComment==="function"){
+  await window.__notifyPostComment(id);
+ }
+ await loadFeed();
+};
+window.toggleBookmark=async postId=>{
+ if(!currentUser){notifyToast("Bạn cần đăng nhập trước nhé.");return;}
+ const {data:exists}=await db.from("bookmarks").select("post_id").eq("post_id",postId).eq("user_id",currentUser.id).maybeSingle();
+ const result=exists
+  ?await db.from("bookmarks").delete().eq("post_id",postId).eq("user_id",currentUser.id)
+  :await db.from("bookmarks").insert({post_id:postId,user_id:currentUser.id});
+ if(result.error){notifyToast("Không lưu được: "+result.error.message);return;}
+ notifyToast(exists?"Đã bỏ lưu bài viết.":"Đã lưu bài viết.");
+ await loadFeed();
+};
 function storagePathFromUrl(url){if(!url)return null;const marker="/storage/v1/object/public/post-images/";const i=url.indexOf(marker);return i<0?null:decodeURIComponent(url.slice(i+marker.length).split("?")[0])}
 function isVideoUrl(url){return /\.(mp4|webm)(?:[?#]|$)/i.test(String(url||""))}
 function mediaMarkup(url,cls="post-image"){if(!url)return "";const safe=esc(url);if(isVideoUrl(url)){const type=String(url).toLowerCase().includes(".webm")?"video/webm":"video/mp4";return '<video class="post-video" controls playsinline preload="metadata"><source src="'+safe+'" type="'+type+'">Trình duyệt không hỗ trợ phát video.</video>';}return '<img class="'+cls+'" src="'+safe+'" alt="Ảnh bài đăng" loading="lazy">';}
@@ -1120,40 +1140,40 @@ window.editPost=id=>{el("edit-"+id).classList.remove("hidden")};
 window.cancelEdit=id=>{el("edit-"+id).classList.add("hidden")};
 window.saveEditPost=async id=>{
  const content=el("edit-text-"+id).value.trim(),file=el("edit-image-"+id).files?.[0],removeBox=el("remove-image-"+id),removeImage=!!removeBox?.checked;
- if(!content&&!file&&!removeImage){alert("Hãy nhập nội dung hoặc chọn ảnh.");return}
- if(file){const video=["video/mp4","video/webm"].includes(file.type),image=["image/jpeg","image/png","image/webp","image/gif"].includes(file.type);if((!video&&!image)||(video&&file.size>15*1024*1024)||(image&&file.size>5*1024*1024)){alert("Ảnh tối đa 5 MB; video MP4/WebM tối đa 15 MB.");return}}
+ if(!content&&!file&&!removeImage){notifyToast("Hãy nhập nội dung hoặc chọn ảnh.");return}
+ if(file){const video=["video/mp4","video/webm"].includes(file.type),image=["image/jpeg","image/png","image/webp","image/gif"].includes(file.type);if((!video&&!image)||(video&&file.size>15*1024*1024)||(image&&file.size>5*1024*1024)){notifyToast("Ảnh tối đa 5 MB; video MP4/WebM tối đa 15 MB.");return}}
  const {data:post,error:readError}=await db.from("posts").select("user_id,image_url").eq("id",id).single();
- if(readError){alert(readError.message);return}
- if(post.user_id!==currentUser?.id){alert("Bạn chỉ sửa được bài viết của mình.");return}
+ if(readError){notifyToast(readError.message);return}
+ if(post.user_id!==currentUser?.id){notifyToast("Bạn chỉ sửa được bài viết của mình.");return}
  let image_url=post.image_url;
  if(file){
   const ext=file.name.split(".").pop().toLowerCase(),path=currentUser.id+"/"+Date.now()+"-"+crypto.randomUUID()+"."+ext;
   const {error:uploadError}=await db.storage.from("post-images").upload(path,file,{contentType:file.type,upsert:false});
-  if(uploadError){alert("Tải ảnh thất bại: "+uploadError.message);return}
+  if(uploadError){notifyToast("Tải ảnh thất bại: "+uploadError.message);return}
   image_url=db.storage.from("post-images").getPublicUrl(path).data.publicUrl;
  }else if(removeImage)image_url=null;
  const {error}=await db.from("posts").update({content,image_url}).eq("id",id).eq("user_id",currentUser.id);
- if(error){alert("Không lưu được: "+error.message);return}
+ if(error){notifyToast("Không lưu được: "+error.message);return}
  if((file||removeImage)&&post.image_url){const oldPath=storagePathFromUrl(post.image_url);if(oldPath){const {error:deleteError}=await db.storage.from("post-images").remove([oldPath]);if(deleteError)console.warn("Không xóa được ảnh cũ:",deleteError.message)}}
  await loadFeed();
 };
 window.deleteComment=async id=>{
  const {data:comment,error:readError}=await db.from("comments").select("user_id").eq("id",id).single();
- if(readError){alert("Không tải được bình luận: "+readError.message);return}
- if(comment.user_id!==currentUser?.id&&!adminIds.has(currentUser?.id)){alert("Bạn chỉ xóa được bình luận của mình.");return}
+ if(readError){notifyToast("Không tải được bình luận: "+readError.message);return}
+ if(comment.user_id!==currentUser?.id&&!adminIds.has(currentUser?.id)){notifyToast("Bạn chỉ xóa được bình luận của mình.");return}
  if(!confirm("Xóa bình luận này?"))return;
  const {error}=await db.from("comments").delete().eq("id",id);
- if(error){alert("Xóa bình luận thất bại: "+error.message);return}
+ if(error){notifyToast("Xóa bình luận thất bại: "+error.message);return}
  await loadFeed();
 };
 window.deletePost=async id=>{
  const {data:post,error:readError}=await db.from("posts").select("user_id,image_url").eq("id",id).single();
- if(readError){alert(readError.message);return}
+ if(readError){notifyToast(readError.message);return}
  const admin=currentUser&&adminIds.has(currentUser.id);
- if(post.user_id!==currentUser?.id&&!admin){alert("Bạn chỉ xóa được bài viết của mình.");return}
+ if(post.user_id!==currentUser?.id&&!admin){notifyToast("Bạn chỉ xóa được bài viết của mình.");return}
  if(!confirm("Bạn chắc chắn muốn xóa bài viết này? Ảnh đính kèm cũng sẽ bị xóa."))return;
  const {error}=await db.from("posts").delete().eq("id",id);
- if(error){alert("Xóa bài thất bại: "+error.message);return}
+ if(error){notifyToast("Xóa bài thất bại: "+error.message);return}
  const path=storagePathFromUrl(post.image_url);
  if(path){const {error:storageError}=await db.storage.from("post-images").remove([path]);if(storageError)console.warn("Bài đã xóa nhưng ảnh chưa xóa được:",storageError.message)}
  await loadFeed();
@@ -1168,7 +1188,7 @@ el("signup").onclick=async()=>{
  if(!captchaToken){message("authStatus","Hãy hoàn tất xác minh Cloudflare trước nhé.");return}
  const token=captchaToken,btn=el("signup");btn.disabled=true;el("login").disabled=true;
  try{
-  const {error}=await db.auth.signUp({email,password:el("password").value,options:{data:{display_name:name},emailRedirectTo:window.location.origin+window.location.pathname,captchaToken:token}});
+  const {error}=await db.auth.signUp({email,password,options:{data:{display_name:name},emailRedirectTo:window.location.origin+window.location.pathname,captchaToken:token}});
   message("authStatus",error?error.message:"Đăng ký thành công. Hãy xác minh email; tên hiển thị đã được lưu.");
  }catch(err){message("authStatus","Lỗi đăng ký: "+err.message)}
  finally{resetTurnstile();btn.disabled=false;el("login").disabled=false}
@@ -1240,7 +1260,13 @@ el("saveProfile").onclick=async()=>{
  }catch(err){message("profileStatus","Lỗi: "+err.message)}
  finally{btn.disabled=false}
 };
-window.openProfile=userId=>{window.location.href=location.pathname+"?profile="+encodeURIComponent(userId)};async function loadMemberDirectory(){
+window.openProfile=userId=>{
+ const url=new URL(window.location.href);
+ url.searchParams.set("profile",userId);
+ window.history.pushState({profile:userId},"",url.toString());
+ loadProfileRoute();
+};
+async function loadMemberDirectory(){
  const box=el("memberList");box.textContent="Đang tải danh sách…";
  const {data:members,error}=await db.from("profiles").select("user_id,display_name,bio,avatar_url").order("display_name");
  if(error){box.textContent="Không tải được danh sách: "+error.message;return}
@@ -1252,11 +1278,21 @@ window.openProfile=userId=>{window.location.href=location.pathname+"?profile="+e
  }).join("");
 }
 async function loadProfileRoute(){
- if(!currentUser)return;
  const userId=new URLSearchParams(location.search).get("profile");
- if(!userId)return;
- ["auth","member","composer","memberDirectory","timetable"].forEach(id=>el(id).classList.add("hidden"));
- el("feed").parentElement.classList.add("hidden");el("publicProfilePage").classList.remove("hidden");
+ if(!userId){
+  el("publicProfilePage").classList.add("hidden");
+  if(currentUser){
+   el("member").classList.remove("hidden");
+   el("composer").classList.remove("hidden");
+  }
+  el("communityTools").classList.remove("hidden");
+  el("timetable").classList.remove("hidden");
+  el("feedSection").classList.remove("hidden");
+  return;
+ }
+ ["auth","member","composer","memberDirectory","communityTools","photoGallery","timetable","feedSection"].forEach(id=>el(id)?.classList.add("hidden"));
+ el("publicProfilePage").classList.remove("hidden");
+ el("publicProfilePage").scrollIntoView({behavior:"smooth",block:"start"});
  el("publicName").textContent="Đang tải hồ sơ…";el("publicPosts").textContent="Đang tải bài viết…";
  const {data:p,error}=await db.from("profiles").select("display_name,bio,avatar_url,cover_url").eq("user_id",userId).maybeSingle();
  if(error){el("publicName").textContent="Không tải được hồ sơ";el("publicBio").textContent=error.message;return}
@@ -1269,9 +1305,15 @@ async function loadProfileRoute(){
  if(postError){el("publicPosts").textContent="Không tải được bài viết: "+postError.message;return}
  el("publicPosts").innerHTML=posts?.length?posts.map(post=>'<article class="public-profile-post"><p>'+esc(post.content)+'</p>'+(post.image_url?mediaMarkup(post.image_url):'')+'<div class="small">'+new Date(post.created_at).toLocaleString("vi-VN")+'</div></article>').join(""):'<p class="small">Thành viên này chưa có bài viết nào.</p>';
 }
+window.addEventListener("popstate",loadProfileRoute);
 el("openDirectory").onclick=async()=>{el("memberDirectory").classList.remove("hidden");await loadMemberDirectory();el("memberDirectory").scrollIntoView({behavior:"smooth"})};
 el("closeDirectory").onclick=()=>el("memberDirectory").classList.add("hidden");
-el("backToClass").onclick=()=>{location.href=location.pathname};
+el("backToClass").onclick=()=>{
+ const url=new URL(window.location.href);
+ url.searchParams.delete("profile");
+ window.history.pushState({},"",url.toString());
+ loadProfileRoute();
+};
 el("logout").onclick=async()=>{await db.auth.signOut();await refresh()};
 const imageInput=el("postImage");
 imageInput.onchange=()=>{
@@ -1299,7 +1341,6 @@ el("publish").onclick=async()=>{
  el("publish").disabled=false;message("postStatus",error?error.message:"Đã đăng bài!");
  if(!error){el("postText").value="";imageInput.value="";el("imagePreview").innerHTML="";el("imagePreview").classList.add("hidden");await loadFeed()}
 };
-async function initAdmin(){if(!currentUser)return;const {data,error}=await db.rpc("is_class_admin");if(!error&&data===true)adminIds.add(currentUser.id);else adminIds.delete(currentUser.id)}
 let authRefreshQueued=false;
 db.auth.onAuthStateChange((event)=>{if(event==="INITIAL_SESSION"||authRefreshQueued)return;authRefreshQueued=true;setTimeout(async()=>{authRefreshQueued=false;await refresh();await loadProfileRoute()},0)});
 (async()=>{await refresh();await loadProfileRoute()})();
