@@ -92,12 +92,9 @@ main{
  gap:12px;
  align-items:start;
 }
-main>.panel,main>section:not(#feed),main>#feed{min-width:0;margin:0}
-
-#auth,#member,#composer,#feedSection,#feed{grid-column:1}
-#communityTools,#timetable,#photoGallery,#memberDirectory,#publicProfilePage{grid-column:2}
-/* Pull the class feed closer to the composer on desktop. */
-#feedSection{margin-top:-320px!important;position:relative;z-index:1}
+.main-left,.main-right{min-width:0;display:flex;flex-direction:column;gap:12px}
+.main-left>.panel,.main-left>section,.main-right>.panel,.main-right>section{min-width:0;margin:0}
+#feedSection{margin-top:0!important;position:relative;z-index:1}
 
 .panel,.post{
  background:var(--panel);
@@ -651,7 +648,7 @@ footer{
 
 @media(max-width:860px){
  main{width:calc(100% - 20px);grid-template-columns:minmax(0,1fr);gap:10px}
- main>*{grid-column:1 / -1!important}
+ .main-left,.main-right{gap:10px}
  .topbar{width:calc(100% - 20px);padding:10px 12px}
  .tools-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
  #feedSection{margin-top:0!important}
@@ -698,7 +695,7 @@ footer{
 </header>
 
 <main>
-<section class="panel" id="auth">
+<div class="main-left"><section class="panel" id="auth">
 <h2>Đăng nhập vào lớp 10A2</h2>
 <input id="displayName" type="text" maxlength="40" placeholder="Tên hiển thị (dùng khi tạo tài khoản)" autocomplete="nickname">
 <div class="row"><input id="email" type="email" placeholder="Email" autocomplete="email"><input id="password" type="password" placeholder="Mật khẩu" autocomplete="current-password"></div>
@@ -706,7 +703,6 @@ footer{
 <div id="turnstileWidget" style="margin:8px 0;min-height:65px"></div><p class="small">Xác minh Cloudflare trước khi đăng nhập hoặc đăng ký.</p>
 <div class="status" id="authStatus"></div><p class="small">Quên mật khẩu: báo quản trị viên lớp để cấp lại mật khẩu tạm thời. Mỗi email chỉ tạo một tài khoản.</p>
 </section>
-
 <section class="panel hidden" id="member">
 <div class="profile-cover" id="myCover"></div>
 <div class="profile-layout"><img id="myAvatar" class="profile-avatar" alt="Ảnh đại diện"><div><div class="small mono">PROFILE</div><h2 id="who" style="margin:2px 0;text-transform:none"></h2><div class="small" id="role"></div><p class="profile-bio" id="myBio">Chưa có giới thiệu.</p></div></div>
@@ -731,12 +727,11 @@ footer{
  </div>
 </div>
 </section>
-
 <section class="panel hidden" id="composer">
 <h2>Viết bài mới</h2><textarea id="postText" maxlength="3000" placeholder="Thông báo, tài liệu, bài tập hoặc chuyện trong lớp..."></textarea><label class="small" for="postImage">Ảnh (tối đa 5 MB) hoặc video MP4/WebM (tối đa 15 MB)</label><input id="postImage" type="file" accept="image/jpeg,image/png,image/webp,image/gif,video/mp4,video/webm"><div id="imagePreview" class="preview hidden"></div><button id="publish" type="button">Đăng bài</button><div class="status" id="postStatus"></div>
 </section>
-
-<section class="panel community-tools" id="communityTools">
+<section id="feedSection"><h2 style="padding:2px 4px">Bảng tin lớp</h2><div id="feed" class="small">Đang tải bài viết…</div></section></div>
+<div class="main-right"><section class="panel community-tools" id="communityTools">
  <h2>Tra cứu &amp; mô-đun</h2>
  <div class="tool-search-row"><input id="communitySearch" type="search" placeholder="Tìm tên bạn học hoặc nội dung bài đăng…"><button id="communitySearchBtn" type="button">Tìm</button></div>
  <div id="communitySearchResults" class="tool-list"></div>
@@ -805,12 +800,10 @@ footer{
  <div class="tool-pane hidden" id="tool-backup"><h3>Sao lưu dữ liệu</h3><p class="small">Xuất file JSON gồm bài đăng, hồ sơ công khai, bình luận và lượt thích mà tài khoản hiện tại được phép xem.</p><button id="downloadBackup" type="button">Tải file JSON</button><p class="small" id="backupStatus"></p></div>
  <p class="small" id="communityToolsStatus">Đăng nhập để mở tin nhắn, thông báo và bài đã lưu.</p>
 </section>
-
 <section class="panel hidden" id="memberDirectory"><div class="row" style="align-items:center;justify-content:space-between"><h2>Danh sách thành viên 10A2</h2><button class="secondary" id="closeDirectory" type="button">Đóng</button></div><p class="small">Bấm vào từng bạn để xem hồ sơ và các bài đã đăng.</p><div id="memberList">Đang tải danh sách…</div></section>
 <section class="panel hidden" id="publicProfilePage"><button class="secondary" id="backToClass" type="button">← Quay lại</button><div class="public-profile-cover" id="publicCover"></div><div class="profile-layout"><img id="publicAvatar" class="profile-avatar" alt="Ảnh đại diện"><div><div class="small mono">MEMBER</div><h2 id="publicName" style="margin:2px 0;text-transform:none"></h2></div></div><p class="profile-bio" id="publicBio"></p><h2>Bài đã đăng</h2><div id="publicPosts" class="small">Đang tải bài viết…</div></section>
 <section class="panel hidden" id="photoGallery"><div class="row" style="align-items:center;justify-content:space-between"><h2>Kho ảnh 10A2</h2><button type="button" class="secondary" id="closeGallery">Đóng</button></div><p class="small">Tất cả ảnh và video đã đính kèm trong các bài của lớp.</p><div id="galleryGrid" class="gallery-grid">Đang tải kho ảnh…</div></section>
-<section class="panel" id="timetable"><h2>Thời khóa biểu 10A2</h2><p class="small">Chọn thứ để xem lịch sáng và chiều.</p><div class="schedule-tabs" id="scheduleTabs"></div><div id="scheduleContent"></div></section>
-<section id="feedSection"><h2 style="padding:2px 4px">Bảng tin lớp</h2><div id="feed" class="small">Đang tải bài viết…</div></section>
+<section class="panel" id="timetable"><h2>Thời khóa biểu 10A2</h2><p class="small">Chọn thứ để xem lịch sáng và chiều.</p><div class="schedule-tabs" id="scheduleTabs"></div><div id="scheduleContent"></div></section></div>
 </main>
 
 <div id="communityToast" class="tool-toast" role="status" aria-live="polite"></div>
