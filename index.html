@@ -162,7 +162,6 @@ body.light .tool-badge{background:#f0edff;color:#6554bd}
 }
 @media(max-width:390px){.tools-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.tool-search-row{grid-template-columns:1fr}.tool-search-row button{width:100%}}
 
-
 /* Direct messages: real member identity */
 .dm-row{display:flex;align-items:flex-end;gap:10px;max-width:88%;margin:12px 0}
 .dm-row.mine{margin-left:auto;flex-direction:row-reverse}
@@ -179,7 +178,6 @@ body.light .dm-bubble{background:#f0effa;border-color:#e1ddf5;color:#29263d}
 body.light .dm-row.mine .dm-bubble{background:#e9e4ff;border-color:#cfc5ff}
 @media(max-width:480px){.dm-row{max-width:96%}.dm-avatar{width:32px;height:32px;flex-basis:32px}}
 
-
 /* Journal author names: plain text links, no purple button background */
 .post-head button.profile-link,.post-head .profile-link,.comment button.profile-link,.comment .profile-link{
  display:inline!important;width:auto!important;min-height:0!important;margin:0!important;padding:0!important;
@@ -191,7 +189,6 @@ body.light .dm-row.mine .dm-bubble{background:#e9e4ff;border-color:#cfc5ff}
  color:#ded6ff!important;text-decoration:underline!important;background:transparent!important;
 }
 body.light .post-head button.profile-link,body.light .post-head .profile-link,body.light .comment button.profile-link,body.light .comment .profile-link{color:#6554bd!important}
-
 
 /* Restore the slow animated ambient background */
 body{
@@ -228,7 +225,6 @@ body.light .color-flow{opacity:.2}
  .color-blob{animation:none}
 }
 
-
 /* Discord-inspired profile customization modal */
 .profile-editor-modal{position:fixed;inset:0;z-index:120;background:rgba(3,5,12,.78);backdrop-filter:blur(12px);display:grid;place-items:center;padding:16px}
 .profile-editor-modal.hidden{display:none!important}
@@ -255,19 +251,17 @@ body.light .color-flow{opacity:.2}
 .profile-editor-actions .status{flex:1}
 @media(max-width:520px){.profile-editor-card{padding:15px}.profile-editor-fields{grid-template-columns:1fr}.profile-field-wide{grid-column:1}.profile-editor-actions{align-items:stretch;flex-direction:column}.profile-editor-actions button{width:100%}}
 
-
 /* Live inbox indicators */
 .unread-count{display:inline-flex;align-items:center;justify-content:center;min-width:19px;height:19px;padding:0 6px;border-radius:20px;background:#d94b68;color:white;font-size:11px;font-weight:800}
 .unread-count:empty{display:none}
 .online-presence{display:flex;align-items:center;gap:7px}
 .online-presence:before{content:"";width:8px;height:8px;border-radius:50%;background:#48d597;box-shadow:0 0 10px #48d59788;display:inline-block}
 
-
 .comment{position:relative;padding:8px 34px 8px 10px;margin:5px 0;border-radius:8px;background:rgba(130,140,170,.07);overflow-wrap:anywhere}
 .comment-delete{position:absolute;right:6px;top:5px;padding:1px 7px!important;min-height:0!important;background:transparent!important;color:var(--muted)!important;border:0!important;font-size:18px!important}
 .comment-delete:hover{background:#d94b6822!important;color:#ff7189!important}
 
-.dm-panel{padding:18px!important;background:linear-gradient(155deg,#101728,#0b111d)!important;border-color:#303a55!important}.dm-panel-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:14px}.dm-panel-head h3{margin:0 0 4px;font-size:17px}.dm-panel-head p{margin:0;color:var(--muted)}.dm-panel .online-presence{display:inline-flex;align-items:center;white-space:nowrap;color:#7cddb4;font-size:11px;padding:7px 10px;border:1px solid #2d6654;border-radius:999px;background:#10251f}.dm-select-label{display:block;margin:0 0 6px;color:var(--muted);font-size:11px;font-weight:700}.dm-panel select{width:100%;margin:0 0 12px}.dm-history{display:flex;flex-direction:column;gap:5px;height:min(48vh,430px);min-height:220px;min-height:0;flex:0 0 min(48vh,430px);overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;touch-action:pan-y;overscroll-behavior-y:contain;padding:14px;border:1px solid #252f45;border-radius:14px;background:radial-gradient(ellipse at top,#182239,#0b111c 75%)}.dm-empty{margin:auto;display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center;color:var(--muted);padding:24px 12px}.dm-empty b{color:var(--text);font-size:14px}.dm-empty small{font-size:11px}.dm-compose{display:flex;gap:9px;margin-top:12px;align-items:center}.dm-compose input{min-width:0;flex:1;margin:0}.dm-compose button{min-width:76px}@media(max-width:520px){.dm-panel-head{flex-direction:column}.dm-panel .online-presence{align-self:flex-start}.dm-history{height:52vh;min-height:200px}.dm-compose button{min-width:64px}}
+.dm-panel{padding:18px!important;background:linear-gradient(155deg,#101728,#0b111d)!important;border-color:#303a55!important}.dm-panel-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:14px}.dm-panel-head h3{margin:0 0 4px;font-size:17px}.dm-panel-head p{margin:0;color:var(--muted)}.dm-panel .online-presence{display:inline-flex;align-items:center;white-space:nowrap;color:#7cddb4;font-size:11px;padding:7px 10px;border:1px solid #2d6654;border-radius:999px;background:#10251f}.dm-select-label{display:block;margin:0 0 6px;color:var(--muted);font-size:11px;font-weight:700}.dm-panel select{width:100%;margin:0 0 12px}.dm-history{display:flex;flex-direction:column;gap:5px;height:min(48vh,430px);min-height:220px;flex:0 0 min(48vh,430px);overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;touch-action:pan-y;overscroll-behavior-y:contain;padding:14px;border:1px solid #252f45;border-radius:14px;background:radial-gradient(ellipse at top,#182239,#0b111c 75%)}.dm-empty{margin:auto;display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center;color:var(--muted);padding:24px 12px}.dm-empty b{color:var(--text);font-size:14px}.dm-empty small{font-size:11px}.dm-compose{display:flex;gap:9px;margin-top:12px;align-items:center}.dm-compose input{min-width:0;flex:1;margin:0}.dm-compose button{min-width:76px}@media(max-width:520px){.dm-panel-head{flex-direction:column}.dm-panel .online-presence{align-self:flex-start}.dm-history{height:52vh;min-height:200px}.dm-compose button{min-width:64px}}
 
 /* Mobile chat scrolling and compact theme switch */
 .tool-pane{min-height:0}
@@ -294,7 +288,9 @@ body.light .color-flow{opacity:.2}
 .ai-image-preview{display:flex;align-items:center;gap:10px;padding:9px;border:1px solid var(--line);border-radius:12px}
 .ai-image-preview img{width:auto;max-width:180px;max-height:120px;object-fit:contain;border-radius:8px}
 .ai-msg-image{display:block;max-width:min(100%,360px);max-height:280px;object-fit:contain;border-radius:9px;margin-top:8px}
-.ai-thinking{color:var(--muted);font-size:12px;padding:4px 8px}
+.ai-gen-image{display:block;max-width:min(100%,380px);max-height:300px;object-fit:contain;border-radius:10px;margin-top:10px;cursor:zoom-in;border:1px solid var(--line)}
+.ai-download-btn{display:inline-flex;align-items:center;gap:6px;margin-top:8px;padding:7px 12px;border-radius:9px;border:1px solid #303a55;background:#171e30;color:#e1e5fa;text-decoration:none;font-size:12px;font-weight:600}
+.ai-download-btn:hover{filter:brightness(1.12)}
 @media(max-width:520px){.ai-msg{max-width:96%}.ai-compose{align-items:stretch}.ai-compose button{padding:9px 12px}}
 </style>
 <script>
@@ -418,7 +414,6 @@ async function loadSaved(){
   const names=new Map((profiles||[]).map(x=>[x.user_id,x.display_name]));
   box.innerHTML=rows.map(x=>'<div class="tool-item">✨ <b>'+escTool(names.get(x.user_id)||"Thành viên")+'</b> '+x.type+': '+escTool(x.content.slice(0,130))+'<small>'+stamp(x.created_at)+'</small></div>').join("")||"Chưa có hoạt động.";
  }
-
  async function loadReports(){
   const box=$("reportList");if(!adminIds.has(currentUser.id)){box.textContent="Chỉ admin mới xem được báo cáo.";return}
   box.textContent="Đang tải…";
@@ -431,7 +426,6 @@ async function loadSaved(){
   box.innerHTML=reports.map(r=>'<div class="tool-item"><b>'+escTool(names.get(r.reporter_id)||"Thành viên")+'</b> báo cáo: '+escTool(r.reason)+'<small>Bài viết: '+escTool((contents.get(r.post_id)||"Bài viết đã bị xóa").slice(0,150))+' · '+stamp(r.created_at)+'</small><button class="danger" onclick="dismiss10A2Report(\''+r.id+'\')">Đánh dấu đã xử lý</button></div>').join("");
  }
  window.dismiss10A2Report=async id=>{if(!adminIds.has(currentUser?.id))return;const {error}=await db.from("reports").delete().eq("id",id);toast(error?"Không thể xử lý: "+error.message:"Đã xử lý báo cáo.");if(!error)loadReports()};
-
  async function backup(){
   if(!needLogin())return;if(!adminIds.has(currentUser.id)){toast("Sao lưu toàn lớp chỉ dành cho admin.");return}
   const status=$("backupStatus");status.textContent="Đang chuẩn bị bản sao lưu…";
@@ -455,7 +449,6 @@ async function loadSaved(){
   const out=[];if(isAdmin)out.push("🛡️ Admin");if(posts>=10)out.push("✍️ Chăm đăng");if(likes>=20)out.push("❤️ Được yêu thích");if(posts>=30)out.push("🏆 Huyền thoại");
   return out.map(x=>'<span class="tool-badge">'+x+'</span>').join("");
  }
-
  async function loadGallery(){
   const box=$("galleryGrid");if(!needLogin())return;
   box.textContent="Đang tải kho ảnh…";
@@ -491,8 +484,6 @@ async function loadSaved(){
   $("downloadBackup").addEventListener("click",backup);
   const {data:{subscription}}=db.auth.onAuthStateChange(()=>setTimeout(updateState,0));
   updateState();
-  // Đồng bộ tin nhắn dự phòng: không phụ thuộc trạng thái ẩn/hiện của khung chat.
-  // Điều này giúp người nhận vẫn nhận tin mới ngay cả khi chuyển tab trong website.
   if(!window.dmSyncTimer){
    const syncDirectMessages=()=>{
     if(!currentUser||document.visibilityState!=="visible")return;
@@ -587,7 +578,6 @@ async function loadSaved(){
   toast(exists?"Đã bỏ lưu bài viết.":"Đã lưu bài viết.");await loadFeed();
  };
 
-
  const baseRefresh=window.refresh;
  if(baseRefresh&&!baseRefresh.__communityWrapped){
   const wrappedRefresh=async function(){const result=await baseRefresh.apply(this,arguments);await updateState();return result};
@@ -600,7 +590,6 @@ async function loadSaved(){
  window.addEventListener("DOMContentLoaded",init);if(document.readyState!=="loading")init();
 })();
 </script>
-
 </head>
 <body>
 <header class="site-header"><button class="secondary" id="themeToggle" type="button" aria-label="Chuyển giao diện" title="Đổi giao diện">◐</button><h1>10A2</h1><p>Không gian kết nối — chia sẻ — lưu giữ kỷ niệm</p><p>GVCN: Trần Thị Phương Thảo</p></header>
@@ -657,8 +646,8 @@ async function loadSaved(){
   <button class="secondary" data-tool="backup">⬇ Sao lưu dữ liệu</button>
  </div>
  <div class="tool-pane hidden" id="tool-ai">
-  <div class="dm-panel-head"><div><h3>✦ 10A2 AI Assistant</h3><p class="small">Trợ lý ảo dành riêng cho cộng đồng 10A2</p></div><button type="button" class="secondary" id="clearAiChat">Cuộc trò chuyện mới</button></div>
-  <div class="ai-chat"><div class="ai-messages" id="aiMessages" aria-live="polite"><div class="ai-msg assistant"><span class="ai-msg-label">10A2 AI</span>Chào bạn! Mình là trợ lý AI của 10A2. Hôm nay mình có thể giúp gì cho bạn? ✨</div></div><div id="aiImagePreview" class="ai-image-preview hidden"><img id="aiPreviewImg" alt="Ảnh bài tập xem trước"><button type="button" id="aiRemoveImage" class="secondary">Bỏ ảnh</button></div><div class="ai-compose"><label class="ai-attach secondary" for="aiFileInput" title="Gửi ảnh bài tập">＋ Ảnh</label><input id="aiFileInput" type="file" accept="image/png,image/jpeg,image/webp" hidden><textarea id="aiInput" maxlength="1500" rows="2" placeholder="Nhắn tin hoặc gửi ảnh bài tập…"></textarea><button type="button" id="aiSend">Gửi</button></div><div class="small" id="aiStatus">AI có thể mắc lỗi. Đừng gửi mật khẩu hoặc thông tin riêng tư.</div></div>
+  <div class="dm-panel-head"><div><h3>✦ 10A2 AI Assistant</h3><p class="small">Trợ lý ảo dành riêng cho cộng đồng 10A2 · Gõ "tạo ảnh ..." hoặc "/img ..." để vẽ ảnh</p></div><button type="button" class="secondary" id="clearAiChat">Cuộc trò chuyện mới</button></div>
+  <div class="ai-chat"><div class="ai-messages" id="aiMessages" aria-live="polite"><div class="ai-msg assistant"><span class="ai-msg-label">10A2 AI</span>Chào bạn! Mình là trợ lý AI của 10A2. Hôm nay mình có thể giúp gì cho bạn? ✨</div></div><div id="aiImagePreview" class="ai-image-preview hidden"><img id="aiPreviewImg" alt="Ảnh bài tập xem trước"><button type="button" id="aiRemoveImage" class="secondary">Bỏ ảnh</button></div><div class="ai-compose"><label class="ai-attach secondary" for="aiFileInput" title="Gửi ảnh bài tập">＋ Ảnh</label><input id="aiFileInput" type="file" accept="image/png,image/jpeg,image/webp" hidden><textarea id="aiInput" maxlength="1500" rows="2" placeholder="Nhắn tin, tâm sự, gửi ảnh bài tập hoặc gõ 'tạo ảnh ...'"></textarea><button type="button" id="aiSend">Gửi</button></div><div class="small" id="aiStatus">AI có thể mắc lỗi. Đừng gửi mật khẩu hoặc thông tin riêng tư.</div></div>
  </div>
  <div class="tool-pane hidden" id="tool-notifications"><h3>Thông báo</h3><div id="notificationList" class="tool-list">Đang tải…</div></div>
  <div class="tool-pane hidden dm-panel" id="tool-messages"><div class="dm-panel-head"><div><h3 id="dmConversationTitle">Tin nhắn riêng</h3><p class="small" id="dmConversationSubtitle">Không gian trò chuyện của 10A2</p></div><span class="online-presence" id="onlinePresence" aria-live="polite">Tin nhắn vẫn gửi được khi người nhận offline.</span></div><label class="dm-select-label" for="messageMember">Trò chuyện với</label><select id="messageMember" aria-label="Chọn thành viên để nhắn tin"><option value="">Chọn thành viên…</option></select><div id="messageList" class="tool-list dm-history"><div class="dm-empty"><b>Chọn một thành viên</b><small>Cuộc trò chuyện riêng của bạn sẽ xuất hiện ở đây.</small></div></div><div class="dm-compose"><input id="messageText" maxlength="1500" placeholder="Viết tin nhắn…"><button id="sendMessage" type="button" style="flex:0 0 auto">Gửi</button></div></div>
@@ -682,7 +671,60 @@ const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_tRznRHqQpFi-r4DhQmAIEw_G5niMnLl
 const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
 let currentUser = null, adminIds = new Set();
 let aiHistory = [], aiBusy = false, aiSelectedFile = null, aiPreviewUrl = null;
-function addAiMessage(role, content, imageUrl=null){
+
+function ensureAiLightbox(){
+ if(document.getElementById("aiLightbox"))return;
+ const modal=document.createElement("div");
+ modal.id="aiLightbox";
+ modal.style.cssText="position:fixed;inset:0;z-index:200;background:rgba(4,6,14,.88);backdrop-filter:blur(8px);display:none;place-items:center;padding:18px";
+ modal.innerHTML=`
+  <div style="position:relative;max-width:min(92vw,960px);max-height:88vh;display:flex;flex-direction:column;gap:10px;align-items:center">
+   <button type="button" id="aiLightboxClose" class="secondary" style="align-self:flex-end">Đóng ×</button>
+   <img id="aiLightboxImg" alt="Ảnh phóng to" style="max-width:100%;max-height:78vh;object-fit:contain;border-radius:12px">
+  </div>`;
+ modal.addEventListener("click",(e)=>{
+  if(e.target===modal || e.target.id==="aiLightboxClose"){
+   modal.style.display="none";
+  }
+ });
+ document.body.appendChild(modal);
+}
+
+function appendGeneratedImage(targetEl, generatedImage){
+ if(!generatedImage?.base64 || !generatedImage?.mimeType)return;
+ ensureAiLightbox();
+
+ const ext=String(generatedImage.mimeType).split("/")[1]?.split("+")[0]||"png";
+ const dataUrl=`data:${generatedImage.mimeType};base64,${generatedImage.base64}`;
+
+ const box=document.createElement("div");
+ box.style.marginTop="10px";
+
+ const img=document.createElement("img");
+ img.className="ai-gen-image";
+ img.src=dataUrl;
+ img.alt="Ảnh do 10A2 AI tạo";
+ img.title="Bấm để xem phóng to";
+ img.addEventListener("click",()=>{
+  const lb=document.getElementById("aiLightbox");
+  const lbImg=document.getElementById("aiLightboxImg");
+  if(lb && lbImg){
+   lbImg.src=dataUrl;
+   lb.style.display="grid";
+  }
+ });
+
+ const downloadBtn=document.createElement("a");
+ downloadBtn.className="ai-download-btn";
+ downloadBtn.href=dataUrl;
+ downloadBtn.download=`10a2-ai-${Date.now()}.${ext}`;
+ downloadBtn.textContent="⬇ Tải ảnh xuống";
+
+ box.append(img,downloadBtn);
+ targetEl.appendChild(box);
+}
+
+function addAiMessage(role, content, imageUrl=null, generatedImage=null){
  const box=document.getElementById("aiMessages");
  const item=document.createElement("div");
  item.className="ai-msg "+(role==="user"?"user":"assistant");
@@ -700,8 +742,6 @@ function addAiMessage(role, content, imageUrl=null){
    .replace(/\\(?=\s*#{1,6}\s)/g,"")
    .trim();
 
-  // Nhận diện công thức LaTeX nằm trong ngoặc đơn, kể cả khi có ngoặc lồng nhau.
-  // Ví dụ: (\cot(180^\circ-\alpha)=-\cot\alpha)
   function normalizeMathParentheses(source){
    let out="";
    for(let i=0;i<source.length;i++){
@@ -726,7 +766,6 @@ function addAiMessage(role, content, imageUrl=null){
   }
   clean=normalizeMathParentheses(clean);
 
-  // Chuyển khối công thức [ ... ] thành \[ ... \] khi có dấu hiệu toán học.
   const lines=clean.split(/\r?\n/);
   const normalized=[];
   for(let i=0;i<lines.length;i++){
@@ -777,6 +816,10 @@ function addAiMessage(role, content, imageUrl=null){
   item.appendChild(img);
  }
 
+ if(generatedImage){
+  appendGeneratedImage(item,generatedImage);
+ }
+
  box.appendChild(item);
  box.scrollTop=box.scrollHeight;
  return item;
@@ -818,20 +861,23 @@ async function sendAiMessage(){
  const message=input.value.trim(),file=aiSelectedFile;
  if((!message&&!file)||aiBusy)return;
  if(!currentUser){status.textContent="Bạn cần đăng nhập để sử dụng 10A2 AI.";return;}
- aiBusy=true;button.disabled=true;input.disabled=true;status.textContent=file?"Đang xử lý ảnh bài tập…":"10A2 AI đang suy nghĩ…";
+ const wantsImage=/^(?:\/img|\/anh|\/ve|tạo ảnh|tao anh|vẽ ảnh|ve anh|tạo hình|tao hinh)\b/i.test(message);
+ aiBusy=true;button.disabled=true;input.disabled=true;
+ status.textContent=wantsImage?"10A2 AI đang tạo hình ảnh…":(file?"Đang xử lý ảnh bài tập…":"10A2 AI đang suy nghĩ…");
  let imagePayload=null,imagePreview=null;
  try{
   if(file){const prepared=await prepareAiImage(file);imagePayload={mimeType:prepared.mimeType,data:prepared.data};imagePreview=prepared.preview;}
   addAiMessage("user",message||(file?"Hãy đọc đề và giải bài tập trong ảnh này.":""),imagePreview);
   input.value="";clearAiImage();
   const prior=aiHistory.slice(-8);
-  status.textContent="10A2 AI đang giải bài…";
-  const {data,error}=await db.functions.invoke("quick-handler",{body:{message:message||(file?"Hãy đọc đề và giải bài tập trong ảnh này.":""),history:prior,image:imagePayload}});
+  const {data,error}=await db.functions.invoke("quick-handler",{body:{message:message||(file?"Hãy đọc đề và giải bài tập trong ảnh này.":""),history:prior,image:imagePayload,generateImage:wantsImage}});
   if(error)throw error;
-  const reply=String(data?.reply||"").trim();
-  if(!reply)throw new Error(data?.error||"AI chưa trả về câu trả lời.");
-  aiHistory.push({role:"user",content:message||(file?"[Đã gửi ảnh bài tập]":"")},{role:"model",content:reply});
-  addAiMessage("assistant",reply);status.textContent="Đã trả lời. Bạn có thể gửi tiếp câu hỏi hoặc ảnh khác.";
+  const generatedImage=data?.image?.base64&&data?.image?.mimeType?data.image:null;
+  const reply=String(data?.reply||"").trim()||(generatedImage?"Ảnh của bạn đã sẵn sàng! Bấm vào ảnh để xem rõ hơn hoặc bấm tải về nhé.":"");
+  if(!reply&&!generatedImage)throw new Error(data?.error||"AI chưa trả về câu trả lời.");
+  aiHistory.push({role:"user",content:message||(file?"[Đã gửi ảnh bài tập]":"")},{role:"model",content:reply||(generatedImage?"[Đã tạo ảnh]":"")});
+  addAiMessage("assistant",reply,null,generatedImage);
+  status.textContent="Đã trả lời. Bạn có thể gửi tiếp câu hỏi hoặc ảnh khác.";
  }catch(err){
   console.error("10A2 AI:",err);
   const detail=err?.context?.error||err?.message||"Lỗi kết nối";
@@ -1193,7 +1239,6 @@ db.auth.onAuthStateChange((event)=>{if(event==="INITIAL_SESSION"||authRefreshQue
 (async()=>{await refresh();await loadProfileRoute()})();
 </script>
 <script>
-/* Subtle tap ripple; does not change existing button actions. */
 document.addEventListener("pointerdown",function(event){
  const button=event.target.closest("button");
  if(!button||window.matchMedia("(prefers-reduced-motion: reduce)").matches)return;
@@ -1206,7 +1251,5 @@ document.addEventListener("pointerdown",function(event){
  ripple.addEventListener("animationend",()=>ripple.remove(),{once:true});
 });
 </script>
-
 <div class="color-flow" aria-hidden="true"><span class="color-blob blob-a"></span><span class="color-blob blob-b"></span><span class="color-blob blob-c"></span><span class="color-blob blob-d"></span></div>
-
 </body></html>
