@@ -282,34 +282,17 @@ button.danger:hover{background:#471922;color:#fecdd3}
 .music-track-title{font-size:12px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .music-track-artist{font-size:11px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 
-/* Sticky bottom mini player so user can listen while doing anything */
-.mini-player{
- position:fixed;
- left:0;
- right:0;
- bottom:0;
- z-index:140;
- background:var(--panel);
- border-top:1px solid var(--line-hi);
- padding:8px 14px;
-}
-.mini-player-inner{
- width:min(1160px,calc(100% - 24px));
- margin:0 auto;
- display:grid;
- grid-template-columns:minmax(160px,1.2fr) auto minmax(140px,1fr) auto;
- gap:12px;
- align-items:center;
-}
+/* Spotify-inspired bottom bar; playback opens on YouTube */
+.mini-player{position:fixed;left:0;right:0;bottom:0;z-index:140;background:linear-gradient(100deg,#111b17,#171426 65%,#10131b);border-top:1px solid var(--line-hi);padding:9px 14px;box-shadow:0 -8px 28px #0005}
+.mini-player-inner{width:min(1160px,calc(100% - 24px));margin:0 auto;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:14px;align-items:center}
 .mp-track{display:flex;align-items:center;gap:10px;min-width:0}
-.mp-cover{width:38px;height:38px;border-radius:4px;object-fit:cover;background:var(--field);border:1px solid var(--line);flex:0 0 auto}
+.mp-cover{width:46px;height:46px;border-radius:5px;object-fit:cover;background:var(--field);border:1px solid var(--line);flex:0 0 auto}
 .mp-meta{min-width:0}
-.mp-title{font-size:12px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mp-title{font-size:12px;font-weight:650;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .mp-sub{font-size:10.5px;color:var(--muted);font-family:'JetBrains Mono',monospace;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.mp-controls{display:flex;align-items:center;gap:6px}
-.mp-progress-wrap{display:flex;align-items:center;gap:8px;font-family:'JetBrains Mono',monospace;font-size:10.5px;color:var(--muted)}
-.mp-range{width:100%;margin:0;accent-color:var(--accent);cursor:pointer;padding:0;background:transparent;border:0}
-.mp-right{display:flex;align-items:center;gap:6px}
+.mp-right{display:flex;align-items:center;gap:8px}
+.mp-open{white-space:nowrap}
+@media(max-width:520px){.mini-player{padding:8px}.mini-player-inner{gap:8px}.mp-cover{width:40px;height:40px}.mp-open{font-size:10px;padding:5px 7px}}
 
 .profile-cover,.public-profile-cover{
  height:96px;
@@ -770,10 +753,7 @@ footer{
   <div class="music-search-box"><input id="musicQuery" type="search" placeholder="Nhập tên bài hát hoặc nghệ sĩ…"><button type="button" id="musicSearchBtn">Tìm nhạc</button></div>
   <div class="status" id="musicStatus">Nhập tên bài hát hoặc nghệ sĩ để tìm.</div>
   <div id="musicResults" class="tool-list" aria-live="polite"></div>
-  <section class="spotify-player-card" id="miniPlayer" aria-label="Trình phát nhạc">
-   <div class="spotify-player-copy"><div class="spotify-eyebrow">NOW PLAYING</div><div id="mpTitle" class="mp-title">Chưa chọn bài nhạc</div><div id="mpArtist" class="mp-sub">YouTube Music · 10A2</div><div class="spotify-note">Chọn một kết quả phía trên để bắt đầu nghe.</div></div>
-   <div class="youtube-frame-wrap"><div class="youtube-empty" id="youtubeEmpty">Chưa phát bài nào</div><iframe id="youtubeMusicFrame" title="YouTube music player" allow="autoplay; encrypted-media; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></div>
-  </section>
+
  </div>
 
  <div class="tool-pane hidden" id="tool-ai">
@@ -830,6 +810,16 @@ footer{
 
 <div id="profileModal" class="profile-modal hidden" role="dialog" aria-modal="true" aria-label="Hồ sơ thành viên" onclick="if(event.target===this)this.classList.add('hidden')"><div class="profile-modal-card"><div class="row" style="justify-content:space-between;align-items:center"><span class="small mono">10A2 // PROFILE</span><button class="secondary" type="button" onclick="document.getElementById('profileModal').classList.add('hidden')">Đóng</button></div><div id="profileModalContent"></div></div></div>
 
+
+<div class="mini-player hidden" id="miniPlayer" aria-label="Thanh nhạc 10A2">
+ <div class="mini-player-inner">
+  <div class="mp-track">
+   <img class="mp-cover" id="mpCover" src="" alt="">
+   <div class="mp-meta"><div class="spotify-eyebrow">ĐANG CHỌN</div><div class="mp-title" id="mpTitle">Chưa chọn bài nhạc</div><div class="mp-sub" id="mpArtist">YouTube Music · 10A2</div></div>
+  </div>
+  <div class="mp-right"><span class="small">Phát bằng YouTube</span><button type="button" class="mp-open" id="mpOpenYoutube">▶ Mở YouTube</button></div>
+ </div>
+</div>
 <script>
 const SUPABASE_URL = "https://jblvxgkfxsyxudtkhbce.supabase.co";
 const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_tRznRHqQpFi-r4DhQmAIEw_G5niMnLl";
@@ -1280,36 +1270,40 @@ el("soundToggle")?.addEventListener("click",()=>{
  if(sfxEnabled)playClickSfx("toggle");
 });
 
-/* YouTube Data API search + embedded player. Kept separate from auth/Cloudflare. */
+/* YouTube Data API search; playback opens the selected video on YouTube. */
 (function(){
   const API_KEY="AIzaSyAFsS9ZCQrZLi-Tqx9jNpn8ao2axYhH52w";
   const query=el("musicQuery"),status=el("musicStatus"),results=el("musicResults");
-  const frame=el("youtubeMusicFrame"),empty=el("youtubeEmpty");
-  const title=el("mpTitle"),artist=el("mpArtist"),searchBtn=el("musicSearchBtn");
-  let busy=false;
-  function playVideo(item){
+  const title=el("mpTitle"),artist=el("mpArtist"),cover=el("mpCover");
+  const player=el("miniPlayer"),openButton=el("mpOpenYoutube"),searchBtn=el("musicSearchBtn");
+  let busy=false,selectedVideoUrl="";
+  function selectVideo(item,openNow){
     const id=item?.id?.videoId;if(!id)return;
-    frame.src="https://www.youtube-nocookie.com/embed/"+encodeURIComponent(id)+"?autoplay=1&rel=0";
-    frame.style.display="block";empty.style.display="none";
-    title.textContent=item.snippet?.title||"Đang phát trên YouTube";
-    artist.textContent=item.snippet?.channelTitle||"YouTube";
-    status.textContent="Đang phát trong website 10A2. Nếu video chặn nhúng, hãy chọn video khác.";
+    const videoUrl="https://www.youtube.com/watch?v="+encodeURIComponent(id);
+    selectedVideoUrl=videoUrl;
+    title.textContent=item.snippet?.title||"Video YouTube";
+    artist.textContent=(item.snippet?.channelTitle||"YouTube")+" · YouTube";
+    cover.src=item.snippet?.thumbnails?.medium?.url||item.snippet?.thumbnails?.default?.url||"";
+    player.classList.remove("hidden");
+    status.textContent=openNow?"Đã mở bài hát trên YouTube trong tab mới.":"Đã chọn bài. Bấm Mở YouTube ở thanh nhạc để nghe.";
+    if(openNow)window.open(videoUrl,"_blank","noopener,noreferrer");
   }
   function showResults(items){
     results.replaceChildren();
     if(!items.length){results.textContent="Không tìm thấy bài phù hợp.";return;}
     items.forEach(item=>{
-      const s=item.snippet||{};if(!item.id?.videoId)return;
+      const sn=item.snippet||{};if(!item.id?.videoId)return;
       const card=document.createElement("div");
       card.style.cssText="display:flex;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)";
       const img=document.createElement("img");
-      img.src=s.thumbnails?.medium?.url||s.thumbnails?.default?.url||"";
+      img.src=sn.thumbnails?.medium?.url||sn.thumbnails?.default?.url||"";
       img.alt="";img.loading="lazy";
       img.style.cssText="width:120px;aspect-ratio:16/9;object-fit:cover;border-radius:8px;flex:0 0 auto";
       const info=document.createElement("div");info.style.cssText="min-width:0;flex:1";
-      const name=document.createElement("div");name.textContent=s.title||"Video YouTube";name.style.cssText="font-weight:600;overflow-wrap:anywhere";
-      const channel=document.createElement("div");channel.textContent=s.channelTitle||"";channel.className="small";
-      const btn=document.createElement("button");btn.type="button";btn.textContent="▶ Phát";btn.addEventListener("click",()=>playVideo(item));
+      const name=document.createElement("div");name.textContent=sn.title||"Video YouTube";name.style.cssText="font-weight:600;overflow-wrap:anywhere";
+      const channel=document.createElement("div");channel.textContent=sn.channelTitle||"";channel.className="small";
+      const btn=document.createElement("button");btn.type="button";btn.textContent="▶ Chọn bài";
+      btn.addEventListener("click",()=>selectVideo(item,true));
       info.append(name,channel,btn);card.append(img,info);results.append(card);
     });
   }
@@ -1330,13 +1324,14 @@ el("soundToggle")?.addEventListener("click",()=>{
         throw new Error(data.error?.message||"Không thể tìm nhạc lúc này.");
       }
       showResults(data.items||[]);
-      status.textContent=(data.items||[]).length?"Chọn một bài bên dưới để phát ngay tại đây.":"Không có kết quả.";
+      status.textContent=(data.items||[]).length?"Chọn bài hát để mở trên YouTube.":"Không có kết quả.";
     }catch(err){status.textContent=err.message||"Lỗi kết nối YouTube API.";}
     finally{busy=false;searchBtn.disabled=false;}
   }
+  openButton?.addEventListener("click",()=>{if(selectedVideoUrl)window.open(selectedVideoUrl,"_blank","noopener,noreferrer");});
   searchBtn?.addEventListener("click",searchMusic);
   query?.addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();searchMusic();}});
-})();;;
+})();
 
 el("editProfileToggle").addEventListener("click",()=>{
  const editor=el("profileEditor");
