@@ -1205,7 +1205,31 @@ async function prepareGeneratedImageForEdit(generatedImage){
  return {mimeType:"image/jpeg",data:dataUrl.split(",")[1]};
 }
 
-async function sendAiMessage(){
+function offlineAiReply(message){
+ const q=String(message||"").trim(), p=stripViAccents(q);
+ if(!q)return "Bạn hãy nhập câu hỏi nhé.";
+ if(/^(xin chao|chao|hello|hi|hey)\b/.test(p))return "Chào bạn! Mình đang ở chế độ AI offline. Mình có thể hỗ trợ kiến thức cơ bản, công thức và phép tính đã có sẵn trên thiết bị.";
+ if(/\b(may tinh|tinh nhanh|bang bao nhieu|ket qua)\b/.test(p) || /^[\d\s.+\-*/()%x×÷=]+$/.test(q)){
+  const expr=q.replace(/^(?:tinh(?:\s+nhanh)?|may tinh|ket qua)\s*/i,"").replace(/[x×]/g,"*").replace(/÷/g,"/");
+  if(/^[\d\s.+\-*/()%]+$/.test(expr)&&/[+\-*/]/.test(expr)){
+   try{
+    const tokens=expr.match(/\d+(?:\.\d+)?|[()+\-*/]/g)||[];
+    if(tokens.join("")!==expr.replace(/\s/g,""))throw 0;
+    let pos=0;
+    function factor(){const t=tokens[pos++];if(t==="("){const v=sum();if(tokens[pos++]!==")")throw 0;return v;}if(t==="+")return factor();if(t==="-")return -factor();if(!t||!/^[\d]/.test(t))throw 0;return Number(t);}
+    function term(){let v=factor();while(tokens[pos]==="*"||tokens[pos]==="/"){const op=tokens[pos++],n=factor();v=op==="*"?v*n:v/n;}return v;}
+    function sum(){let v=term();while(tokens[pos]==="+"||tokens[pos]==="-"){const op=tokens[pos++],n=term();v=op==="+"?v+n:v-n;}return v;}
+    pos=0;const value=sum();if(pos!==tokens.length||!Number.isFinite(value))throw 0;
+    return "Kết quả: **"+Number(value.toPrecision(12))+"**\n\n(Đang tính bằng công cụ offline trên thiết bị.)";
+   }catch(e){}
+  }
+ }
+ if(/dao ham|tich phan|phuong trinh bac nhat/.test(p))return "Gợi ý offline:\n\n- Phương trình bậc nhất: ax + b = 0 (a ≠ 0) ⇒ x = −b/a.\n- Đạo hàm: (xⁿ)' = n·xⁿ⁻¹; (sin x)' = cos x; (cos x)' = −sin x.\n- Nguyên hàm: ∫xⁿdx = xⁿ⁺¹/(n+1) + C (n ≠ −1).\n\nGửi biểu thức cụ thể để mình hỗ trợ trong phạm vi công cụ offline.";
+ if(/newton|dinh luat 2|luc bang/.test(p))return "Định luật II Newton: F = m·a.\n\nGia tốc của vật cùng hướng với hợp lực, có độ lớn tỉ lệ thuận với hợp lực và tỉ lệ nghịch với khối lượng. Đơn vị lực là Newton (N).";
+ if(/quang hop/.test(p))return "Quang hợp là quá trình thực vật sử dụng năng lượng ánh sáng để tổng hợp chất hữu cơ từ CO₂ và nước, đồng thời giải phóng O₂. Phương trình khái quát: 6CO₂ + 6H₂O → C₆H₁₂O₆ + 6O₂ (có ánh sáng và diệp lục).";
+ if(/phan tu|nguyen tu/.test(p))return "Nguyên tử gồm hạt nhân (proton, neutron) và các electron chuyển động xung quanh. Nguyên tử trung hòa có số proton bằng số electron.";
+ return "Bạn đang offline nên Gemini và máy chủ AI chưa thể truy cập. Mình vẫn có thể trả lời một số kiến thức/công thức cơ bản và phép tính đơn giản có sẵn trên thiết bị.\n\nThử gửi: “Tính 125*8”, “Định luật II Newton là gì?” hoặc “Công thức đạo hàm”. Khi có Internet, hãy gửi lại câu hỏi để dùng AI Gemini đầy đủ.";
+}\nasync function sendAiMessage(){
  const input=document.getElementById("aiInput"),button=document.getElementById("aiSend"),status=document.getElementById("aiStatus");
  const messageText=input.value.trim(),file=aiSelectedFile;
  if((!messageText&&!file)||aiBusy)return;
@@ -1223,10 +1247,19 @@ async function sendAiMessage(){
  status.textContent=wantsImage?"Đang tạo/chỉnh sửa ảnh…":(file?"Đang xử lý ảnh…":"Đang trả lời…");
  let imagePayload=null,imagePreview=null,editImagePayload=null;
  try{
+  addAiMessage("user",messageText||(file?"Hãy đọc đề và giải bài tập trong ảnh này.":""),null);
+  input.value="";
+  if(!navigator.onLine){
+   const localReply=file?"Chế độ offline hiện chưa đọc được ảnh. Hãy nhập lại nội dung đề bài bằng chữ nhé.":offlineAiReply(messageText);
+   aiHistory.push({role:"user",content:messageText||"[Đã gửi ảnh]"},{role:"model",content:localReply});
+   addAiMessage("assistant",localReply);
+   status.textContent="Đang dùng AI offline trên thiết bị.";
+   clearAiImage();
+   return;
+  }
   if(file){const prepared=await prepareAiImage(file);imagePayload={mimeType:prepared.mimeType,data:prepared.data};imagePreview=prepared.preview;}
   if(isImageEdit){editImagePayload=await prepareGeneratedImageForEdit(lastGeneratedImage);}
-  addAiMessage("user",messageText||(file?"Hãy đọc đề và giải bài tập trong ảnh này.":""),imagePreview);
-  input.value="";clearAiImage();
+  clearAiImage();
   const prior=aiHistory.slice(-8);
   const {data,error}=await db.functions.invoke("quick-handler",{body:{message:requestMessage||(file?"Hãy đọc đề và giải bài tập trong ảnh này.":""),history:prior,image:imagePayload,editImage:editImagePayload,generateImage:wantsImage}});
   if(error)throw error;
@@ -1247,9 +1280,16 @@ async function sendAiMessage(){
   status.textContent="Sẵn sàng.";
  }catch(err){
   console.error("10A2 AI:",err);
-  const detail=err?.context?.error||err?.message||"Lỗi kết nối";
-  addAiMessage("assistant","Có lỗi xảy ra: "+detail);
-  status.textContent="Lỗi kết nối AI.";
+  if(!file&&!wantsImage){
+   const localReply=offlineAiReply(messageText);
+   aiHistory.push({role:"user",content:messageText},{role:"model",content:localReply});
+   addAiMessage("assistant","Không kết nối được Gemini. Chuyển sang chế độ offline.\n\n"+localReply);
+   status.textContent="Đang dùng AI offline (máy chủ không phản hồi).";
+  }else{
+   const detail=err?.context?.error||err?.message||"Lỗi kết nối";
+   addAiMessage("assistant","Không thể xử lý yêu cầu này khi mất kết nối. "+detail);
+   status.textContent="AI online không khả dụng.";
+  }
  }finally{aiBusy=false;button.disabled=false;input.disabled=false;input.focus();}
 }
 document.getElementById("aiSend").addEventListener("click",sendAiMessage);
