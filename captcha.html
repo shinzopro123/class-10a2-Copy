@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>10A2 Verification</title>
+<style>
+html,body{margin:0;padding:0;background:#141a28;color:#fff;font:14px Arial,sans-serif}
+body{min-height:90px;display:flex;align-items:center;justify-content:center}
+#status{color:#9aa8be;text-align:center;padding:8px}
+</style>
+</head>
+<body>
+<div>
+<div id="turnstile"></div>
+<div id="status">Đang tải xác minh Cloudflare…</div>
+</div>
+<script>
+const statusEl=document.getElementById('status');
+function sendToken(token){
+ statusEl.textContent='Đã xác minh.';
+ if(window.AndroidCaptcha && window.AndroidCaptcha.onToken) window.AndroidCaptcha.onToken(token);
+}
+function expired(){
+ statusEl.textContent='Mã xác minh hết hạn. Hãy xác minh lại.';
+ if(window.AndroidCaptcha && window.AndroidCaptcha.onExpired) window.AndroidCaptcha.onExpired();
+}
+function failed(){
+ statusEl.textContent='Không tải được xác minh. Hãy thử tải lại.';
+}
+window.onload=function(){
+ if(!window.turnstile){failed();return;}
+ window.turnstile.render('#turnstile',{
+  sitekey:'0x4AAAAAAGl339qlwv4ImTTW',
+  theme:'dark',
+  callback:sendToken,
+  'expired-callback':expired,
+  'error-callback':failed
+ });
+};
+</script>
+<script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" async defer></script>
+</body>
+</html>
