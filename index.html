@@ -1479,14 +1479,22 @@ async function ensureProfile(user){
 }
 
 async function refresh(){
- const {data:{user}}=await db.auth.getUser(); currentUser=user;
+ const {data:{session},error:sessionError}=await db.auth.getSession();
+ if(sessionError)console.warn("Auth session:",sessionError.message);
+ currentUser=session?.user||null;
  const hasProfileParam=!!new URLSearchParams(location.search).get("profile");
- el("auth").classList.toggle("hidden",!!user || hasProfileParam);
- el("member").classList.toggle("hidden",!user || hasProfileParam);
- el("composer").classList.toggle("hidden",!user || hasProfileParam);
- if(user){
-  const {data:profile}=await db.from("profiles").select("display_name,bio,avatar_url,cover_url").eq("user_id",user.id).maybeSingle();
-  const resolvedName=profile?.display_name || displayName(user);
+ el("auth").classList.toggle("hidden",!!currentUser || hasProfileParam);
+ el("member").classList.toggle("hidden",!currentUser || hasProfileParam);
+ el("composer").classList.toggle("hidden",!currentUser || hasProfileParam);
+ if(currentUser){
+  const cacheKey="10a2-profile-"+currentUser.id;
+  let profile=null;
+  if(navigator.onLine){
+   const {data,error}=await db.from("profiles").select("display_name,bio,avatar_url,cover_url").eq("user_id",currentUser.id).maybeSingle();
+   if(!error&&data){profile=data;try{localStorage.setItem(cacheKey,JSON.stringify(data))}catch(e){}}
+  }
+  if(!profile){try{profile=JSON.parse(localStorage.getItem(cacheKey)||"null")}catch(e){profile=null}}
+  const resolvedName=profile?.display_name || displayName(currentUser);
   const resolvedAvatar=profile?.avatar_url || "https://api.dicebear.com/9.x/initials/svg?seed="+encodeURIComponent(resolvedName);
   const resolvedCover=profile?.cover_url ? "url("+JSON.stringify(profile.cover_url)+")" : "";
   el("who").textContent=resolvedName;
@@ -1498,19 +1506,25 @@ async function refresh(){
   el("editorAvatarPreview").src=resolvedAvatar;
   el("editorCoverPreview").style.backgroundImage=resolvedCover;
   updateProfileEditorPreview();
-  const {data:adminResult,error:adminError}=await db.rpc("is_class_admin"); const admin=!adminError&&adminResult===true;
-  if(admin)adminIds.add(user.id);else adminIds.delete(user.id);
-  el("role").textContent=admin?"Quản trị · Zzenith":"Thành viên 10A2";
-  el("adminResetPanel").classList.toggle("hidden",!admin);
-  if(admin)await loadAdminMembers();
+  if(navigator.onLine){
+   const {data:adminResult,error:adminError}=await db.rpc("is_class_admin");
+   const admin=!adminError&&adminResult===true;
+   if(admin)adminIds.add(currentUser.id);else adminIds.delete(currentUser.id);
+   el("role").textContent=admin?"Quản trị · Zzenith":"Thành viên 10A2";
+   el("adminResetPanel").classList.toggle("hidden",!admin);
+   if(admin)await loadAdminMembers();
+  }else{
+   el("role").textContent="Thành viên 10A2 · Offline";
+   el("adminResetPanel").classList.add("hidden");
+  }
  }else{
   adminIds.clear();
   el("adminResetPanel").classList.add("hidden");
  }
- if(typeof window.__syncCommunityState==="function")await window.__syncCommunityState();
- await loadFeed();
+ if(typeof window.__syncCommunityState==="function"&&navigator.onLine)await window.__syncCommunityState();
+ if(navigator.onLine)await loadFeed();
+ else el("feed").textContent=currentUser?"Đang ở chế độ offline. Bạn vẫn có thể dùng trợ lý AI cơ bản; bảng tin cần kết nối mạng.":"Hãy đăng nhập khi có mạng ít nhất một lần để dùng offline.";
 }
-
 async function loadFeed(){
  if(!currentUser){el("feed").textContent="Đăng nhập để xem bảng tin của lớp.";return}
  const {data:posts,error}=await db.from("posts").select("id,user_id,content,image_url,created_at").order("created_at",{ascending:false}).limit(50);
