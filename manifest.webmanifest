@@ -1,0 +1,21 @@
+{
+  "id": "./",
+  "name": "10A2 - Cộng đồng lớp",
+  "short_name": "10A2",
+  "description": "Ứng dụng cộng đồng lớp 10A2",
+  "lang": "vi",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#0d0f12",
+  "theme_color": "#0d0f12",
+  "icons": [
+    {
+      "src": "./icons/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
