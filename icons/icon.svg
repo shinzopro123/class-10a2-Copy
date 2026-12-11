@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+<rect width="512" height="512" rx="112" fill="#0d0f12"/>
+<rect x="32" y="32" width="448" height="448" rx="88" fill="#13161b" stroke="#384152" stroke-width="8"/>
+<path d="M92 142h328M92 370h328" stroke="#252a34" stroke-width="8"/>
+<circle cx="112" cy="112" r="15" fill="#4ea8de"/>
+<text x="256" y="250" fill="#e6ebf2" font-family="Arial,sans-serif" font-size="128" font-weight="800" text-anchor="middle">10A2</text>
+<text x="256" y="320" fill="#38bdf8" font-family="Arial,sans-serif" font-size="34" font-weight="700" letter-spacing="8" text-anchor="middle">CLASS HUB</text>
+</svg>
