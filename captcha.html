@@ -28,9 +28,11 @@ function expired(){
 function failed(){
  statusEl.textContent='Không tải được xác minh. Hãy thử tải lại.';
 }
+let widgetId=null;
+window.resetCaptcha=function(){if(window.turnstile && widgetId!==null)window.turnstile.reset(widgetId);};
 window.onload=function(){
  if(!window.turnstile){failed();return;}
- window.turnstile.render('#turnstile',{
+ widgetId=window.turnstile.render('#turnstile',{
   sitekey:'0x4AAAAAAGl339qlwv4ImTTW',
   theme:'dark',
   callback:sendToken,
