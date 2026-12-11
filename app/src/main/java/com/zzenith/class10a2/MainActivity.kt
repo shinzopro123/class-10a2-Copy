@@ -5,6 +5,8 @@ import android.webkit.JavascriptInterface
 import android.webkit.WebChromeClient
 import android.webkit.WebView
 import android.webkit.WebViewClient
+import android.os.Handler
+import android.os.Looper
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.background
@@ -42,7 +44,6 @@ private val Panel = Color(0xFF141A28)
 private val Blue = Color(0xFF55B8F2)
 private val Purple = Color(0xFF9274F6)
 private val Muted = Color(0xFF9AA8BE)
-private var captchaWebViewRefHolder: WebView? = null
 
 data class ClassPost(val id: String, val userId: String, val name: String, val content: String, val createdAt: String)
 
@@ -163,6 +164,7 @@ private fun Class10A2App() {
                 signup = isSignup, onToggle = { isSignup = !isSignup; status = "" },
                 status = status, busy = busy, captchaToken = captchaToken,
                 onCaptchaToken = { captchaToken = it },
+                onWebViewCreated = { captchaWebView = it },
                 onCaptchaReset = { captchaToken = ""; captchaWebView?.evaluateJavascript("window.resetCaptcha && window.resetCaptcha()", null) },
                 onSubmit = { verifiedToken ->
                     if (loginEmail.isBlank() || password.length < 6 || (isSignup && signupName.isBlank())) {
@@ -276,7 +278,7 @@ private fun AuthScreen(
     email: String, onEmail: (String) -> Unit, password: String, onPassword: (String) -> Unit,
     name: String, onName: (String) -> Unit, signup: Boolean, onToggle: () -> Unit,
     status: String, busy: Boolean, captchaToken: String,
-    onCaptchaToken: (String) -> Unit, onCaptchaReset: () -> Unit,
+    onCaptchaToken: (String) -> Unit, onCaptchaReset: () -> Unit, onWebViewCreated: (WebView) -> Unit,
     onSubmit: (String) -> Unit
 ) {
     Column(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color(0xFF172746), Bg))).padding(24.dp), verticalArrangement = Arrangement.Center) {
@@ -298,13 +300,13 @@ private fun AuthScreen(
                     webChromeClient = WebChromeClient()
                     webViewClient = WebViewClient()
                     addJavascriptInterface(object {
-                        @JavascriptInterface fun onToken(token: String) { onCaptchaToken(token) }
-                        @JavascriptInterface fun onExpired() { onCaptchaReset() }
+                        @JavascriptInterface fun onToken(token: String) { Handler(Looper.getMainLooper()).post { onCaptchaToken(token) } }
+                        @JavascriptInterface fun onExpired() { Handler(Looper.getMainLooper()).post { onCaptchaReset() } }
                     }, "AndroidCaptcha")
                     loadUrl("https://shinzopro123.github.io/class-10a2-Copy/captcha.html")
                 }
             },
-            update = { view -> captchaWebViewRefHolder = view }
+            update = { view -> onWebViewCreated(view) }
         )
         Text(if (captchaToken.isNotBlank()) "Đã xác minh thành công." else "Hoàn tất Cloudflare Turnstile trước khi đăng nhập.", color = Muted, fontSize = 11.sp)
         Spacer(Modifier.height(8.dp))
