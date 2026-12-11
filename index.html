@@ -1211,16 +1211,27 @@ let tesseractScriptPromise=null;
 function loadTesseract(){
  if(window.Tesseract)return Promise.resolve(window.Tesseract);
  if(tesseractScriptPromise)return tesseractScriptPromise;
- tesseractScriptPromise=new Promise((resolve,reject)=>{
-  const existing=document.getElementById("tesseract-ocr-script");
-  const script=existing||document.createElement("script");
-  script.id="tesseract-ocr-script";
-  script.src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js";
-  script.async=true;
-  script.onload=()=>window.Tesseract?resolve(window.Tesseract):reject(new Error("Thư viện OCR chưa sẵn sàng."));
-  script.onerror=()=>{tesseractScriptPromise=null;reject(new Error("Chưa tải được thư viện OCR. Hãy mở website khi có Internet và thử chọn ảnh một lần."));};
-  if(!existing)document.head.appendChild(script);
- });
+ tesseractScriptPromise=(async()=>{
+  const urls=[
+   "https://unpkg.com/tesseract.js@5/dist/tesseract.min.js",
+   "https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js",
+   "https://cdnjs.cloudflare.com/ajax/libs/tesseract.js/5.0.5/tesseract.min.js"
+  ];
+  const errors=[];
+  for(const url of urls){
+   try{
+    await new Promise((resolve,reject)=>{
+     const script=document.createElement("script");
+     script.src=url;script.async=true;script.crossOrigin="anonymous";
+     script.onload=()=>window.Tesseract?resolve():reject(new Error("Tải được tệp nhưng không khởi tạo được Tesseract"));
+     script.onerror=()=>reject(new Error("Không truy cập được "+new URL(url).hostname));
+     document.head.appendChild(script);
+    });
+    if(window.Tesseract)return window.Tesseract;
+   }catch(error){errors.push(error.message);}
+  }
+  throw new Error("Không tải được thư viện OCR từ các CDN: "+errors.join("; ")+". Có thể mạng đang chặn các CDN này.");
+ })().catch(error=>{tesseractScriptPromise=null;throw error});
  return tesseractScriptPromise;
 }
 async function getOfflineOcrWorker(statusElement){
