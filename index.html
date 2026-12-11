@@ -1114,7 +1114,8 @@ document.getElementById("aiFileInput").addEventListener("change",event=>{
  aiSelectedFile=file;aiPreviewUrl=URL.createObjectURL(file);
  document.getElementById("aiPreviewImg").src=aiPreviewUrl;
  document.getElementById("aiImagePreview").classList.remove("hidden");
- document.getElementById("aiStatus").textContent="Đã chọn ảnh. Bạn có thể nhập câu hỏi rồi gửi.";
+ document.getElementById("aiStatus").textContent=navigator.onLine?"Đã chọn ảnh. Đang chuẩn bị bộ đọc ảnh để dùng offline…":"Đã chọn ảnh. Đang thử đọc bằng bộ OCR đã lưu trên thiết bị.";
+ if(navigator.onLine)getOfflineOcrWorker(document.getElementById("aiStatus")).then(()=>{document.getElementById("aiStatus").textContent="Đã tải bộ OCR tiếng Việt/Anh. Lần sau có thể nhận diện ảnh khi offline.";}).catch(error=>{document.getElementById("aiStatus").textContent="Chưa tải được bộ OCR: "+error.message;});
 });
 document.getElementById("aiRemoveImage").addEventListener("click",clearAiImage);
 
@@ -1205,6 +1206,50 @@ async function prepareGeneratedImageForEdit(generatedImage){
  return {mimeType:"image/jpeg",data:dataUrl.split(",")[1]};
 }
 
+let offlineOcrWorkerPromise=null;
+let tesseractScriptPromise=null;
+function loadTesseract(){
+ if(window.Tesseract)return Promise.resolve(window.Tesseract);
+ if(tesseractScriptPromise)return tesseractScriptPromise;
+ tesseractScriptPromise=new Promise((resolve,reject)=>{
+  const existing=document.getElementById("tesseract-ocr-script");
+  const script=existing||document.createElement("script");
+  script.id="tesseract-ocr-script";
+  script.src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js";
+  script.async=true;
+  script.onload=()=>window.Tesseract?resolve(window.Tesseract):reject(new Error("Thư viện OCR chưa sẵn sàng."));
+  script.onerror=()=>{tesseractScriptPromise=null;reject(new Error("Chưa tải được thư viện OCR. Hãy mở website khi có Internet và thử chọn ảnh một lần."));};
+  if(!existing)document.head.appendChild(script);
+ });
+ return tesseractScriptPromise;
+}
+async function getOfflineOcrWorker(statusElement){
+ if(offlineOcrWorkerPromise)return offlineOcrWorkerPromise;
+ offlineOcrWorkerPromise=(async()=>{
+  const T=await loadTesseract();
+  return await T.createWorker("eng+vie",1,{
+   logger:m=>{
+    if(statusElement&&m.status){
+     const pct=typeof m.progress==="number"?" "+Math.round(m.progress*100)+"%":"";
+     statusElement.textContent="Chuẩn bị OCR tiếng Việt/Anh: "+m.status+pct;
+    }
+   }
+  });
+ })().catch(error=>{offlineOcrWorkerPromise=null;throw error});
+ return offlineOcrWorkerPromise;
+}
+async function recognizeOfflineImage(file,statusElement){
+ const worker=await getOfflineOcrWorker(statusElement);
+ if(statusElement)statusElement.textContent="Đang nhận diện chữ trong ảnh…";
+ const result=await worker.recognize(file);
+ return String(result?.data?.text||"").trim();
+}
+function offlineAiImageReply(question,recognizedText){
+ const text=String(recognizedText||"").trim();
+ if(!text)return "Mình chưa nhận diện được chữ trong ảnh. Hãy chụp rõ hơn, đủ sáng và đặt trang giấy thẳng nhé.";
+ const answer=offlineAiReply(text);
+ return "Mình đã đọc được nội dung trong ảnh:\n\n"+text.slice(0,4500)+(text.length>4500?"…":"")+"\n\n"+(question?"Yêu cầu của bạn: "+question+"\n\n":"")+answer;
+}
 function offlineAiReply(message){
  const q=String(message||"").trim(), p=stripViAccents(q);
  if(!q)return "Bạn hãy nhập câu hỏi nhé.";
@@ -1251,7 +1296,15 @@ async function sendAiMessage(){
   addAiMessage("user",messageText||(file?"Hãy đọc đề và giải bài tập trong ảnh này.":""),null);
   input.value="";
   if(!navigator.onLine){
-   const localReply=file?"Chế độ offline hiện chưa đọc được ảnh. Hãy nhập lại nội dung đề bài bằng chữ nhé.":offlineAiReply(messageText);
+   let localReply;
+   if(file){
+    try{
+     const recognized=await recognizeOfflineImage(file,status);
+     localReply=offlineAiImageReply(messageText,recognized);
+    }catch(ocrError){
+     localReply="Chưa thể đọc ảnh offline: "+(ocrError?.message||"OCR chưa được tải trên thiết bị.")+"\n\nHãy bật Internet, chọn/gửi một ảnh để tải bộ nhận diện tiếng Việt và tiếng Anh trước, sau đó có thể dùng lại khi offline.";
+    }
+   }else localReply=offlineAiReply(messageText);
    aiHistory.push({role:"user",content:messageText||"[Đã gửi ảnh]"},{role:"model",content:localReply});
    addAiMessage("assistant",localReply);
    status.textContent="Đang dùng AI offline trên thiết bị.";
