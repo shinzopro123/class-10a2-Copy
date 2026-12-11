@@ -1,6 +1,10 @@
 package com.zzenith.class10a2
 
 import android.os.Bundle
+import android.webkit.JavascriptInterface
+import android.webkit.WebChromeClient
+import android.webkit.WebView
+import android.webkit.WebViewClient
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.background
@@ -13,6 +17,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.ui.viewinterop.AndroidView
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
@@ -37,6 +42,7 @@ private val Panel = Color(0xFF141A28)
 private val Blue = Color(0xFF55B8F2)
 private val Purple = Color(0xFF9274F6)
 private val Muted = Color(0xFF9AA8BE)
+private var captchaWebViewRefHolder: WebView? = null
 
 data class ClassPost(val id: String, val userId: String, val name: String, val content: String, val createdAt: String)
 
@@ -118,6 +124,8 @@ private fun Class10A2App() {
     var posts by remember { mutableStateOf<List<ClassPost>>(emptyList()) }
     var status by remember { mutableStateOf("") }
     var busy by remember { mutableStateOf(false) }
+    var captchaToken by remember { mutableStateOf("") }
+    var captchaWebView by remember { mutableStateOf<WebView?>(null) }
     val scope = rememberCoroutineScope()
 
     fun saveSession(session: JSONObject) {
@@ -153,14 +161,19 @@ private fun Class10A2App() {
                 password = password, onPassword = { password = it },
                 name = signupName, onName = { signupName = it },
                 signup = isSignup, onToggle = { isSignup = !isSignup; status = "" },
-                status = status, busy = busy,
-                onSubmit = {
+                status = status, busy = busy, captchaToken = captchaToken,
+                onCaptchaToken = { captchaToken = it },
+                onCaptchaReset = { captchaToken = ""; captchaWebView?.evaluateJavascript("window.resetCaptcha && window.resetCaptcha()", null) },
+                onSubmit = { verifiedToken ->
                     if (loginEmail.isBlank() || password.length < 6 || (isSignup && signupName.isBlank())) {
                         status = "Nhập email, mật khẩu (ít nhất 6 ký tự)" + if (isSignup) " và tên hiển thị." else "."
+                    } else if (verifiedToken.isBlank()) {
+                        status = "Hãy hoàn tất xác minh Cloudflare trước khi tiếp tục."
                     } else scope.launch {
                         busy = true; status = "Đang kết nối Supabase…"
                         try {
                             val payload = JSONObject().put("email", loginEmail.trim()).put("password", password)
+                                .put("gotrue_meta_security", JSONObject().put("captcha_token", verifiedToken))
                             val result = if (isSignup) {
                                 payload.put("data", JSONObject().put("display_name", signupName.trim()))
                                 authRequest("/auth/v1/signup", payload)
@@ -172,6 +185,8 @@ private fun Class10A2App() {
                                 status = if (isSignup) "Đã gửi yêu cầu đăng ký. Nếu Supabase yêu cầu xác nhận email, hãy mở email để xác nhận rồi đăng nhập." else "Chưa nhận được phiên đăng nhập."
                             }
                         } catch (e: Exception) { status = e.message ?: "Có lỗi xảy ra." }
+                        captchaToken = ""
+                        captchaWebView?.evaluateJavascript("window.resetCaptcha && window.resetCaptcha()", null)
                         busy = false
                     }
                 }
@@ -260,7 +275,9 @@ private fun Class10A2App() {
 private fun AuthScreen(
     email: String, onEmail: (String) -> Unit, password: String, onPassword: (String) -> Unit,
     name: String, onName: (String) -> Unit, signup: Boolean, onToggle: () -> Unit,
-    status: String, busy: Boolean, onSubmit: () -> Unit
+    status: String, busy: Boolean, captchaToken: String,
+    onCaptchaToken: (String) -> Unit, onCaptchaReset: () -> Unit,
+    onSubmit: (String) -> Unit
 ) {
     Column(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color(0xFF172746), Bg))).padding(24.dp), verticalArrangement = Arrangement.Center) {
         Text("10A2", color = Blue, fontSize = 15.sp, fontWeight = FontWeight.Bold)
@@ -271,7 +288,27 @@ private fun AuthScreen(
         OutlinedTextField(value = email, onValueChange = onEmail, modifier = Modifier.fillMaxWidth(), label = { Text("Email") }, singleLine = true, colors = fieldColors())
         OutlinedTextField(value = password, onValueChange = onPassword, modifier = Modifier.fillMaxWidth(), label = { Text("Mật khẩu") }, singleLine = true, visualTransformation = PasswordVisualTransformation(), colors = fieldColors())
         Spacer(Modifier.height(10.dp))
-        Button(onClick = onSubmit, enabled = !busy, modifier = Modifier.fillMaxWidth()) { Text(if (busy) "Đang xử lý…" else if (signup) "Đăng ký" else "Đăng nhập") }
+        Text("XÁC MINH BẢO MẬT", color = Blue, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+        AndroidView(
+            modifier = Modifier.fillMaxWidth().height(104.dp).background(Panel, RoundedCornerShape(10.dp)),
+            factory = { ctx ->
+                WebView(ctx).apply {
+                    settings.javaScriptEnabled = true
+                    settings.domStorageEnabled = true
+                    webChromeClient = WebChromeClient()
+                    webViewClient = WebViewClient()
+                    addJavascriptInterface(object {
+                        @JavascriptInterface fun onToken(token: String) { onCaptchaToken(token) }
+                        @JavascriptInterface fun onExpired() { onCaptchaReset() }
+                    }, "AndroidCaptcha")
+                    loadUrl("https://shinzopro123.github.io/class-10a2-Copy/captcha.html")
+                }
+            },
+            update = { view -> captchaWebViewRefHolder = view }
+        )
+        Text(if (captchaToken.isNotBlank()) "Đã xác minh thành công." else "Hoàn tất Cloudflare Turnstile trước khi đăng nhập.", color = Muted, fontSize = 11.sp)
+        Spacer(Modifier.height(8.dp))
+        Button(onClick = { onSubmit(captchaToken) }, enabled = !busy, modifier = Modifier.fillMaxWidth()) { Text(if (busy) "Đang xử lý…" else if (signup) "Đăng ký" else "Đăng nhập") }
         TextButton(onClick = onToggle, modifier = Modifier.align(Alignment.CenterHorizontally)) { Text(if (signup) "Đã có tài khoản? Đăng nhập" else "Chưa có tài khoản? Đăng ký") }
         if (status.isNotBlank()) Text(status, color = if (status.startsWith("Lỗi") || status.contains("Không")) Color(0xFFFF9BAA) else Blue, fontSize = 12.sp)
         Text("Đăng nhập bằng tài khoản Supabase của website 10A2.", color = Muted, fontSize = 11.sp)
