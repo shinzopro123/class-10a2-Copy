@@ -7,6 +7,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
@@ -17,14 +18,27 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import org.json.JSONArray
+import org.json.JSONObject
+import java.net.HttpURLConnection
+import java.net.URL
+import java.net.URLEncoder
 
+private const val SUPABASE_URL = "https://jblvxgkfxsyxudtkhbce.supabase.co"
+private const val SUPABASE_KEY = "sb_publishable_tRznRHqQpFi-r4DhQmAIEw_G5niMnLl"
 private val Bg = Color(0xFF090C14)
 private val Panel = Color(0xFF141A28)
 private val Blue = Color(0xFF55B8F2)
 private val Purple = Color(0xFF9274F6)
 private val Muted = Color(0xFF9AA8BE)
+
+data class ClassPost(val id: String, val userId: String, val name: String, val content: String, val createdAt: String)
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -33,100 +47,209 @@ class MainActivity : ComponentActivity() {
     }
 }
 
+private fun request(path: String, method: String = "GET", token: String? = null, body: JSONObject? = null, prefer: String? = null): String {
+    val connection = (URL("$SUPABASE_URL$path").openConnection() as HttpURLConnection)
+    try {
+        connection.requestMethod = method
+        connection.connectTimeout = 15000
+        connection.readTimeout = 20000
+        connection.setRequestProperty("apikey", SUPABASE_KEY)
+        connection.setRequestProperty("Authorization", "Bearer ${token ?: SUPABASE_KEY}")
+        connection.setRequestProperty("Content-Type", "application/json")
+        connection.setRequestProperty("Accept", "application/json")
+        if (prefer != null) connection.setRequestProperty("Prefer", prefer)
+        if (body != null) {
+            connection.doOutput = true
+            connection.outputStream.use { it.write(body.toString().toByteArray(Charsets.UTF_8)) }
+        }
+        val code = connection.responseCode
+        val stream = if (code in 200..299) connection.inputStream else connection.errorStream
+        val response = stream?.bufferedReader()?.use { it.readText() } ?: ""
+        if (code !in 200..299) {
+            val message = try { JSONObject(response).optString("message", response) } catch (_: Exception) { response }
+            throw Exception(if (message.isBlank()) "HTTP $code" else message)
+        }
+        return response
+    } finally { connection.disconnect() }
+}
+
+private suspend fun authRequest(path: String, body: JSONObject): JSONObject = withContext(Dispatchers.IO) {
+    JSONObject(request(path, "POST", body = body))
+}
+
+private suspend fun loadPosts(token: String): List<ClassPost> = withContext(Dispatchers.IO) {
+    val raw = request("/rest/v1/posts?select=id,user_id,content,created_at&order=created_at.desc&limit=50", token = token)
+    val arr = JSONArray(raw)
+    val ids = linkedSetOf<String>()
+    for (i in 0 until arr.length()) ids.add(arr.getJSONObject(i).optString("user_id"))
+    val names = mutableMapOf<String, String>()
+    if (ids.isNotEmpty()) {
+        val inValue = ids.joinToString(",")
+        val encoded = URLEncoder.encode("in.($inValue)", "UTF-8")
+        val profiles = JSONArray(request("/rest/v1/profiles?select=user_id,display_name&user_id=$encoded", token = token))
+        for (i in 0 until profiles.length()) {
+            val p = profiles.getJSONObject(i)
+            names[p.optString("user_id")] = p.optString("display_name").ifBlank { "Thành viên 10A2" }
+        }
+    }
+    buildList {
+        for (i in 0 until arr.length()) {
+            val p = arr.getJSONObject(i)
+            val uid = p.optString("user_id")
+            add(ClassPost(p.optString("id"), uid, names[uid] ?: "Thành viên 10A2", p.optString("content"), p.optString("created_at")))
+        }
+    }
+}
+
 @Composable
 private fun Class10A2App() {
+    val context = androidx.compose.ui.platform.LocalContext.current
+    val prefs = remember { context.getSharedPreferences("class10a2", android.content.Context.MODE_PRIVATE) }
+    var accessToken by remember { mutableStateOf(prefs.getString("access_token", null)) }
+    var userId by remember { mutableStateOf(prefs.getString("user_id", null)) }
+    var email by remember { mutableStateOf(prefs.getString("email", "") ?: "") }
+    var displayName by remember { mutableStateOf(prefs.getString("display_name", "") ?: "") }
     var selected by remember { mutableStateOf("Trang chủ") }
-    MaterialTheme(colorScheme = darkColorScheme(
-        background = Bg, surface = Panel, primary = Blue,
-        secondary = Purple, onBackground = Color.White, onSurface = Color.White
-    )) {
-        Scaffold(
-            containerColor = Bg,
-            bottomBar = {
-                NavigationBar(containerColor = Color(0xFF101522)) {
-                    val tabs = listOf(
-                        "Trang chủ" to Icons.Default.Home,
-                        "Cộng đồng" to Icons.Default.DynamicFeed,
-                        "Tin nhắn" to Icons.Default.Chat,
-                        "Cá nhân" to Icons.Default.Person
-                    )
-                    tabs.forEach { (name, icon) ->
-                        NavigationBarItem(
-                            selected = selected == name,
-                            onClick = { selected = name },
-                            icon = { Icon(icon, contentDescription = name) },
-                            label = { Text(name, fontSize = 10.sp) },
-                            colors = NavigationBarItemDefaults.colors(
-                                selectedIconColor = Blue,
-                                indicatorColor = Blue.copy(alpha = .14f),
-                                unselectedIconColor = Muted,
-                                selectedTextColor = Blue,
-                                unselectedTextColor = Muted
-                            )
-                        )
+    var loginEmail by remember { mutableStateOf("") }
+    var password by remember { mutableStateOf("") }
+    var signupName by remember { mutableStateOf("") }
+    var isSignup by remember { mutableStateOf(false) }
+    var postText by remember { mutableStateOf("") }
+    var posts by remember { mutableStateOf<List<ClassPost>>(emptyList()) }
+    var status by remember { mutableStateOf("") }
+    var busy by remember { mutableStateOf(false) }
+    val scope = rememberCoroutineScope()
+
+    fun saveSession(session: JSONObject) {
+        val user = session.optJSONObject("user") ?: JSONObject()
+        accessToken = session.optString("access_token").takeIf { it.isNotBlank() }
+        userId = user.optString("id").takeIf { it.isNotBlank() }
+        email = user.optString("email")
+        displayName = user.optJSONObject("user_metadata")?.optString("display_name").orEmpty().ifBlank { email.substringBefore("@") }
+        prefs.edit().putString("access_token", accessToken).putString("user_id", userId)
+            .putString("email", email).putString("display_name", displayName)
+            .putString("refresh_token", session.optString("refresh_token")).apply()
+    }
+
+    fun refreshFeed() {
+        val token = accessToken ?: return
+        scope.launch {
+            busy = true
+            status = "Đang tải bảng tin…"
+            try {
+                posts = loadPosts(token)
+                status = if (posts.isEmpty()) "Chưa có bài viết nào. Hãy đăng bài đầu tiên!" else ""
+            } catch (e: Exception) { status = "Lỗi tải bảng tin: ${e.message}" }
+            busy = false
+        }
+    }
+
+    LaunchedEffect(accessToken) { if (accessToken != null) refreshFeed() }
+
+    MaterialTheme(colorScheme = darkColorScheme(background = Bg, surface = Panel, primary = Blue, secondary = Purple, onBackground = Color.White, onSurface = Color.White)) {
+        if (accessToken == null || userId == null) {
+            AuthScreen(
+                email = loginEmail, onEmail = { loginEmail = it },
+                password = password, onPassword = { password = it },
+                name = signupName, onName = { signupName = it },
+                signup = isSignup, onToggle = { isSignup = !isSignup; status = "" },
+                status = status, busy = busy,
+                onSubmit = {
+                    if (loginEmail.isBlank() || password.length < 6 || (isSignup && signupName.isBlank())) {
+                        status = "Nhập email, mật khẩu (ít nhất 6 ký tự)" + if (isSignup) " và tên hiển thị." else "."
+                    } else scope.launch {
+                        busy = true; status = "Đang kết nối Supabase…"
+                        try {
+                            val payload = JSONObject().put("email", loginEmail.trim()).put("password", password)
+                            val result = if (isSignup) {
+                                payload.put("data", JSONObject().put("display_name", signupName.trim()))
+                                authRequest("/auth/v1/signup", payload)
+                            } else authRequest("/auth/v1/token?grant_type=password", payload)
+                            if (result.has("access_token")) {
+                                saveSession(result)
+                                status = "Đăng nhập thành công."
+                            } else {
+                                status = if (isSignup) "Đã gửi yêu cầu đăng ký. Nếu Supabase yêu cầu xác nhận email, hãy mở email để xác nhận rồi đăng nhập." else "Chưa nhận được phiên đăng nhập."
+                            }
+                        } catch (e: Exception) { status = e.message ?: "Có lỗi xảy ra." }
+                        busy = false
                     }
                 }
-            }
-        ) { padding ->
-            LazyColumn(
-                modifier = Modifier.fillMaxSize().background(
-                    Brush.verticalGradient(listOf(Color(0xFF111A2C), Bg, Bg))
-                ).padding(padding),
-                contentPadding = PaddingValues(18.dp),
-                verticalArrangement = Arrangement.spacedBy(16.dp)
-            ) {
-                item {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Box(
-                            modifier = Modifier.size(46.dp).background(
-                                Brush.linearGradient(listOf(Blue, Purple)),
-                                RoundedCornerShape(14.dp)
-                            ),
-                            contentAlignment = Alignment.Center
-                        ) {
-                            Text("10", color = Color.White, fontWeight = FontWeight.Black, fontSize = 19.sp)
+            )
+        } else {
+            Scaffold(
+                containerColor = Bg,
+                bottomBar = {
+                    NavigationBar(containerColor = Color(0xFF101522)) {
+                        listOf("Trang chủ" to Icons.Default.Home, "Cộng đồng" to Icons.Default.DynamicFeed, "Tin nhắn" to Icons.Default.Chat, "Cá nhân" to Icons.Default.Person).forEach { (label, icon) ->
+                            NavigationBarItem(selected = selected == label, onClick = { selected = label }, icon = { Icon(icon, contentDescription = label) }, label = { Text(label, fontSize = 10.sp) })
                         }
-                        Spacer(Modifier.width(12.dp))
-                        Column(Modifier.weight(1f)) {
-                            Text("10A2", fontSize = 23.sp, fontWeight = FontWeight.Black, color = Color.White)
-                            Text("CLASS COMMUNITY  •  ZZENITH", fontSize = 9.sp, color = Muted, letterSpacing = 1.2.sp)
-                        }
-                        Icon(Icons.Default.Wifi, contentDescription = "Online", tint = Color(0xFF51D6A2))
                     }
                 }
-                item {
-                    Box(
-                        Modifier.fillMaxWidth().background(
-                            Brush.linearGradient(listOf(Color(0xFF1C3860), Color(0xFF30234F))),
-                            RoundedCornerShape(22.dp)
-                        ).padding(20.dp)
-                    ) {
-                        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                            Text("CHÀO MỪNG ĐẾN VỚI", color = Color(0xFFB8DFFF), fontSize = 10.sp, letterSpacing = 2.sp)
-                            Text("CỘNG ĐỒNG 10A2", color = Color.White, fontSize = 25.sp, fontWeight = FontWeight.ExtraBold)
-                            Text("Kết nối lớp học. Chia sẻ khoảnh khắc. Cùng nhau tiến bộ.", color = Color(0xFFD4DDF0), fontSize = 12.sp)
-                            Text("Giáo viên chủ nhiệm: Trần Thị Phương Thảo", color = Color(0xFFB8DFFF), fontSize = 11.sp)
+            ) { padding ->
+                LazyColumn(
+                    modifier = Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color(0xFF111A2C), Bg, Bg))).padding(padding),
+                    contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(13.dp)
+                ) {
+                    item {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Column(Modifier.weight(1f)) {
+                                Text("10A2  •  ZZENITH", color = Blue, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                                Text(when (selected) { "Cộng đồng" -> "Bảng tin lớp"; "Tin nhắn" -> "Tin nhắn"; "Cá nhân" -> "Tài khoản"; else -> "Cộng đồng 10A2" }, color = Color.White, fontSize = 24.sp, fontWeight = FontWeight.ExtraBold)
+                            }
+                            Icon(Icons.Default.Wifi, contentDescription = "Online", tint = Color(0xFF51D6A2))
                         }
                     }
-                }
-                item {
-                    Text(selected.uppercase(), color = Blue, fontSize = 11.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.5.sp)
-                }
-                item {
-                    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                        FeatureCard(Icons.Default.DynamicFeed, "Bảng tin lớp", "Bài đăng, hình ảnh và hoạt động của thành viên")
-                        FeatureCard(Icons.Default.Forum, "Tin nhắn", "Trò chuyện và kết nối với bạn cùng lớp")
-                        FeatureCard(Icons.Default.SmartToy, "Trợ lý AI", "Hỗ trợ học tập và giải bài tập")
-                        FeatureCard(Icons.Default.Collections, "Thư viện ảnh", "Lưu giữ những khoảnh khắc của 10A2")
-                        FeatureCard(Icons.Default.Leaderboard, "Bảng xếp hạng", "Cùng nhau tham gia và đóng góp")
+                    when (selected) {
+                        "Trang chủ", "Cộng đồng" -> {
+                            item {
+                                Text("Xin chào, ${displayName.ifBlank { email.substringBefore("@") }}!", color = Muted)
+                                OutlinedTextField(value = postText, onValueChange = { postText = it }, modifier = Modifier.fillMaxWidth(), placeholder = { Text("Bạn muốn chia sẻ điều gì với lớp?") }, minLines = 3, colors = fieldColors())
+                                Button(onClick = {
+                                    val content = postText.trim()
+                                    if (content.isBlank()) status = "Hãy nhập nội dung bài viết."
+                                    else scope.launch {
+                                        busy = true; status = "Đang đăng bài…"
+                                        try {
+                                            val body = JSONObject().put("user_id", userId).put("content", content)
+                                            withContext(Dispatchers.IO) { request("/rest/v1/posts", "POST", accessToken, body, "return=minimal") }
+                                            postText = ""; status = "Đã đăng bài thành công."; refreshFeed()
+                                        } catch (e: Exception) { status = "Không đăng được: ${e.message}" }
+                                        busy = false
+                                    }
+                                }, enabled = !busy, modifier = Modifier.fillMaxWidth()) {
+                                    Icon(Icons.Default.Send, contentDescription = null); Spacer(Modifier.width(8.dp)); Text("Đăng bài")
+                                }
+                            }
+                            item {
+                                Row(verticalAlignment = Alignment.CenterVertically) {
+                                    Text("BÀI VIẾT MỚI NHẤT", color = Blue, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
+                                    TextButton(onClick = { refreshFeed() }) { Text("Làm mới") }
+                                }
+                                if (status.isNotBlank()) Text(status, color = Muted, fontSize = 12.sp)
+                            }
+                            items(posts, key = { it.id }) { post ->
+                                Column(Modifier.fillMaxWidth().background(Panel, RoundedCornerShape(14.dp)).padding(14.dp), verticalArrangement = Arrangement.spacedBy(7.dp)) {
+                                    Text(post.name, color = Blue, fontWeight = FontWeight.Bold)
+                                    Text(post.content, color = Color.White, fontSize = 14.sp)
+                                    Text(post.createdAt.replace("T", " ").take(16), color = Muted, fontSize = 10.sp)
+                                }
+                            }
+                        }
+                        "Tin nhắn" -> item {
+                            InfoPanel("Tin nhắn riêng", "Phần nhắn tin chưa được tích hợp vào APK. Tài khoản và dữ liệu vẫn dùng chung Supabase với website.")
+                        }
+                        else -> item {
+                            InfoPanel("Tài khoản của bạn", "Tên: $displayName\nEmail: $email")
+                            Button(onClick = {
+                                prefs.edit().clear().apply()
+                                accessToken = null; userId = null; posts = emptyList()
+                                selected = "Trang chủ"
+                            }, modifier = Modifier.fillMaxWidth(), colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF8E3448))) {
+                                Icon(Icons.Default.Logout, contentDescription = null); Spacer(Modifier.width(8.dp)); Text("Đăng xuất")
+                            }
+                        }
                     }
-                }
-                item {
-                    Text(
-                        "PHIÊN BẢN ĐẦU TIÊN • ĐANG PHÁT TRIỂN",
-                        color = Muted, fontSize = 9.sp, letterSpacing = 1.sp,
-                        modifier = Modifier.fillMaxWidth().padding(top = 10.dp)
-                    )
                 }
             }
         }
@@ -134,21 +257,40 @@ private fun Class10A2App() {
 }
 
 @Composable
-private fun FeatureCard(icon: androidx.compose.ui.graphics.vector.ImageVector, title: String, subtitle: String) {
-    Row(
-        Modifier.fillMaxWidth().background(Panel, RoundedCornerShape(16.dp))
-            .clickable { }.padding(15.dp),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        Box(
-            Modifier.size(42.dp).background(Blue.copy(alpha = .12f), RoundedCornerShape(12.dp)),
-            contentAlignment = Alignment.Center
-        ) { Icon(icon, contentDescription = null, tint = Blue) }
-        Spacer(Modifier.width(13.dp))
-        Column(Modifier.weight(1f)) {
-            Text(title, color = Color.White, fontWeight = FontWeight.Bold, fontSize = 14.sp)
-            Text(subtitle, color = Muted, fontSize = 11.sp)
-        }
-        Icon(Icons.Default.ChevronRight, contentDescription = null, tint = Muted)
+private fun AuthScreen(
+    email: String, onEmail: (String) -> Unit, password: String, onPassword: (String) -> Unit,
+    name: String, onName: (String) -> Unit, signup: Boolean, onToggle: () -> Unit,
+    status: String, busy: Boolean, onSubmit: () -> Unit
+) {
+    Column(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color(0xFF172746), Bg))).padding(24.dp), verticalArrangement = Arrangement.Center) {
+        Text("10A2", color = Blue, fontSize = 15.sp, fontWeight = FontWeight.Bold)
+        Text(if (signup) "Tạo tài khoản" else "Chào mừng trở lại", color = Color.White, fontSize = 29.sp, fontWeight = FontWeight.ExtraBold)
+        Text("Cộng đồng lớp 10A2", color = Muted)
+        Spacer(Modifier.height(22.dp))
+        if (signup) OutlinedTextField(value = name, onValueChange = onName, modifier = Modifier.fillMaxWidth(), label = { Text("Tên hiển thị") }, singleLine = true, colors = fieldColors())
+        OutlinedTextField(value = email, onValueChange = onEmail, modifier = Modifier.fillMaxWidth(), label = { Text("Email") }, singleLine = true, colors = fieldColors())
+        OutlinedTextField(value = password, onValueChange = onPassword, modifier = Modifier.fillMaxWidth(), label = { Text("Mật khẩu") }, singleLine = true, visualTransformation = PasswordVisualTransformation(), colors = fieldColors())
+        Spacer(Modifier.height(10.dp))
+        Button(onClick = onSubmit, enabled = !busy, modifier = Modifier.fillMaxWidth()) { Text(if (busy) "Đang xử lý…" else if (signup) "Đăng ký" else "Đăng nhập") }
+        TextButton(onClick = onToggle, modifier = Modifier.align(Alignment.CenterHorizontally)) { Text(if (signup) "Đã có tài khoản? Đăng nhập" else "Chưa có tài khoản? Đăng ký") }
+        if (status.isNotBlank()) Text(status, color = if (status.startsWith("Lỗi") || status.contains("Không")) Color(0xFFFF9BAA) else Blue, fontSize = 12.sp)
+        Text("Đăng nhập bằng tài khoản Supabase của website 10A2.", color = Muted, fontSize = 11.sp)
+    }
+}
+
+@Composable
+private fun fieldColors() = OutlinedTextFieldDefaults.colors(
+    focusedTextColor = Color.White, unfocusedTextColor = Color.White,
+    focusedBorderColor = Blue, unfocusedBorderColor = Muted,
+    focusedLabelColor = Blue, unfocusedLabelColor = Muted,
+    cursorColor = Blue
+)
+
+@Composable
+private fun InfoPanel(title: String, text: String) {
+    Column(Modifier.fillMaxWidth().background(Panel, RoundedCornerShape(14.dp)).padding(16.dp)) {
+        Text(title, color = Blue, fontWeight = FontWeight.Bold)
+        Spacer(Modifier.height(8.dp))
+        Text(text, color = Color.White, fontSize = 13.sp)
     }
 }
