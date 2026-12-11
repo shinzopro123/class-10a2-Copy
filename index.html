@@ -1342,10 +1342,31 @@ function loadTurnstile(){
   "error-callback":()=>{captchaToken="";message("authStatus","Lỗi tải xác minh Cloudflare.");}
  });
 }
-const turnstileScript=document.createElement("script");
-turnstileScript.src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";
-turnstileScript.async=true;turnstileScript.defer=true;turnstileScript.onload=loadTurnstile;
-document.head.appendChild(turnstileScript);
+function syncOfflineAuthUI(){
+ const widget=el("turnstileWidget");
+ const hint=widget?.nextElementSibling;
+ if(!navigator.onLine){
+  if(widget)widget.style.display="none";
+  if(hint)hint.textContent="Đang offline: CAPTCHA tạm ẩn. Bạn chỉ vào được lớp nếu trình duyệt còn phiên đăng nhập hợp lệ đã lưu từ trước.";
+  if(!currentUser)message("authStatus","Bạn chưa có phiên đăng nhập offline. Hãy bật mạng và đăng nhập một lần trước.");
+ }else{
+  if(widget)widget.style.display="";
+  if(hint)hint.textContent="Xác minh Cloudflare trước khi đăng nhập hoặc đăng ký.";
+  if(window.turnstile)loadTurnstile();
+ }
+}
+function ensureTurnstileScript(){
+ if(!navigator.onLine||window.turnstile||document.getElementById("turnstile-api"))return;
+ const script=document.createElement("script");
+ script.id="turnstile-api";
+ script.src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";
+ script.async=true;script.defer=true;script.onload=loadTurnstile;
+ document.head.appendChild(script);
+}
+window.addEventListener("online",()=>{ensureTurnstileScript();syncOfflineAuthUI()});
+window.addEventListener("offline",syncOfflineAuthUI);
+ensureTurnstileScript();
+syncOfflineAuthUI();
 
 function syncSfxBtn(){
  const b=el("soundToggle");
@@ -1650,6 +1671,7 @@ window.deletePost=async id=>{
 };
 
 el("signup").onclick=async()=>{
+ if(!navigator.onLine){message("authStatus","Cần Internet để tạo tài khoản và xác minh Cloudflare.");return}
  const name=el("displayName").value.trim();
  const email=el("email").value.trim().toLowerCase();
  const password=el("password").value;
@@ -1666,6 +1688,12 @@ el("signup").onclick=async()=>{
 };
 
 el("login").onclick=async()=>{
+ if(!navigator.onLine){
+  const {data:{session}}=await db.auth.getSession();
+  if(session?.user){await refresh();message("authStatus","Đã khôi phục phiên đăng nhập đã lưu trên thiết bị.");}
+  else message("authStatus","Chưa có phiên đăng nhập hợp lệ được lưu. Hãy bật Internet, xác minh Cloudflare và đăng nhập trước.");
+  return;
+ }
  if(!captchaToken){message("authStatus","Bấm xác minh Cloudflare trước.");return}
  const token=captchaToken,btn=el("login");btn.disabled=true;el("signup").disabled=true;
  try{
