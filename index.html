@@ -1229,7 +1229,8 @@ function offlineAiReply(message){
  if(/quang hop/.test(p))return "Quang hợp là quá trình thực vật sử dụng năng lượng ánh sáng để tổng hợp chất hữu cơ từ CO₂ và nước, đồng thời giải phóng O₂. Phương trình khái quát: 6CO₂ + 6H₂O → C₆H₁₂O₆ + 6O₂ (có ánh sáng và diệp lục).";
  if(/phan tu|nguyen tu/.test(p))return "Nguyên tử gồm hạt nhân (proton, neutron) và các electron chuyển động xung quanh. Nguyên tử trung hòa có số proton bằng số electron.";
  return "Bạn đang offline nên Gemini và máy chủ AI chưa thể truy cập. Mình vẫn có thể trả lời một số kiến thức/công thức cơ bản và phép tính đơn giản có sẵn trên thiết bị.\n\nThử gửi: “Tính 125*8”, “Định luật II Newton là gì?” hoặc “Công thức đạo hàm”. Khi có Internet, hãy gửi lại câu hỏi để dùng AI Gemini đầy đủ.";
-}\nasync function sendAiMessage(){
+}
+async function sendAiMessage(){
  const input=document.getElementById("aiInput"),button=document.getElementById("aiSend"),status=document.getElementById("aiStatus");
  const messageText=input.value.trim(),file=aiSelectedFile;
  if((!messageText&&!file)||aiBusy)return;
