@@ -1,6 +1,7 @@
 package com.zzenith.class10a2
 
 import android.os.Bundle
+import android.webkit.CookieManager
 import android.webkit.JavascriptInterface
 import android.webkit.WebChromeClient
 import android.webkit.WebView
@@ -295,8 +296,12 @@ private fun AuthScreen(
             modifier = Modifier.fillMaxWidth().height(104.dp).background(Panel, RoundedCornerShape(10.dp)),
             factory = { ctx ->
                 WebView(ctx).apply {
+                    CookieManager.getInstance().setAcceptCookie(true)
+                    CookieManager.getInstance().setAcceptThirdPartyCookies(this, true)
                     settings.javaScriptEnabled = true
                     settings.domStorageEnabled = true
+                    settings.loadWithOverviewMode = true
+                    settings.useWideViewPort = true
                     webChromeClient = WebChromeClient()
                     webViewClient = WebViewClient()
                     addJavascriptInterface(object {
